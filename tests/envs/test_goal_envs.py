@@ -222,3 +222,12 @@ def test_reacher_success_wraps_angles():
     assert env.goal_distance(state, goal) == pytest.approx(0.1)
     assert env.is_success(state, goal)
     assert not env.is_success(np.array([0.0, 0.0, 0.0, 0.0]), goal)
+
+
+def test_reacher_random_poses_respect_the_wrist_limit():
+    env = _make("reacher_goal")
+    limit = float(env.physics.model.jnt_range[1][1])
+    for seed in range(200):
+        env.reset(seed=seed)
+        assert abs(env.get_state()[1]) <= limit
+        assert abs(env.goal_state[1]) <= limit

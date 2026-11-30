@@ -11,7 +11,8 @@ angles; its frame shows the arm in that pose.
   of the goal.
 * Success: both joint angles within ``angle_tol`` radians of the goal's. The
   papers do not give a tolerance; the default is 0.15 rad (about 9 degrees).
-* Without a ``goal_state`` option the goal is a random pose.
+* Without a ``goal_state`` option the goal is a random pose within the
+  joint limits (the wrist stops at +-160 degrees).
 
 State: shoulder and wrist angles, then their velocities.
 
@@ -103,7 +104,15 @@ class ReacherGoalEnv(GoalEnv):
     # ------------------------------------------------------------ GoalEnv API
 
     def _random_pose(self) -> np.ndarray:
-        return self.np_random.uniform(-math.pi, math.pi, 2)
+        # The shoulder turns freely; the wrist stops at +-160 degrees, so a
+        # pose past it could neither start an episode nor be reached.
+        model = self._env.physics.model
+        low = np.full(2, -math.pi)
+        high = np.full(2, math.pi)
+        for i in range(2):
+            if model.jnt_limited[i]:
+                low[i], high[i] = model.jnt_range[i]
+        return self.np_random.uniform(low, high)
 
     def _reset_random(self) -> None:
         self._set_state(np.concatenate([self._random_pose(), np.zeros(2)]))
