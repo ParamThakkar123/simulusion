@@ -718,6 +718,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"class_dropout_prob"</span><span class="p">:</span> <span class="s2">"CLASS_DROPOUT_PROB"</span><span class="p">,</span>
     <span class="s2">"learn_sigma"</span><span class="p">:</span> <span class="s2">"LEARN_SIGMA"</span><span class="p">,</span>
     <span class="s2">"weight_decay"</span><span class="p">:</span> <span class="s2">"WEIGHT_DECAY"</span><span class="p">,</span>
+    <span class="s2">"optimizer"</span><span class="p">:</span> <span class="s2">"OPTIMIZER"</span><span class="p">,</span>
 <span class="p">}</span>
 
 <span class="c1"># Table 1 of the paper: the four transformer configs, which jointly scale depth,</span>
@@ -751,6 +752,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">EPOCHS</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
     <span class="n">LR</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-4</span>  <span class="c1"># paper 4: constant 1e-4, no warmup</span>
     <span class="n">WEIGHT_DECAY</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># paper 4: "no weight decay"</span>
+    <span class="n">OPTIMIZER</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"adamw"</span>
     <span class="n">IMG_SIZE</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">32</span>
     <span class="n">CHANNELS</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
     <span class="n">PATCH</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span>
