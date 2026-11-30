@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=fc837d61"></script>
+    <script src="../../_static/documentation_options.js?v=6efca38a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -908,6 +908,18 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"CRAFTAX_ENVS"</span><span class="p">:</span> <span class="s2">"craftax_env"</span><span class="p">,</span>
         <span class="s2">"CraftaxEnv"</span><span class="p">:</span> <span class="s2">"craftax_env"</span><span class="p">,</span>
         <span class="s2">"make_craftax_env"</span><span class="p">:</span> <span class="s2">"craftax_env"</span><span class="p">,</span>
+        <span class="s2">"GOAL_ENVS"</span><span class="p">:</span> <span class="s2">"goal"</span><span class="p">,</span>
+        <span class="s2">"GoalEnv"</span><span class="p">:</span> <span class="s2">"goal"</span><span class="p">,</span>
+        <span class="s2">"goal_env_name"</span><span class="p">:</span> <span class="s2">"goal"</span><span class="p">,</span>
+        <span class="s2">"make_goal_env"</span><span class="p">:</span> <span class="s2">"goal"</span><span class="p">,</span>
+        <span class="s2">"TwoRoomEnv"</span><span class="p">:</span> <span class="s2">"two_room"</span><span class="p">,</span>
+        <span class="s2">"make_two_room_env"</span><span class="p">:</span> <span class="s2">"two_room"</span><span class="p">,</span>
+        <span class="s2">"PushTEnv"</span><span class="p">:</span> <span class="s2">"pusht"</span><span class="p">,</span>
+        <span class="s2">"make_pusht_env"</span><span class="p">:</span> <span class="s2">"pusht"</span><span class="p">,</span>
+        <span class="s2">"OGBenchCubeEnv"</span><span class="p">:</span> <span class="s2">"ogbench_cube"</span><span class="p">,</span>
+        <span class="s2">"make_ogbench_cube_env"</span><span class="p">:</span> <span class="s2">"ogbench_cube"</span><span class="p">,</span>
+        <span class="s2">"ReacherGoalEnv"</span><span class="p">:</span> <span class="s2">"reacher_goal"</span><span class="p">,</span>
+        <span class="s2">"make_reacher_goal_env"</span><span class="p">:</span> <span class="s2">"reacher_goal"</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_BENCHMARK_ENV_MODULES</span><span class="p">:</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
@@ -977,6 +989,22 @@ window.runMermaid = runMermaid;</script>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.craftax_env</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_craftax_env</span>
 
         <span class="k">return</span> <span class="n">make_craftax_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">backend</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"two_room"</span><span class="p">,</span> <span class="s2">"two-room"</span><span class="p">,</span> <span class="s2">"tworoom"</span><span class="p">}:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.two_room</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_two_room_env</span>
+
+        <span class="k">return</span> <span class="n">make_two_room_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">backend</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"pusht"</span><span class="p">,</span> <span class="s2">"push_t"</span><span class="p">,</span> <span class="s2">"push-t"</span><span class="p">}:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.pusht</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pusht_env</span>
+
+        <span class="k">return</span> <span class="n">make_pusht_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">backend</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"ogbench_cube"</span><span class="p">,</span> <span class="s2">"ogbench-cube"</span><span class="p">,</span> <span class="s2">"cube"</span><span class="p">}:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.ogbench_cube</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_ogbench_cube_env</span>
+
+        <span class="k">return</span> <span class="n">make_ogbench_cube_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">backend</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"reacher_goal"</span><span class="p">,</span> <span class="s2">"reacher-goal"</span><span class="p">}:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.reacher_goal</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_reacher_goal_env</span>
+
+        <span class="k">return</span> <span class="n">make_reacher_goal_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="k">try</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.gym_env</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_gym_env</span>
@@ -1099,6 +1127,19 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"CRAFTAX_ENVS"</span><span class="p">,</span>
     <span class="s2">"CraftaxEnv"</span><span class="p">,</span>
     <span class="s2">"make_craftax_env"</span><span class="p">,</span>
+    <span class="c1"># Goal-conditioned environments (Two-Room, Push-T, OGBench Cube, Reacher)</span>
+    <span class="s2">"GOAL_ENVS"</span><span class="p">,</span>
+    <span class="s2">"GoalEnv"</span><span class="p">,</span>
+    <span class="s2">"goal_env_name"</span><span class="p">,</span>
+    <span class="s2">"make_goal_env"</span><span class="p">,</span>
+    <span class="s2">"TwoRoomEnv"</span><span class="p">,</span>
+    <span class="s2">"make_two_room_env"</span><span class="p">,</span>
+    <span class="s2">"PushTEnv"</span><span class="p">,</span>
+    <span class="s2">"make_pusht_env"</span><span class="p">,</span>
+    <span class="s2">"OGBenchCubeEnv"</span><span class="p">,</span>
+    <span class="s2">"make_ogbench_cube_env"</span><span class="p">,</span>
+    <span class="s2">"ReacherGoalEnv"</span><span class="p">,</span>
+    <span class="s2">"make_reacher_goal_env"</span><span class="p">,</span>
     <span class="s2">"TimeLimit"</span><span class="p">,</span>
     <span class="s2">"ActionRepeat"</span><span class="p">,</span>
     <span class="s2">"NormalizeActions"</span><span class="p">,</span>
