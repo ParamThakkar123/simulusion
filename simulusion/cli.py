@@ -505,6 +505,30 @@ def models_list() -> None:
             click.echo(f"- {name}")
 
 
+@app.command("reproductions")
+@click.option(
+    "--format",
+    "fmt",
+    type=click.Choice(["text", "markdown", "json"]),
+    default="text",
+    show_default=True,
+    help="Terminal table, the full Markdown report, or JSON.",
+)
+@click.option(
+    "--algorithm",
+    default=None,
+    help="Show one model family, e.g. dreamer-v3.",
+)
+def reproductions(fmt: str, algorithm: str | None) -> None:
+    """Compare recorded runs with the papers' numbers, with a computed status."""
+    from simulusion.benchmarks.reproductions import render
+
+    try:
+        click.echo(render(fmt, algorithm), nl=False)
+    except KeyError as exc:
+        raise click.BadParameter(str(exc.args[0]), param_hint="--algorithm") from exc
+
+
 @app.command("benchmark")
 @click.option(
     "--agent",
