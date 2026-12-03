@@ -79,6 +79,8 @@ from simulusion.envs.dmlab import DMLAB_LEVELS as DMLAB_LEVELS
 from simulusion.envs.dmlab import DMLabEnv as DMLabEnv
 from simulusion.envs.dmlab import make_dmlab_env as make_dmlab_env
 from simulusion.envs.dmlab import resolve_dmlab_level as resolve_dmlab_level
+from simulusion.envs.dream import DreamEnv as DreamEnv
+from simulusion.envs.dream import DreamVectorEnv as DreamVectorEnv
 from simulusion.envs.goal import GoalEnv as GoalEnv
 from simulusion.envs.goal import make_goal_env as make_goal_env
 from simulusion.envs.gym_env import GymImageEnv as GymImageEnv
@@ -267,6 +269,8 @@ __all__ = [
     "DiT",
     "DiTConfig",
     "DiamondConfig",
+    "DreamEnv",
+    "DreamVectorEnv",
     "Dreamer",
     "DreamerAgent",
     "DreamerConfig",
