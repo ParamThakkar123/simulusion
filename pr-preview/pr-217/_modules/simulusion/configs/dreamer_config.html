@@ -25,20 +25,20 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=eaa1d750" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=8f4a504d" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../../../_static/documentation_options.js?v=6efca38a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -405,6 +405,7 @@ window.runMermaid = runMermaid;</script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/simulusion/configs/dreamer_config';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="../../../_static/fix_navbar.js?v=7a566309"></script>
+    <script src="../../../_static/brand_word.js?v=63fe9a7b"></script>
     <link rel="canonical" href="https://paramthakkar123.github.io/simulusion/pr-preview/pr-217/_modules/simulusion/configs/dreamer_config.html" />
     <link rel="icon" href="../../../_static/simulusion-favicon.svg"/>
     <link rel="index" title="Index" href="../../../genindex.html" />
@@ -460,7 +461,7 @@ window.runMermaid = runMermaid;</script>
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -482,9 +483,11 @@ window.runMermaid = runMermaid;</script>
     
     
     
-    <img src="../../../_static/simulusion-logo-dark.svg" class="logo__image only-dark" alt="Simulusion"/>
-    <img src="../../../_static/simulusion-logo-light.svg" class="logo__image only-light pst-js-only" alt="Simulusion"/>
+    <img src="../../../_static/lattice-mark-lime.svg" class="logo__image only-dark" alt="Simulusion"/>
+    <img src="../../../_static/lattice-mark-lime.svg" class="logo__image only-light pst-js-only" alt="Simulusion"/>
   
+  
+    <p class="title logo__title">Simulusion</p>
   
 </a></div>
     
@@ -517,14 +520,14 @@ window.runMermaid = runMermaid;</script>
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -562,7 +565,7 @@ window.runMermaid = runMermaid;</script>
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -595,14 +598,14 @@ window.runMermaid = runMermaid;</script>
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -657,7 +660,7 @@ window.runMermaid = runMermaid;</script>
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -709,6 +712,8 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># procgen: Procgen procedurally generated benchmark games</span>
     <span class="c1"># unity_mlagents: Unity ML-Agents executable</span>
     <span class="c1"># brax: JAX/Brax continuous-control environments</span>
+    <span class="c1"># bsuite: DeepMind Behaviour Suite diagnostic tasks</span>
+    <span class="c1"># minecraft: DreamerV3's Minecraft Diamond (MineRL 0.4.4)</span>
     <span class="n">env_backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dmc"</span>
     <span class="n">env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"walker-walk"</span>
     <span class="c1"># A prebuilt environment object. Runtime-only: it is not written to the</span>
@@ -716,18 +721,53 @@ window.runMermaid = runMermaid;</script>
     <span class="n">env_instance</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"serialize"</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>
     <span class="n">image_size</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
     <span class="n">gym_render_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rgb_array"</span>
+    <span class="c1"># Extra keyword arguments for gym.make when `env` is an id, e.g.</span>
+    <span class="c1"># {"frameskip": 1, "repeat_action_probability": 0.25} for ALE games, whose</span>
+    <span class="c1"># v5 ids otherwise skip 4 frames before Dreamer's action repeat.</span>
+    <span class="n">gym_make_kwargs</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">frame_stack</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
 
-    <span class="c1"># DeepMind Lab options. dmlab_action_repeat is native DMLab frame</span>
-    <span class="c1"># repeat; Dreamer action_repeat is still applied by the shared wrapper</span>
-    <span class="c1"># stack outside the backend adapter.</span>
+    <span class="c1"># DeepMind Control observations: "pixels" renders an image each step</span>
+    <span class="c1"># (Visual Control); "state" gives the proprioceptive vector under</span>
+    <span class="c1"># obs["state"] without rendering (Proprio Control). Dreamer V1/V2</span>
+    <span class="c1"># encode images only, so they need "pixels".</span>
+    <span class="n">dmc_obs_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pixels"</span>
+    <span class="c1"># DeepMind Lab options. dmlab_action_repeat is DMLab's frame repeat; as</span>
+    <span class="c1"># in DreamerV3, Dreamer's action_repeat must stay 1 and time_limit is not</span>
+    <span class="c1"># applied (levels end their own episodes). env is a level name such as</span>
+    <span class="c1"># "explore_goal_locations_small" (DMLab-30) or a full level path.</span>
     <span class="n">dmlab_action_repeat</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span>
-    <span class="n">dmlab_action_set</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># "popart" (15 actions) is the set DreamerV3 uses on DMLab-30.</span>
+    <span class="n">dmlab_action_set</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"popart"</span>
     <span class="n">dmlab_observations</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">dmlab_config</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">dmlab_renderer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"hardware"</span>
+    <span class="c1"># Embed the language instruction under obs["instr"]; None: language_* levels.</span>
+    <span class="n">dmlab_text</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># "train" (the reference's mode for training and evaluation) plays</span>
+    <span class="c1"># *_train for *_test levels; "eval" enables held-out levels; None neither.</span>
+    <span class="n">dmlab_mode</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="s2">"train"</span>
+
+    <span class="c1"># BSuite options (action_repeat must be 1; episodes end by themselves).</span>
+    <span class="c1"># bsuite_obs_type: "pixels" renders the observation as an</span>
+    <span class="c1"># image, "state" gives the flat vector (DreamerV3's input), "both" both.</span>
+    <span class="c1"># bsuite_results_dir records BSuite's CSV logs for scoring. Runs stop once</span>
+    <span class="c1"># BSuite's episode budget for the setting is reached.</span>
+    <span class="n">bsuite_obs_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pixels"</span>
+    <span class="n">bsuite_results_dir</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="c1"># Minecraft Diamond options (env: "diamond" or "wood"). Episodes last</span>
+    <span class="c1"># minecraft_length steps (36000: 30 minutes at 20 Hz); action_repeat</span>
+    <span class="c1"># must be 1 and time_limit is not applied.</span>
+    <span class="n">minecraft_break_speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">100.0</span>
+    <span class="n">minecraft_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">36000</span>
 
     <span class="c1"># Procgen options. Use env values like "coinrun" or "procgen-coinrun-v0".</span>
+    <span class="c1"># Atari 100k preprocessing protocol for env_backend="atari100k": one of</span>
+    <span class="c1"># simulusion.envs.ATARI_100K_PROTOCOLS ("atari100k" = "dreamerv3", "iris",</span>
+    <span class="c1"># "diamond", "storm", and the "-eval" variants). Frame skip happens inside</span>
+    <span class="c1"># the environment, so action_repeat must be 1.</span>
+    <span class="n">atari100k_protocol</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"atari100k"</span>
     <span class="n">procgen_distribution_mode</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"easy"</span>
     <span class="n">procgen_num_levels</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">procgen_start_level</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
@@ -866,6 +906,10 @@ window.runMermaid = runMermaid;</script>
     <span class="n">enable_jsonl</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">jsonl_filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"metrics.jsonl"</span>
     <span class="n">log_system_stats_freq</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1_000</span>
+    <span class="c1"># Environment steps between logged (averaged) training metrics; 0 logs</span>
+    <span class="c1"># every training step. The DreamerV3 benchmark presets, which train every</span>
+    <span class="c1"># few frames, set 1000.</span>
+    <span class="n">log_every</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">detect_anomaly</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span></div>
 
 </pre></div>
@@ -897,8 +941,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -931,7 +975,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>
