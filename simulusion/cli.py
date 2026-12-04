@@ -524,9 +524,15 @@ def reproductions(fmt: str, algorithm: str | None) -> None:
     from simulusion.benchmarks.reproductions import render
 
     try:
-        click.echo(render(fmt, algorithm), nl=False)
+        report = render(fmt, algorithm)
     except KeyError as exc:
         raise click.BadParameter(str(exc.args[0]), param_hint="--algorithm") from exc
+    if click.get_text_stream("stdout").isatty():
+        click.echo(report, nl=False)
+    else:
+        # Piped or redirected: write UTF-8, not the locale's encoding (cp1252
+        # on Windows), so a saved report keeps its "±" and "—" intact.
+        click.echo(report.encode("utf-8"), nl=False)
 
 
 @app.command("benchmark")

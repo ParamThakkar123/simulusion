@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -303,3 +306,22 @@ def test_cli_rejects_an_unknown_algorithm() -> None:
     result = CliRunner().invoke(cli.app, ["reproductions", "--algorithm", "nope"])
     assert result.exit_code != 0
     assert "unknown algorithm" in result.output
+
+
+def test_cli_writes_utf8_when_redirected() -> None:
+    # A locale encoding like Windows' cp1252 must not leak into a saved report.
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    out = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "simulusion.cli",
+            "reproductions",
+            "--format",
+            "markdown",
+        ],
+        capture_output=True,
+        env=env,
+        check=True,
+    ).stdout
+    assert "11.7 ± 1.9".encode() in out
