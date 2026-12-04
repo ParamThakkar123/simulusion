@@ -527,7 +527,7 @@ def reproductions(fmt: str, algorithm: str | None) -> None:
         report = render(fmt, algorithm)
     except KeyError as exc:
         raise click.BadParameter(str(exc.args[0]), param_hint="--algorithm") from exc
-    if click.get_text_stream("stdout").isatty():
+    if sys.stdout.isatty():
         click.echo(report, nl=False)
     else:
         # Piped or redirected: write UTF-8, not the locale's encoding (cp1252
