@@ -39,7 +39,7 @@ joint-state run follows the paper's protocol for its task.
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_dream.gif" alt="DreamerV3 imagining Boxing" width="100%"></a><br><b>DreamerV3</b> on Atari100k Boxing: the real game beside the world model imagining it from the policy's actions.</td>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_policy.gif" alt="DreamerV3 playing Boxing" width="100%"></a><br><b>DreamerV3</b> playing a full round of Boxing after 400K frames: it wins by 84 points (the paper reports 78).</td>
+<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_policy.gif" alt="DreamerV3 playing Boxing" width="100%"></a><br><b>DreamerV3</b> playing a full round of Boxing after 400K frames: it wins by 84 points (the published paper reports 82).</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-genie"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/genie_replay.gif" alt="Genie" width="100%"></a><br><b>Genie</b>: a real Sonic clip beside Genie regenerating it from the first frame, with actions it learned from unlabelled video.</td>

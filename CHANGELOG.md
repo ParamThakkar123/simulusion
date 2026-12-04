@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Reproduction table** (`simulusion reproductions`,
+  `simulusion.benchmarks.reproductions`). Puts each paper's number next to
+  Simulusion's recorded runs, with the source table, seeds, commit, hardware
+  and every deviation from the paper's protocol. Statuses (reproduced,
+  partial, below paper, not comparable, not run) are computed from the stored
+  runs by fixed rules, never set by hand; the protocol a run must follow is
+  read from the same presets the trainer uses. First entries: DreamerV3's
+  local runs (DMC proprio and visual cartpole swing-up, Atari100k Boxing,
+  Crafter, four BSuite settings). `result_from_run_dir` and `save_result`
+  record a finished run.
 - **Muon optimizer for DiT** (#138): `DiTConfig.OPTIMIZER` picks `"adamw"`
   (default, as in the paper) or `"muon"` (`model.OPTIMIZER=muon` on the
   `dit` task). Muon (`torch.optim.Muon`, PyTorch >= 2.9) trains the

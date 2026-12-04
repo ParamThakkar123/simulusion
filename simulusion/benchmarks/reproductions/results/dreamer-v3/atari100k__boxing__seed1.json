@@ -1,0 +1,24 @@
+{
+  "algorithm": "dreamer-v3",
+  "benchmark": "atari100k",
+  "task": "boxing",
+  "metric": "return",
+  "score": 83.333,
+  "seed": 1,
+  "settings": {
+    "env_steps": 400000,
+    "action_repeat": 4,
+    "env_instances": 1,
+    "replay_ratio": 128,
+    "model_size": "12m"
+  },
+  "known_deviations": [
+    "trained from a working tree with uncommitted changes"
+  ],
+  "eval_episodes": 3,
+  "git_commit": "8f6dabf944db7076c6dff71067f8d50f6518050e",
+  "date": "2026-11-19",
+  "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "command": "dreamer_v3_demo.py train --benchmark atari100k --task boxing --steps 400000 --model-size 12m --eval-every 20000 --eval-episodes 3 --run demos/runs/dreamer_v3_boxing --resume",
+  "notes": ""
+}

@@ -1,0 +1,23 @@
+{
+  "algorithm": "dreamer-v3",
+  "benchmark": "bsuite",
+  "task": "memory_len",
+  "metric": "bsuite_score",
+  "score": 1.0,
+  "seed": 1,
+  "settings": {
+    "env_steps": 50000,
+    "action_repeat": 1,
+    "env_instances": 1,
+    "replay_ratio": 1024,
+    "model_size": "12m",
+    "bsuite_settings": "memory_len/0"
+  },
+  "known_deviations": [],
+  "eval_episodes": null,
+  "git_commit": "6ac7fc74bf7afb4901a22da8b1a1762dbae94ffb",
+  "date": "2026-11-23",
+  "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "command": "dreamer_v3_demo.py train --benchmark bsuite --task memory_len --steps 50000 --model-size 12m --eval-every 100000 --eval-episodes 1 --run demos/runs/dreamer_v3_bsuite_memory_len",
+  "notes": ""
+}

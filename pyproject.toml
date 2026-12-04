@@ -282,6 +282,7 @@ simulusion = [
     "__init__.pyi",
     "configs/runs/*.yaml",
     "configs/experiments/*.yaml",
+    "benchmarks/reproductions/results/*/*.json",
 ]
 
 # Simulusion resolves from PyPI, whose torch wheels work on every supported

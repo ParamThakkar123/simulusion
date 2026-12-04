@@ -505,6 +505,36 @@ def models_list() -> None:
             click.echo(f"- {name}")
 
 
+@app.command("reproductions")
+@click.option(
+    "--format",
+    "fmt",
+    type=click.Choice(["text", "markdown", "json"]),
+    default="text",
+    show_default=True,
+    help="Terminal table, the full Markdown report, or JSON.",
+)
+@click.option(
+    "--algorithm",
+    default=None,
+    help="Show one model family, e.g. dreamer-v3.",
+)
+def reproductions(fmt: str, algorithm: str | None) -> None:
+    """Compare recorded runs with the papers' numbers, with a computed status."""
+    from simulusion.benchmarks.reproductions import render
+
+    try:
+        report = render(fmt, algorithm)
+    except KeyError as exc:
+        raise click.BadParameter(str(exc.args[0]), param_hint="--algorithm") from exc
+    if sys.stdout.isatty():
+        click.echo(report, nl=False)
+    else:
+        # Piped or redirected: write UTF-8, not the locale's encoding (cp1252
+        # on Windows), so a saved report keeps its "±" and "—" intact.
+        click.echo(report.encode("utf-8"), nl=False)
+
+
 @app.command("benchmark")
 @click.option(
     "--agent",
