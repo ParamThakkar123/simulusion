@@ -3,7 +3,7 @@
 Each run directory written by ``dreamer_v3_demo.py train --benchmark bsuite``
 holds a ``bsuite_csv`` log. This reads them with ``bsuite.logging.csv_load``
 and scores each with that experiment's ``analysis.score`` (the numbers BSuite
-reports and the DreamerV3 paper's Table L.1 averages over every setting).
+reports and the DreamerV3 paper's Table 13 averages over every setting).
 
     python demos/bsuite_scores.py demos/runs/dreamer_v3_bsuite_*
 """
@@ -15,9 +15,15 @@ import importlib
 import json
 from pathlib import Path
 
-#: DreamerV3's per-environment score averaged over all settings (arXiv v1,
-#: Table L.1); ours runs one setting, so this is context, not a target.
-PAPER = {"bandit": 0.859, "umbrella_length": 0.783, "mnist": 0.762, "memory_len": 0.478}
+from simulusion.benchmarks.reproductions import PAPER_RESULTS
+
+#: DreamerV3's per-environment score averaged over all settings (published
+#: version, Table 13); ours runs one setting, so this is context, not a target.
+PAPER = {
+    p.task: p.score
+    for p in PAPER_RESULTS
+    if p.algorithm == "dreamer-v3" and p.benchmark == "bsuite"
+}
 
 
 def score_run(run: Path) -> dict:

@@ -1,0 +1,22 @@
+{
+  "algorithm": "dreamer-v3",
+  "benchmark": "dmc-visual",
+  "task": "cartpole-swingup",
+  "metric": "return",
+  "score": 803.348,
+  "seed": 1,
+  "settings": {
+    "env_steps": 300000,
+    "action_repeat": 2,
+    "env_instances": 1,
+    "replay_ratio": 128,
+    "model_size": "12m"
+  },
+  "known_deviations": [],
+  "eval_episodes": 3,
+  "git_commit": "aca7a9660fb7c193788722f85a164491ec658026",
+  "date": "2026-11-02",
+  "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "command": "dreamer_v3_demo.py train --resume --benchmark dmc-visual --task cartpole-swingup --steps 300000 --replay-ratio 128 --eval-every 10000 --eval-episodes 3 --run demos/runs/dreamer_v3",
+  "notes": ""
+}
