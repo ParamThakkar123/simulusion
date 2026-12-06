@@ -325,3 +325,19 @@ def test_cli_writes_utf8_when_redirected() -> None:
         check=True,
     ).stdout
     assert "11.7 ± 1.9".encode() in out
+
+
+def test_lewm_protocol_comes_from_the_code_defaults():
+    from simulusion.benchmarks.reproductions import paper_protocol
+
+    p = paper_protocol("leworldmodel", "pusht")
+    # App. D/E/F.1: batch 128, 10 epochs, 224 px, frameskip 5, history 3;
+    # CEM 300/30/30 iterations on Push-T, horizon 5; goals 25 ahead, budget 50.
+    assert (p["batch_size"], p["epochs"], p["img_size"]) == (128, 10, 224)
+    assert (p["frameskip"], p["history_size"], p["sigreg_weight"]) == (5, 3, 0.1)
+    assert (p["cem_samples"], p["cem_elites"], p["cem_iterations"]) == (300, 30, 30)
+    assert (p["horizon"], p["goal_offset"], p["budget"], p["trials"]) == (5, 25, 50, 50)
+    two_room = paper_protocol("leworldmodel", "two_room")
+    assert two_room["history_size"] == 1 and two_room["cem_iterations"] == 10
+    with pytest.raises(KeyError):
+        paper_protocol("leworldmodel", "atari100k")
