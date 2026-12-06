@@ -341,3 +341,38 @@ def test_goal_agent_follows_the_goal_reaching_protocol():
     first = agent.goal.clone()
     agent.reset({"image": np.zeros((3, 28, 28), np.uint8)})
     assert not torch.allclose(agent.goal, first)
+
+
+def test_goal_agent_plans_from_a_history_of_real_frames():
+    # App. D: Push-T plans from the last 3 frames. The agent keeps the frames
+    # seen at model-step boundaries and the action blocks executed between
+    # them, up to the model's context, and starts each plan from them.
+    torch.manual_seed(0)
+    wm = LeWMWorldModel(LeWM(_tiny(history_size=3)))
+    planner = GoalCEMPlanner(horizon=1, candidates=8, iterations=1, elites=2)
+    agent = GoalPlanningAgent(wm, planner=planner, frameskip=2)
+    assert agent.history == 3
+    seen: list[tuple[int, int]] = []
+    encode = wm.encode
+
+    def spy(frames: Any, actions: Any = None) -> Any:
+        state = encode(frames, actions)
+        seen.append((state["emb"].shape[1], state["act"].shape[1]))
+        return state
+
+    agent.reset({"image": np.full((3, 28, 28), 255, np.uint8)})
+    wm.encode = spy  # type: ignore[method-assign]
+    obs = [{"image": np.full((3, 28, 28), 30 * i, np.uint8)} for i in range(8)]
+    actions = [agent.act(o) for o in obs]
+    # One plan per model step (horizon 1): contexts of 1, 2, 3, then 3 frames.
+    assert seen == [(1, 0), (2, 1), (3, 2), (3, 2)]
+    # The last context's actions are the two blocks executed before it.
+    assert np.allclose(
+        list(agent._blocks),
+        [np.concatenate(actions[4:6]), np.concatenate(actions[6:8])],
+    )
+    assert len(agent._frames) == 3
+    agent.reset()
+    assert not agent._frames and not agent._blocks
+    with pytest.raises(ValueError, match="history"):
+        GoalPlanningAgent(wm, planner=planner, frameskip=2, history=4)

@@ -281,10 +281,15 @@ class GoalCEMPlanner:
 class GoalPlanningAgent:
     """Reach a goal frame with receding-horizon planning in a latent world model.
 
-    Plans ``planner.horizon`` model steps from the current frame and executes
-    the first ``execute`` of them (all by default, as LeWM's evaluation does)
-    before planning again. One model step spans ``frameskip`` environment
-    steps, so its action block is split into that many environment actions.
+    Plans ``planner.horizon`` model steps and executes the first ``execute``
+    of them (all by default, as LeWM's evaluation does) before planning
+    again. One model step spans ``frameskip`` environment steps, so its action
+    block is split into that many environment actions.
+
+    The plan starts from a history of real frames: the frames seen at the
+    last ``history`` model-step boundaries and the action blocks executed
+    between them (LeWM uses 3 on Push-T and OGBench-Cube, 1 on Two-Room,
+    App. D). Early in a trial there are fewer.
 
     It follows the goal-reaching protocol of
     :mod:`simulusion.benchmarks.goal_reaching`: ``reset(goal)`` starts a trial
@@ -297,6 +302,8 @@ class GoalPlanningAgent:
         planner: A :class:`GoalCEMPlanner`.
         frameskip: Environment steps per model step.
         execute: Model steps executed per plan.
+        history: Real frames the plan starts from; the model's longest
+            context (``spec.max_context``) by default.
     """
 
     def __init__(
@@ -307,6 +314,7 @@ class GoalPlanningAgent:
         *,
         frameskip: int = 1,
         execute: Optional[int] = None,
+        history: Optional[int] = None,
     ) -> None:
         self.model = model
         self.planner = planner if planner is not None else GoalCEMPlanner()
@@ -317,10 +325,19 @@ class GoalPlanningAgent:
                 f"An action block of {model.spec.action.n} values does not split "
                 f"into {self.frameskip} environment actions."
             )
+        limit = int(getattr(model.spec, "max_context", None) or 1)
+        self.history = int(history or limit)
+        if not 1 <= self.history <= limit:
+            raise ValueError(
+                f"history must be between 1 and the model's context, {limit}."
+            )
         self.goal: Optional[torch.Tensor] = None
         if goal is not None:
             self.set_goal(goal)
         self._queue: Deque[np.ndarray] = deque()
+        self._frames: Deque[np.ndarray] = deque(maxlen=self.history)
+        self._blocks: Deque[np.ndarray] = deque(maxlen=max(1, self.history - 1))
+        self._block: list[np.ndarray] = []
 
     def set_goal(self, goal: Any) -> None:
         """Plan towards ``goal`` (a frame, or ``{"image": ...}``) from now on."""
@@ -332,18 +349,36 @@ class GoalPlanningAgent:
         if goal is not None:
             self.set_goal(goal)
         self._queue.clear()
+        self._frames.clear()
+        self._blocks.clear()
+        self._block = []
+
+    def _context(self) -> Any:
+        frames = np.stack(list(self._frames))
+        n = len(frames) - 1
+        if n == 0:
+            return self.model.encode(frames[-1])
+        actions = np.stack(list(self._blocks)[-n:])
+        return self.model.encode(frames[None], actions[None])
 
     def act(self, observation: Any) -> np.ndarray:
         """The environment action to take now."""
         if self.goal is None:
             raise RuntimeError("No goal: pass one to the agent or to reset(goal).")
+        if not self._block:
+            self._frames.append(_frame(observation))
         if not self._queue:
-            state = self.model.encode(_frame(observation))
+            state = self._context()
             plan = self.planner.plan(self.model, state, self.goal)
             per_step = self.model.spec.action.n // self.frameskip
             for block in plan[: self.execute].cpu().numpy():
                 self._queue.extend(block.reshape(self.frameskip, per_step))
-        return self._queue.popleft()
+        action = self._queue.popleft()
+        self._block.append(action)
+        if len(self._block) == self.frameskip:
+            self._blocks.append(np.concatenate(self._block))
+            self._block = []
+        return action
 
 
 def run_goal_episode(
