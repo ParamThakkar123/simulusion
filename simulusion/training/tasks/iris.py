@@ -26,6 +26,7 @@ from simulusion.training.tasks.common import (
     SequenceDataConfig,
     load_replay,
     mean_metrics,
+    replay_clips,
     save_replay,
     sequence_loaders,
 )
@@ -129,6 +130,9 @@ class IRISTask(TrainingTask):
         return cast(
             dict, self.iris.evaluate(num_episodes=self.config.model.eval_episodes)
         )
+
+    def rollout_clips(self, count: int, length: int) -> Optional[Any]:
+        return replay_clips(self.iris.replay_buffer, count, length)
 
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model

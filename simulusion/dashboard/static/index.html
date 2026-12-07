@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Simulusion dashboard</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="sidebar">
+  <div class="brand"><img src="logo.svg" alt="" width="18" height="24"><span>Simulusion</span></div>
+  <input id="run-filter" type="search" placeholder="Filter runs" aria-label="Filter runs">
+  <ul id="runs"></ul>
+  <p id="roots" class="muted"></p>
+</aside>
+<main>
+  <div id="offline" role="status" hidden>The dashboard server is not answering. Showing the last data received.</div>
+  <header id="head"></header>
+  <nav id="tabs" aria-label="Run views"></nav>
+  <div id="view"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -535,6 +535,54 @@ def reproductions(fmt: str, algorithm: str | None) -> None:
         click.echo(report.encode("utf-8"), nl=False)
 
 
+@app.command("dashboard")
+@click.argument(
+    "dirs",
+    nargs=-1,
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+)
+@click.option(
+    "--port",
+    type=click.IntRange(0, 65535),
+    default=None,
+    help="Port to listen on.  [default: the first free one from 7788]",
+)
+@click.option(
+    "--host",
+    default="127.0.0.1",
+    show_default=True,
+    help="Address to listen on. There is no login: 0.0.0.0 shows your runs to "
+    "everyone on the network.",
+)
+@click.option(
+    "--open/--no-open",
+    "open_browser",
+    default=False,
+    help="Open the dashboard in the browser.",
+)
+def dashboard(
+    dirs: tuple[Path, ...], port: int | None, host: str, open_browser: bool
+) -> None:
+    """Watch training runs in the browser: metrics, imagined rollouts, logs.
+
+    DIRS hold run directories (default: ./runs). The dashboard only reads
+    them, so it can be opened on a run that is still training.
+    """
+    from simulusion.dashboard import serve
+
+    roots = list(dirs) or [Path("runs")]
+    if not dirs and not roots[0].is_dir():
+        raise click.UsageError(
+            "There is no ./runs here. Name the directory that holds your runs: "
+            "simulusion dashboard DIR"
+        )
+    try:
+        serve(roots, host=host, port=port, open_browser=open_browser)
+    except OSError as exc:
+        _echo_error(f"Could not start the dashboard on {host}: {exc}")
+        raise click.exceptions.Exit(1)
+
+
 @app.command("benchmark")
 @click.option(
     "--agent",
