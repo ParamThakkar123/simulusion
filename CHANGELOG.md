@@ -61,14 +61,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   settings (Two-Room 100 ahead in 150 steps; Push-T, Cube and Reacher 25
   ahead in 50). Any agent with `reset(goal)` and `act(observation)` can be
   evaluated; `RandomGoalAgent` gives the chance level.
+- **DreamerV3 world model** (`DreamerV3WorldModel`, family `dreamer-v3`):
+  `as_world_model` and `load_world_model` accept DreamerV3 agents and
+  checkpoints that encode one image, with discrete or continuous actions.
 
 ### Fixed
 - `CEMPlanner` returned NaN actions with `elites=1`, and preferred imagined
   rollouts that had diverged to NaN. Diverged rollouts are now never elites,
   and settings below 1 raise. PlaNet's `RSSMPolicy` now ranks them last too.
 - `as_world_model`, `make_stepper` and `load_world_model(..., "dreamer")` took
-  DreamerV3 for Dreamer V1 and failed with unrelated errors. They now say that
-  only V1 and V2 are supported.
+  DreamerV3 for Dreamer V1 and failed with unrelated errors. `as_world_model`
+  now picks the V3 adapter, and the other two say what to use instead.
 - `ActionSpec.as_tensor` silently reshaped continuous actions laid out as
   `(n, B)`, mixing up their values, and failed on bf16 tensors. It also no
   longer copies GPU actions through the CPU on every imagined step.

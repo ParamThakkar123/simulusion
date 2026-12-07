@@ -54,6 +54,29 @@ def _dreamer():
     return Dreamer(config, (3, 64, 64), 2, "cpu")
 
 
+def _dreamer_v3(obs_shape=(3, 64, 64), **overrides):
+    from simulusion.configs.dreamer_v3_config import DreamerV3Config
+    from simulusion.models.dreamer_v3 import DreamerV3
+
+    settings = dict(
+        hidden_size=16,
+        recurrent_units=32,
+        cnn_depth=4,
+        latent_classes=4,
+        latent_dim=4,
+        gru_blocks=4,
+        mlp_layers=1,
+        num_buckets=41,
+        batch_size=2,
+        train_seq_len=4,
+        buffer_size=64,
+        actor_dist="normal",
+        no_gpu=True,
+    )
+    config = DreamerV3Config(**{**settings, **overrides})
+    return DreamerV3(config, obs_shape, 2, "cpu")
+
+
 def _planet():
     from simulusion.models.rssm import RecurrentStateSpaceModel
 
@@ -151,6 +174,7 @@ def _world_models():
 
 BUILDERS = {
     "dreamer": _dreamer,
+    "dreamer-v3": _dreamer_v3,
     "planet": _planet,
     "iris": _iris,
     "diamond": _diamond,
@@ -381,21 +405,21 @@ def test_models_without_action_dynamics_are_refused(name):
         as_world_model(impostor)
 
 
-def test_dreamer_v3_is_refused_not_mistaken_for_v1(tmp_path):
+def test_dreamer_v3_is_not_mistaken_for_v1(tmp_path):
     """V3 has V1's attribute names, so it used to fail deep inside the adapter."""
     from simulusion.inference.steppers import make_stepper
-    from simulusion.models.dreamer_v3 import DreamerV3
 
-    v3 = DreamerV3.__new__(DreamerV3)
-    v3.rssm = v3.obs_encoder = v3.actor = v3.reward_model = None
-    for wrap in (as_world_model, make_stepper):
-        for model in (v3, SimpleNamespace(dreamer=v3)):
-            with pytest.raises(TypeError, match="DreamerV3 is not supported"):
-                wrap(model)
-
-    torch.save({"config": {"algo": "DreamerV3"}}, tmp_path / "model.pt")
-    with pytest.raises(ValueError, match="is a DreamerV3 checkpoint"):
+    v3 = _dreamer_v3()
+    agent = SimpleNamespace(dreamer=v3)
+    assert as_world_model(agent).dreamer is v3
+    for model in (v3, agent):
+        with pytest.raises(TypeError, match="DreamerV3 has no stepper"):
+            make_stepper(model)
+    v3.save(str(tmp_path / "model.pt"))
+    with pytest.raises(ValueError, match="family='dreamer-v3'"):
         load_world_model(tmp_path / "model.pt", "dreamer", device="cpu")
+    loaded = load_world_model(tmp_path / "model.pt", "dreamerv3", device="cpu")
+    assert loaded.spec == as_world_model(v3).spec
 
 
 def test_unknown_objects_are_refused():
@@ -433,6 +457,53 @@ def test_dreamer_step_is_the_stepper_imagine():
     torch.testing.assert_close(out.state["deter"], ref.state["deter"])
     torch.testing.assert_close(out.reward, ref.reward)
     assert model.spec.has_termination
+
+
+@pytest.mark.parametrize("actor_dist", ["normal", "onehot"])
+def test_dreamer_v3_matches_its_own_rollouts(actor_dist):
+    """encode is the training-time observe_rollout, step its imagine_step."""
+    torch.manual_seed(0)
+    v3 = _dreamer_v3(actor_dist=actor_dist)
+    # The reward head starts at exactly zero, which would hide a wrong input.
+    torch.nn.init.normal_(v3.reward_model.model[-1].weight)
+    model = as_world_model(v3)
+    discrete = actor_dist == "onehot"
+    assert model.spec.action.kind == ("discrete" if discrete else "continuous")
+    frames = _frames(model, steps=3)
+    actions = _actions(model.spec.action, B, 2)
+    vectors = torch.nn.functional.one_hot(actions, 2).float() if discrete else actions
+
+    torch.manual_seed(1)
+    state = model.encode(frames, actions)
+    torch.manual_seed(1)
+    with torch.no_grad():
+        embed = v3.obs_encoder({v3.image_keys[0]: model.as_frames(frames)})
+        prev = torch.cat([torch.zeros(B, 1, 2), vectors], dim=1).transpose(0, 1)
+        first = torch.zeros(3, B, 1)
+        first[0] = 1.0
+        posterior, _ = v3.rssm.observe_rollout(
+            embed.transpose(0, 1), prev, first, v3.rssm.init_state(B, v3.device)
+        )
+    for key in ("deter", "stoch"):
+        torch.testing.assert_close(state[key], posterior[key][-1])
+
+    torch.manual_seed(2)
+    out = model.step(state, actions[:, 0])
+    torch.manual_seed(2)
+    with torch.no_grad():
+        prior = v3.rssm.imagine_step(state, vectors[:, 0])
+        features = v3.rssm.get_feat(prior)
+        reward = v3.reward_model(features).mean
+        image = v3.obs_decoder(features)[v3.image_keys[0]]
+    assert bool(reward.abs().max() > 0)
+    torch.testing.assert_close(out.reward, reward)
+    torch.testing.assert_close(model.decode(out.state), image)
+
+
+def test_dreamer_v3_with_vector_inputs_is_refused():
+    for obs_space in ((5,), {"image": (3, 64, 64), "state": (5,)}):
+        with pytest.raises(TypeError, match="observes one image"):
+            as_world_model(_dreamer_v3(obs_space))
 
 
 def test_planet_encode_matches_the_planner():

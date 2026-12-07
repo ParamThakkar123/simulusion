@@ -19,6 +19,7 @@ shared by every family. Supported families:
 
 ========================  =================================================
 ``dreamer``               :class:`DreamerWorldModel` (Dreamer V1 and V2)
+``dreamer-v3``            :class:`DreamerV3WorldModel` (image observations)
 ``planet``                :class:`PlanetWorldModel`
 ``iris``                  :class:`IRISTokenWorldModel`
 ``diamond``               :class:`DiamondWorldModel`
@@ -57,6 +58,7 @@ from simulusion.world_model.protocol import (
 if TYPE_CHECKING:
     from simulusion.world_model.diamond import DiamondWorldModel
     from simulusion.world_model.dreamer import DreamerWorldModel
+    from simulusion.world_model.dreamer_v3 import DreamerV3WorldModel
     from simulusion.world_model.genie import GenieWorldModel
     from simulusion.world_model.iris import IRISTokenWorldModel
     from simulusion.world_model.planet import PlanetWorldModel
@@ -64,6 +66,7 @@ if TYPE_CHECKING:
 
 _FAMILIES: Mapping[str, tuple[str, str]] = {
     "dreamer": ("simulusion.world_model.dreamer", "DreamerWorldModel"),
+    "dreamer-v3": ("simulusion.world_model.dreamer_v3", "DreamerV3WorldModel"),
     "planet": ("simulusion.world_model.planet", "PlanetWorldModel"),
     "iris": ("simulusion.world_model.iris", "IRISTokenWorldModel"),
     "diamond": ("simulusion.world_model.diamond", "DiamondWorldModel"),
@@ -77,6 +80,7 @@ _ALIASES = {
     "dreamerv1": "dreamer",
     "dreamer-v2": "dreamer",
     "dreamerv2": "dreamer",
+    "dreamerv3": "dreamer-v3",
     "worldmodels": "world-models",
     "vae-mdrnn": "world-models",
     "mdrnn": "world-models",
@@ -115,7 +119,7 @@ def as_world_model(model: Any, *args: Any, **kwargs: Any) -> WorldModel:
     """Wrap a trained model of any supported family as a :class:`WorldModel`.
 
     Accepts the agent or the bare model: a ``Dreamer``/``DreamerAgent``,
-    ``Planet`` or its RSSM, ``IRISAgent``, ``DiamondAgent``, ``Genie``, or a
+    ``DreamerV3``/``DreamerV3Agent``, ``Planet`` or its RSSM, ``IRISAgent``, ``DiamondAgent``, ``Genie``, or a
     ``(ConvVAE, MDRNN)`` pair. Something that already implements
     :class:`WorldModel` is returned as is. Extra arguments go to the family's
     constructor, e.g. ``temperature=0`` for Genie.
@@ -176,6 +180,9 @@ def _detect_family(model: Any) -> str:
     if hasattr(model, "transformer") and hasattr(model, "forward_actor_critic"):
         return "iris"
     inner = getattr(model, "dreamer", model)
+    # V3 has V1's attribute names, so its class has to tell them apart.
+    if any(cls.__name__ == "DreamerV3" for cls in type(inner).__mro__):
+        return "dreamer-v3"
     if all(hasattr(inner, a) for a in ("rssm", "obs_encoder", "actor")):
         return "dreamer"
     rssm = getattr(model, "rssm", model)
@@ -201,6 +208,7 @@ def __getattr__(name: str) -> Any:
 __all__: Sequence[str] = [
     "ActionSpec",
     "DiamondWorldModel",
+    "DreamerV3WorldModel",
     "DreamerWorldModel",
     "GenieWorldModel",
     "IRISTokenWorldModel",

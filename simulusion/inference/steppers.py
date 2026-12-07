@@ -94,9 +94,9 @@ class DreamerStepper:
         # DreamerV3 has the same attributes but other networks behind them.
         if any(cls.__name__ == "DreamerV3" for cls in type(dreamer).__mro__):
             raise TypeError(
-                "DreamerV3 is not supported here, only Dreamer V1 and V2: its "
-                "encoder, latents and heads work differently. Use the "
-                "DreamerV3 agent's own methods."
+                "DreamerV3 has no stepper, only Dreamer V1 and V2 do. Act with "
+                "DreamerV3.act_with_world_model, and imagine with "
+                "simulusion.world_model.as_world_model."
             )
         for attr in ("rssm", "obs_encoder", "actor", "reward_model"):
             if not hasattr(dreamer, attr):

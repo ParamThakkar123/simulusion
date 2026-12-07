@@ -62,6 +62,7 @@ special-casing families:
 | Family | Actions | Context | Reward | Termination | Notes |
 |---|---|---|---|---|---|
 | `dreamer` (V1, V2) | continuous in `[-1, 1]` | 1+ frames, recurrent | yes | if trained with the discount head | |
+| `dreamer-v3` | discrete, or continuous in `[-1, 1]`, as trained | 1+ frames, recurrent | yes | yes | models that encode exactly one image |
 | `planet` | continuous, unbounded | 1+ frames, recurrent | yes | no | frames are quantised to the trained bit depth |
 | `iris` | discrete | up to `transformer_timesteps` frames | yes, on the trained (sign) scale | yes | `sample=False` makes steps deterministic |
 | `diamond` | discrete | exactly `num_conditioning_frames` | yes, `{-1, 0, 1}` | yes | `sampling_steps=` trades quality for speed |
@@ -80,6 +81,7 @@ checkpoints when you name the family:
 
 ```python
 load_world_model("runs/dreamer/ckpts/61000_ckpt.pt", "dreamer")  # V1 or V2
+load_world_model("runs/dreamer_v3/ckpts/61000_ckpt.pt", "dreamer-v3")
 load_world_model("runs/planet/rssm.pth", "planet")  # bare RSSM weights
 load_world_model("runs/iris/iris.pt", "iris")
 load_world_model("runs/diamond/checkpoint_10.pt", "diamond")  # no emulator needed

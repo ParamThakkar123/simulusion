@@ -104,8 +104,7 @@ class DreamerWorldModel(WorldModelBase):
         variant = options.get("variant") or _variant_of_checkpoint(path)
         if variant == "DreamerV3":
             raise ValueError(
-                f"{path} is a DreamerV3 checkpoint; the dreamer world model "
-                "supports V1 and V2. Load it with DreamerV3.from_pretrained."
+                f"{path} is a DreamerV3 checkpoint; load it with family='dreamer-v3'."
             )
         if variant == "DreamerV2":
             from simulusion.models.dreamer_v2 import DreamerV2
