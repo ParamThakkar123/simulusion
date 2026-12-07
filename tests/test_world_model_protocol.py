@@ -332,6 +332,22 @@ def test_continuous_actions_are_clipped_to_bounds():
     assert tensor.tolist() == [[1.0, -1.0]]
 
 
+def test_transposed_actions_are_rejected_not_reshaped():
+    spec = ActionSpec("continuous", 2)
+    cpu = torch.device("cpu")
+    with pytest.raises(ValueError, match=r"shape \(3, 2\)"):
+        spec.as_tensor(torch.zeros(2, 3), 3, cpu)
+    with pytest.raises(ValueError, match=r"shape \(1, 2\)"):
+        spec.as_tensor([0.0, 0.0, 0.0], 1, cpu)
+    assert spec.as_tensor([0.5, 0.5], 3, cpu).shape == (3, 2)
+
+
+def test_bf16_actions_are_accepted():
+    action = torch.full((1, 2), 0.5, dtype=torch.bfloat16)
+    tensor = ActionSpec("continuous", 2).as_tensor(action, 1, torch.device("cpu"))
+    assert tensor.dtype == torch.float32 and tensor.tolist() == [[0.5, 0.5]]
+
+
 def test_float_frames_and_uint8_frames_agree():
     model = _build("planet")
     frames = _frames(model)
@@ -363,6 +379,23 @@ def test_models_without_action_dynamics_are_refused(name):
     impostor = type(name, (), {})()
     with pytest.raises(TypeError, match="does not predict what an action does"):
         as_world_model(impostor)
+
+
+def test_dreamer_v3_is_refused_not_mistaken_for_v1(tmp_path):
+    """V3 has V1's attribute names, so it used to fail deep inside the adapter."""
+    from simulusion.inference.steppers import make_stepper
+    from simulusion.models.dreamer_v3 import DreamerV3
+
+    v3 = DreamerV3.__new__(DreamerV3)
+    v3.rssm = v3.obs_encoder = v3.actor = v3.reward_model = None
+    for wrap in (as_world_model, make_stepper):
+        for model in (v3, SimpleNamespace(dreamer=v3)):
+            with pytest.raises(TypeError, match="DreamerV3 is not supported"):
+                wrap(model)
+
+    torch.save({"config": {"algo": "DreamerV3"}}, tmp_path / "model.pt")
+    with pytest.raises(ValueError, match="is a DreamerV3 checkpoint"):
+        load_world_model(tmp_path / "model.pt", "dreamer", device="cpu")
 
 
 def test_unknown_objects_are_refused():

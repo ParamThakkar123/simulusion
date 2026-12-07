@@ -6,7 +6,7 @@ and hidden states to actions for the learned world model.
 
 Reference:
     Ha & Schmidhuber (2018). Recurrent World Models Facilitate Policy Evolution.
-    https://arxiv.org/abs/1805.11111
+    https://arxiv.org/abs/1809.01999
 """
 
 from typing import Any

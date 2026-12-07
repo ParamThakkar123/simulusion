@@ -38,7 +38,8 @@ class CEMPlanner:
     the sampling distribution to the ``elites`` with the highest discounted
     predicted return. Continuous actions are Gaussian (clipped to the action
     bounds); discrete ones are a categorical per step. Imagined returns stop
-    accumulating once the model predicts the episode ended.
+    accumulating once the model predicts the episode ended. Sequences whose
+    return is not finite (a diverged rollout) are never elites.
 
     Attributes:
         horizon: Steps per imagined sequence.
@@ -74,6 +75,8 @@ class CEMPlanner:
             )
         if self.elites > self.candidates:
             raise ValueError("elites cannot exceed candidates.")
+        if min(self.horizon, self.iterations, self.elites) < 1:
+            raise ValueError("horizon, iterations and elites must be at least 1.")
         device = model.device
         H, N = self.horizon, self.candidates
         batch = expand_state(state, N)
@@ -93,10 +96,18 @@ class CEMPlanner:
             else:
                 samples = torch.multinomial(probs.repeat(N, 1), 1).view(N, H)
             returns = self._returns(model, batch, samples, weights)
-            top = returns.topk(self.elites).indices
+            # topk ranks NaN above every number, so rank diverged plans last.
+            finite = torch.isfinite(returns)
+            top = returns.where(finite, -torch.inf).topk(self.elites).indices
+            top = top[finite[top]]
+            if len(top) == 0:
+                raise RuntimeError("Every imagined return is NaN or infinite.")
             elite = samples[top]
             if action.kind == "continuous":
-                new_mean, new_std = elite.mean(0), elite.std(0).clamp_min(self.min_std)
+                new_mean = elite.mean(0)
+                # The unbiased estimate of a single elite's spread is NaN.
+                new_std = elite.std(0, correction=min(1, len(top) - 1))
+                new_std = new_std.clamp_min(self.min_std)
                 mean = self.smoothing * mean + (1 - self.smoothing) * new_mean
                 std = self.smoothing * std + (1 - self.smoothing) * new_std
             else:

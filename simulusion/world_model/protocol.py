@@ -93,8 +93,7 @@ class ActionSpec:
         across the batch. Continuous actions are clipped to ``[low, high]``.
         """
         if self.kind == "discrete":
-            tensor = torch.as_tensor(np.asarray(_to_numpy(action)), device=device)
-            tensor = tensor.reshape(-1).long()
+            tensor = _to_tensor(action, device).reshape(-1).long()
             if tensor.numel() == 1 and batch_size > 1:
                 tensor = tensor.expand(batch_size)
             if tensor.numel() != batch_size:
@@ -104,10 +103,11 @@ class ActionSpec:
             if bool(((tensor < 0) | (tensor >= self.n)).any()):
                 raise ValueError(f"Actions must lie in [0, {self.n}).")
             return tensor
-        tensor = torch.as_tensor(
-            np.asarray(_to_numpy(action), dtype=np.float32), device=device
-        )
-        tensor = tensor.reshape(-1, self.n) if tensor.numel() else tensor
+        tensor = _to_tensor(action, device).float()
+        # (n, B) holds as many numbers as (B, n): reshaping it would mix up actions.
+        if tensor.numel() and (tensor.dim() < 2 or tensor.shape[-1] == self.n):
+            if tensor.numel() % self.n == 0:
+                tensor = tensor.reshape(-1, self.n)
         if tensor.shape[0] == 1 and batch_size > 1:
             tensor = tensor.expand(batch_size, self.n)
         if tuple(tensor.shape) != (batch_size, self.n):
@@ -450,12 +450,6 @@ def _resolve_device(device: str | torch.device | None) -> torch.device:
     from simulusion.utils.device import resolve_device
 
     return torch.device(resolve_device(device))
-
-
-def _to_numpy(value: Any) -> Any:
-    if isinstance(value, torch.Tensor):
-        return value.detach().cpu().numpy()
-    return value
 
 
 def _to_tensor(value: Any, device: torch.device) -> torch.Tensor:

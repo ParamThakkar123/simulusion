@@ -62,6 +62,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   ahead in 50). Any agent with `reset(goal)` and `act(observation)` can be
   evaluated; `RandomGoalAgent` gives the chance level.
 
+### Fixed
+- `CEMPlanner` returned NaN actions with `elites=1`, and preferred imagined
+  rollouts that had diverged to NaN. Diverged rollouts are now never elites,
+  and settings below 1 raise. PlaNet's `RSSMPolicy` now ranks them last too.
+- `as_world_model`, `make_stepper` and `load_world_model(..., "dreamer")` took
+  DreamerV3 for Dreamer V1 and failed with unrelated errors. They now say that
+  only V1 and V2 are supported.
+- `ActionSpec.as_tensor` silently reshaped continuous actions laid out as
+  `(n, B)`, mixing up their values, and failed on bf16 tensors. It also no
+  longer copies GPU actions through the CPU on every imagined step.
+- Docstrings of the World Models modules and `RSSMPolicy` linked to an
+  unrelated paper.
+- The World Models pipeline test skips its controller stage without `cma`.
+
 ## [1.2.0] — 2026-11-23
 
 ### Added

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 
 from simulusion.agents import CEMPlanner, PlanningAgent, expand_state, run_episode
@@ -82,6 +83,73 @@ def test_cem_picks_the_rewarded_discrete_action() -> None:
         model, state
     )
     assert int(action) == 3
+
+
+def test_cem_with_a_single_elite_stays_finite() -> None:
+    torch.manual_seed(0)
+    model = _TargetModel("continuous", target=0.6)
+    state = model.encode(np.zeros((1, 3, 8, 8), np.float32))
+    action = CEMPlanner(horizon=1, candidates=500, iterations=6, elites=1).plan(
+        model, state
+    )
+    assert torch.allclose(action, torch.full((2,), 0.6), atol=0.1)
+
+
+@pytest.mark.parametrize("field", ["horizon", "iterations", "elites"])
+def test_cem_rejects_settings_below_one(field: str) -> None:
+    model = _TargetModel("continuous")
+    state = model.encode(np.zeros((1, 3, 8, 8), np.float32))
+    with pytest.raises(ValueError, match="at least 1"):
+        CEMPlanner(**{field: 0}).plan(model, state)
+
+
+class _DivergingModel(_TargetModel):
+    """Predicts a NaN reward for actions above ``limit``."""
+
+    limit = 0.8
+
+    def _step(self, state, action):
+        out = super()._step(state, action)
+        out.reward = out.reward.where(action[:, 0] <= self.limit, torch.nan)
+        return out
+
+
+def test_cem_never_prefers_a_diverged_rollout() -> None:
+    torch.manual_seed(0)
+    model = _DivergingModel("continuous", target=0.6)
+    state = model.encode(np.zeros((1, 3, 8, 8), np.float32))
+    planner = CEMPlanner(horizon=2, candidates=200, iterations=6, elites=20)
+    assert torch.allclose(planner.plan(model, state), torch.full((2,), 0.6), atol=0.1)
+    model.limit = -2.0  # every rollout diverges
+    with pytest.raises(RuntimeError, match="NaN or infinite"):
+        planner.plan(model, state)
+
+
+def test_planet_policy_ranks_diverged_rollouts_last() -> None:
+    from simulusion.controller.rssm_policy import RSSMPolicy
+
+    class _RSSM:
+        action_size, state_size, latent_size = 1, 1, 1
+
+        def encoder(self, obs):
+            return obs
+
+        def get_init_state(self, embed, h, s, a):
+            return h, s
+
+        def deterministic_state_fwd(self, h, s, a):
+            return a
+
+        def state_prior(self, h, sample=True):
+            return h
+
+        def pred_reward(self, h, s):
+            return (-((h - 0.6) ** 2)).where(h <= 0.8, torch.nan)
+
+    torch.manual_seed(0)
+    policy = RSSMPolicy(_RSSM(), 1, 200, 6, 20, "cpu")
+    policy.reset()
+    assert abs(float(policy.poll(torch.zeros(3, 8, 8))) - 0.6) < 0.1
 
 
 def test_expand_state_requires_a_single_state() -> None:

@@ -74,7 +74,7 @@ def _dist_mean(dist: Any) -> torch.Tensor:
 
 
 class DreamerStepper:
-    """Stepper for Dreamer (V1) agents.
+    """Stepper for Dreamer (V1 and V2) agents.
 
     Args:
         agent: A :class:`~simulusion.models.dreamer.DreamerAgent` or the inner
@@ -91,6 +91,13 @@ class DreamerStepper:
 
     def __init__(self, agent: Any, *, action_mode: str = "mode") -> None:
         dreamer = getattr(agent, "dreamer", agent)
+        # DreamerV3 has the same attributes but other networks behind them.
+        if any(cls.__name__ == "DreamerV3" for cls in type(dreamer).__mro__):
+            raise TypeError(
+                "DreamerV3 is not supported here, only Dreamer V1 and V2: its "
+                "encoder, latents and heads work differently. Use the "
+                "DreamerV3 agent's own methods."
+            )
         for attr in ("rssm", "obs_encoder", "actor", "reward_model"):
             if not hasattr(dreamer, attr):
                 raise TypeError(

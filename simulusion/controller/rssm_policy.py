@@ -5,8 +5,8 @@ using the RSSM (Recurrent State Space Model) latent dynamics model. The policy u
 a Cross-Entropy Method (CEM) for planning actions in latent space.
 
 Reference:
-    Ha & Schmidhuber (2018). Recurrent World Models Facilitate Policy Evolution.
-    https://arxiv.org/abs/1805.11111
+    Hafner et al. (2019). Learning Latent Dynamics for Planning from Pixels.
+    https://arxiv.org/abs/1811.04551
 """
 
 from typing import Any
@@ -143,6 +143,8 @@ class RSSMPolicy:
             for a_t in torch.unbind(actions, dim=1):
                 h_t, s_t, step_reward = self._rollout_step(h_t, s_t, a_t)
                 rwds += step_reward
+            # topk ranks NaN above every number, so rank diverged plans last.
+            rwds = rwds.nan_to_num(nan=-torch.inf, posinf=-torch.inf, neginf=-torch.inf)
             _, k = torch.topk(rwds, self.K, dim=0, largest=True, sorted=False)
             self.mu = actions[k].mean(dim=0)
             self.stddev = actions[k].std(dim=0, unbiased=False)

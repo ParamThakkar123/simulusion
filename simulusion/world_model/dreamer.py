@@ -102,6 +102,11 @@ class DreamerWorldModel(WorldModelBase):
 
         model_cls: Any = Dreamer
         variant = options.get("variant") or _variant_of_checkpoint(path)
+        if variant == "DreamerV3":
+            raise ValueError(
+                f"{path} is a DreamerV3 checkpoint; the dreamer world model "
+                "supports V1 and V2. Load it with DreamerV3.from_pretrained."
+            )
         if variant == "DreamerV2":
             from simulusion.models.dreamer_v2 import DreamerV2
 
@@ -112,10 +117,11 @@ class DreamerWorldModel(WorldModelBase):
 
 
 def _variant_of_checkpoint(path: Path) -> Optional[str]:
-    """``"DreamerV2"`` for a V2 training checkpoint (its config says ``algo: Dreamerv2``).
+    """``"DreamerV2"`` or ``"DreamerV3"``, from the ``algo`` in a checkpoint's config.
 
-    V2's heads have a different shape, so the class must be right before the
-    weights load. ``None`` when the checkpoint cannot be read here (a Hub id).
+    Their networks differ from V1's, so the class must be right before the
+    weights load. ``None`` for V1, and when the checkpoint cannot be read here
+    (a Hub id).
     """
     from simulusion.models.model_io import resolve_pretrained_file
 
@@ -129,4 +135,4 @@ def _variant_of_checkpoint(path: Path) -> Optional[str]:
     checkpoint = torch.load(file, map_location="cpu", weights_only=True)
     config = checkpoint.get("config") if isinstance(checkpoint, dict) else None
     algo = str((config or {}).get("algo", "")).lower()
-    return "DreamerV2" if algo == "dreamerv2" else None
+    return {"dreamerv2": "DreamerV2", "dreamerv3": "DreamerV3"}.get(algo)

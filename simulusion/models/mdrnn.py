@@ -6,7 +6,7 @@ states and actions, using a Gaussian Mixture Model (GMM) for the output.
 
 Reference:
     Ha & Schmidhuber (2018). Recurrent World Models Facilitate Policy Evolution.
-    https://arxiv.org/abs/1805.11111
+    https://arxiv.org/abs/1809.01999
 """
 
 import torch

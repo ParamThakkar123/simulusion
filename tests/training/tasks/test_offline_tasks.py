@@ -303,6 +303,8 @@ def test_world_models_vae_then_mdrnn_then_controller(
     out = model.rollout(state, torch.zeros(1, 2, 3))
     assert out.frames.shape == (1, 2, 3, 64, 64) and out.rewards.shape == (1, 2)
 
+    # Only the controller needs the `worldmodels` extra; V and M are checked above.
+    pytest.importorskip("cma")
     cls, tcfg, cfg, resolved = resolve_run_config(
         overrides=[
             *base[:2],
