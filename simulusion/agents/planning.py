@@ -15,40 +15,152 @@ from a dataset (``dreamer-wm``, ``iris-wm``, ``diamond-wm``, ``mdrnn``).
     model = load_world_model("runs/dreamer-wm_.../world_model")
     agent = PlanningAgent(model, CEMPlanner(horizon=12, candidates=500))
     episode_return = run_episode(env, agent)
+
+A model without rewards can plan to a goal image instead, if it has a latent
+to compare (``spec.embed_dim``). What a plan is scored by is an
+:class:`Objective`; :class:`GoalPlanningAgent` uses :class:`GoalObjective` and
+runs on :mod:`simulusion.benchmarks.goal_reaching`:
+
+.. code-block:: python
+
+    agent = GoalPlanningAgent(model, CEMPlanner(horizon=5, candidates=300))
+    result = run_goal_reaching("pusht", agent, "data/pusht")
 """
 
 from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from typing import Any, Deque, Optional
+from typing import Any, Deque, Mapping, Optional, Protocol, cast
 
 import numpy as np
 import torch
 
-from simulusion.world_model.protocol import State, WorldModel
+from simulusion.world_model.protocol import (
+    LatentWorldModel,
+    Rollout,
+    State,
+    WorldModel,
+    WorldModelSpec,
+)
+
+
+class Objective(Protocol):
+    """What a planner minimises."""
+
+    def validate(self, spec: WorldModelSpec) -> None:
+        """Raise ``ValueError`` if a model with this spec cannot be scored."""
+        ...
+
+    def cost(self, model: WorldModel, rollout: Rollout) -> torch.Tensor:
+        """Cost of each imagined sequence, ``(N,)``; lower is better."""
+        ...
+
+
+@dataclass(frozen=True)
+class RewardObjective:
+    """Maximise the discounted predicted return, up to a predicted ending."""
+
+    discount: float = 0.99
+
+    def validate(self, spec: WorldModelSpec) -> None:
+        if not spec.has_reward:
+            raise ValueError(
+                f"Planning needs predicted rewards; the {spec.family} world model has no reward head."
+            )
+
+    def cost(self, model: WorldModel, rollout: Rollout) -> torch.Tensor:
+        rewards = rollout.rewards
+        assert rewards is not None
+        if rollout.terminated is not None:
+            # Rewards after a predicted ending do not count.
+            ended = rollout.terminated
+            alive = torch.cumprod(
+                torch.cat([torch.ones_like(ended[:, :1]), ~ended[:, :-1]], 1).float(),
+                dim=1,
+            )
+            rewards = rewards * alive
+        steps = torch.arange(
+            rewards.shape[1], device=rewards.device, dtype=torch.float32
+        )
+        return -(rewards.float() * self.discount**steps).sum(dim=1)
+
+
+class GoalObjective:
+    """End as close as possible to a goal, in the model's latent space.
+
+    The cost is the squared distance between the latent after the last step
+    and the goal's, as in DINO-WM and LeWorldModel.
+
+    Args:
+        goal: The goal's latent, ``(D,)`` or ``(1, D)``.
+    """
+
+    def __init__(self, goal: torch.Tensor) -> None:
+        self.goal = goal.reshape(1, -1)
+
+    @classmethod
+    def from_frame(cls, model: WorldModel, frame: Any) -> "GoalObjective":
+        """The goal shown in one frame, encoded by ``model``."""
+        _require_latent(model.spec)
+        frames = np.stack([np.asarray(frame)] * max(model.spec.context_frames, 1))
+        return cls(cast(LatentWorldModel, model).embed(model.encode(frames[None])))
+
+    def validate(self, spec: WorldModelSpec) -> None:
+        _require_latent(spec)
+        if self.goal.shape[1] != spec.embed_dim:
+            raise ValueError(
+                f"The goal has {self.goal.shape[1]} dimensions, the model's latent "
+                f"{spec.embed_dim}."
+            )
+
+    def cost(self, model: WorldModel, rollout: Rollout) -> torch.Tensor:
+        latent = cast(LatentWorldModel, model).embed(rollout.state)
+        return (latent - self.goal).float().pow(2).sum(dim=1)
+
+
+def _require_latent(spec: WorldModelSpec) -> None:
+    if spec.embed_dim is None:
+        raise ValueError(
+            f"Planning to a goal needs a latent to compare; the {spec.family} "
+            "world model has none (spec.embed_dim is None)."
+        )
+
+
+class Planner(Protocol):
+    """Searches for the action sequence with the lowest cost."""
+
+    horizon: int
+
+    def plan_sequence(
+        self, model: WorldModel, state: State, objective: Optional[Objective] = None
+    ) -> torch.Tensor:
+        """The best plan from ``state``, ``(H, n)`` float or ``(H,)`` int64."""
+        ...
 
 
 @dataclass
 class CEMPlanner:
-    """Cross-entropy-method planning over a world model's imagined returns.
+    """Cross-entropy-method planning over a world model's imagined futures.
 
     Each of ``iterations`` rounds samples ``candidates`` action sequences of
     length ``horizon``, imagines them all in one batched rollout, and refits
-    the sampling distribution to the ``elites`` with the highest discounted
-    predicted return. Continuous actions are Gaussian (clipped to the action
-    bounds); discrete ones are a categorical per step. Imagined returns stop
-    accumulating once the model predicts the episode ended. Sequences whose
-    return is not finite (a diverged rollout) are never elites.
+    the sampling distribution to the ``elites`` with the lowest cost: by
+    default the highest discounted predicted return, or any other
+    :class:`Objective`. Continuous actions are Gaussian (clipped to the action
+    bounds); discrete ones are a categorical per step. Sequences whose cost is
+    not finite (a diverged rollout) are never elites.
 
     Attributes:
         horizon: Steps per imagined sequence.
         candidates: Sequences per round.
         iterations: Refitting rounds.
         elites: Best sequences each refit uses.
-        discount: Per-step discount of imagined rewards.
-        init_std: Initial standard deviation of continuous actions.
-        min_std: Floor on the refitted standard deviation.
+        discount: Per-step discount of imagined rewards, for the default
+            objective.
+        init_std: Initial standard deviation of continuous actions, in units
+            of the model's ``ActionSpec.std`` when it has one.
+        min_std: Floor on the refitted standard deviation, in the same units.
         smoothing: Weight of the old distribution in each refit (0 = none).
     """
 
@@ -61,18 +173,25 @@ class CEMPlanner:
     min_std: float = 0.05
     smoothing: float = 0.0
 
-    @torch.no_grad()
-    def plan(self, model: WorldModel, state: State) -> torch.Tensor:
+    def plan(
+        self, model: WorldModel, state: State, objective: Optional[Objective] = None
+    ) -> torch.Tensor:
         """The first action of the best plan from ``state`` (a batch of one).
 
         Returns ``(A,)`` float for continuous actions, a scalar int64 for
         discrete ones.
         """
+        return self.plan_sequence(model, state, objective)[0]
+
+    @torch.no_grad()
+    def plan_sequence(
+        self, model: WorldModel, state: State, objective: Optional[Objective] = None
+    ) -> torch.Tensor:
+        """The whole best plan: ``(H, A)`` float, or ``(H,)`` int64 if discrete."""
         spec = model.spec
-        if not spec.has_reward:
-            raise ValueError(
-                f"Planning needs predicted rewards; the {spec.family} world model has no reward head."
-            )
+        if objective is None:
+            objective = RewardObjective(self.discount)
+        objective.validate(spec)
         if self.elites > self.candidates:
             raise ValueError("elites cannot exceed candidates.")
         if min(self.horizon, self.iterations, self.elites) < 1:
@@ -80,13 +199,17 @@ class CEMPlanner:
         device = model.device
         H, N = self.horizon, self.candidates
         batch = expand_state(state, N)
-        weights = self.discount ** torch.arange(H, device=device, dtype=torch.float32)
         action = spec.action
         # Continuous plans are Gaussian (mean, std); discrete ones categorical.
         mean = torch.zeros(H, action.n, device=device)
-        if action.low is not None and action.high is not None:
+        if action.mean is not None:
+            mean += torch.tensor(action.mean, device=device)
+        elif action.low is not None and action.high is not None:
             mean += (action.low + action.high) / 2.0
-        std = torch.full((H, action.n), self.init_std, device=device)
+        scale = torch.ones(action.n, device=device)
+        if action.std is not None:
+            scale = torch.tensor(action.std, dtype=torch.float32, device=device)
+        std = (self.init_std * scale).repeat(H, 1)
         probs = torch.full((H, action.n), 1.0 / action.n, device=device)
         for _ in range(self.iterations):
             if action.kind == "continuous":
@@ -95,49 +218,30 @@ class CEMPlanner:
                     samples = samples.clamp(action.low, action.high)
             else:
                 samples = torch.multinomial(probs.repeat(N, 1), 1).view(N, H)
-            returns = self._returns(model, batch, samples, weights)
+            imagined = model.rollout(batch, samples, decode=False)
+            returns = -objective.cost(model, imagined)
             # topk ranks NaN above every number, so rank diverged plans last.
             finite = torch.isfinite(returns)
             top = returns.where(finite, -torch.inf).topk(self.elites).indices
             top = top[finite[top]]
             if len(top) == 0:
-                raise RuntimeError("Every imagined return is NaN or infinite.")
+                raise RuntimeError(
+                    "The cost of every imagined plan is NaN or infinite."
+                )
             elite = samples[top]
             if action.kind == "continuous":
                 new_mean = elite.mean(0)
                 # The unbiased estimate of a single elite's spread is NaN.
                 new_std = elite.std(0, correction=min(1, len(top) - 1))
-                new_std = new_std.clamp_min(self.min_std)
+                new_std = torch.maximum(new_std, self.min_std * scale)
                 mean = self.smoothing * mean + (1 - self.smoothing) * new_mean
                 std = self.smoothing * std + (1 - self.smoothing) * new_std
             else:
                 counts = torch.nn.functional.one_hot(elite, action.n).float().mean(0)
                 probs = self.smoothing * probs + (1 - self.smoothing) * counts
         if action.kind == "continuous":
-            return mean[0]
-        return probs[0].argmax()
-
-    def _returns(
-        self,
-        model: WorldModel,
-        batch: State,
-        samples: torch.Tensor,
-        weights: torch.Tensor,
-    ) -> torch.Tensor:
-        out = model.rollout(batch, samples, decode=False)
-        rewards = out.rewards
-        assert rewards is not None
-        if out.terminated is not None:
-            # Rewards after a predicted ending do not count.
-            alive = torch.cumprod(
-                torch.cat(
-                    [torch.ones_like(out.terminated[:, :1]), ~out.terminated[:, :-1]],
-                    dim=1,
-                ).float(),
-                dim=1,
-            )
-            rewards = rewards * alive
-        return (rewards.float() * weights).sum(dim=1)
+            return mean
+        return probs.argmax(dim=-1)
 
 
 class PlanningAgent:
@@ -164,9 +268,14 @@ class PlanningAgent:
         *,
         context: Optional[int] = None,
     ) -> None:
+        spec = model.spec
+        if spec.action.block > 1:
+            raise ValueError(
+                "PlanningAgent takes one environment action per model step; this "
+                f"model's actions cover {spec.action.block}. Use GoalPlanningAgent."
+            )
         self.model = model
         self.planner = planner if planner is not None else CEMPlanner()
-        spec = model.spec
         default = spec.max_context or max(spec.context_frames, 8)
         self.context = max(int(context or default), spec.context_frames, 1)
         self.frames: Deque[np.ndarray] = deque(maxlen=self.context)
@@ -199,6 +308,102 @@ class PlanningAgent:
         """Record the action just taken and the observation it led to."""
         self.actions.append(np.asarray(action))
         self.frames.append(_frame(observation))
+
+
+class GoalPlanningAgent:
+    """Plans to a goal image: an agent for :mod:`simulusion.benchmarks.goal_reaching`.
+
+    It plans a sequence of model steps, executes the first ``execute`` of them
+    and plans again from what it then sees. For models whose steps cover
+    several environment steps (``ActionSpec.block``), it returns the block's
+    actions one at a time and encodes context frames ``block`` steps apart,
+    the spacing the model was trained on.
+
+    The context holds the actions this agent returned, so the model's action
+    bounds should be no wider than the environment's: an action the
+    environment clips is not the one it executed.
+
+    Args:
+        model: A world model with a latent to compare (``spec.embed_dim``).
+        planner: How plans are found; :class:`CEMPlanner` by default.
+        execute: Model steps to execute before planning again. The whole plan
+            by default, as in DINO-WM and LeWorldModel; 1 replans every step.
+            The goal cost looks only at the end of a plan, so replanning long
+            before it postpones the arrival: with 1 of ``H`` steps executed,
+            each covers only about ``1/H`` of the distance left.
+        context: Frames encoded; the model's ``max_context`` by default (8, or
+            its ``context_frames`` if more, when that is unbounded).
+    """
+
+    def __init__(
+        self,
+        model: WorldModel,
+        planner: Optional[Planner] = None,
+        *,
+        execute: Optional[int] = None,
+        context: Optional[int] = None,
+    ) -> None:
+        spec = model.spec
+        _require_latent(spec)
+        self.model = model
+        self.planner: Planner = planner if planner is not None else CEMPlanner()
+        self.execute = self.planner.horizon if execute is None else int(execute)
+        if not 1 <= self.execute <= self.planner.horizon:
+            raise ValueError(
+                f"execute must be between 1 and the horizon ({self.planner.horizon})."
+            )
+        default = spec.max_context or max(spec.context_frames, 8)
+        self.context = max(int(context or default), spec.context_frames, 1)
+        past = (self.context - 1) * spec.action.block
+        # Every environment step is kept: which frames are ``block`` apart
+        # depends on when the next plan is made.
+        self.frames: Deque[np.ndarray] = deque(maxlen=past + 1)
+        self.actions: Deque[np.ndarray] = deque(maxlen=past)
+        self.queue: Deque[np.ndarray] = deque()
+        self.objective: Optional[GoalObjective] = None
+
+    def reset(self, goal: Mapping[str, np.ndarray]) -> None:
+        """Start a trial with the goal shown in ``goal["image"]``."""
+        self.frames.clear()
+        self.actions.clear()
+        self.queue.clear()
+        self.objective = GoalObjective.from_frame(self.model, _frame(goal))
+
+    def act(self, observation: Mapping[str, np.ndarray]) -> np.ndarray:
+        """The next environment action, after seeing ``observation``."""
+        if self.objective is None:
+            raise RuntimeError("Call reset(goal) before act(observation).")
+        self.frames.append(_frame(observation))
+        if not self.queue:
+            plan = self.planner.plan_sequence(
+                self.model, self._encode(), self.objective
+            )
+            steps = plan[: self.execute].cpu().numpy()
+            if self.model.spec.action.kind == "continuous":
+                steps = steps.reshape(-1, self.model.spec.action.env_n)
+            self.queue.extend(steps)
+        action = np.asarray(self.queue.popleft())
+        self.actions.append(action)
+        return action
+
+    def _encode(self) -> State:
+        spec = self.model.spec
+        block = spec.action.block
+        count = min(self.context, (len(self.frames) - 1) // block + 1)
+        frames = [self.frames[-1 - block * i] for i in reversed(range(count))]
+        taken = list(self.actions)[len(self.actions) - (count - 1) * block :]
+        actions = [
+            np.concatenate(taken[i : i + block]) if block > 1 else taken[i]
+            for i in range(0, len(taken), block)
+        ]
+        # Models that need more frames than there are yet see the first one
+        # repeated, with the "no-op" action 0 between the copies.
+        while len(frames) < spec.context_frames:
+            frames.insert(0, frames[0])
+            actions.insert(0, _zero_action(self.model))
+        return self.model.encode(
+            np.stack(frames)[None], np.stack(actions)[None] if actions else None
+        )
 
 
 def run_episode(env: Any, agent: PlanningAgent, *, max_steps: int = 1000) -> float:
@@ -247,4 +452,14 @@ def _zero_action(model: WorldModel) -> np.ndarray:
     return np.zeros(spec.n, dtype=np.float32)
 
 
-__all__ = ["CEMPlanner", "PlanningAgent", "expand_state", "run_episode"]
+__all__ = [
+    "CEMPlanner",
+    "GoalObjective",
+    "GoalPlanningAgent",
+    "Objective",
+    "Planner",
+    "PlanningAgent",
+    "RewardObjective",
+    "expand_state",
+    "run_episode",
+]

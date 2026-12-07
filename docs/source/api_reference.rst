@@ -131,7 +131,7 @@ Agents
 ------
 
 .. automodule:: simulusion.agents.planning
-   :members: CEMPlanner, PlanningAgent, run_episode
+   :members: CEMPlanner, PlanningAgent, GoalPlanningAgent, Objective, GoalObjective, RewardObjective, Planner, run_episode
 
 .. automodule:: simulusion.models
    :no-index:

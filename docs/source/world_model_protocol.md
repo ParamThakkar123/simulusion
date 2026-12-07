@@ -69,6 +69,18 @@ special-casing families:
 | `genie` | discrete, **latent** (`spec.action.latent`) | up to `num_frames` | no | no | without `actions`, Genie labels the context itself |
 | `world-models` | continuous, unbounded | 1+ frames, recurrent | yes | yes | `temperature=` as in the paper |
 
+Three more capabilities matter for models that plan in latent space. No family
+above uses them yet; they are for your own models:
+
+- `spec.has_decoder` is false for models that predict only latents. `decode`
+  raises, and `rollout` needs `decode=False`.
+- `spec.embed_dim` is set when `model.embed(state)` returns a latent `(B, D)`
+  that can be compared with a goal's.
+- `spec.action.block` is the number of environment steps one model step covers.
+  A model action is then that many environment actions laid end to end.
+  `spec.action.mean` and `.std` give the scale planners should search at;
+  actions themselves are always in the environment's units.
+
 JEPA and DiT have no adapter: I-JEPA learns image representations without
 actions and DiT generates images from a class label, so neither predicts what
 an action does. `as_world_model` says so if you pass one.
@@ -107,10 +119,25 @@ policy that chooses actions stays with each family's agent, and
 environment. A DIAMOND world model, for example, loads without the Atari
 emulator or the replay buffer its agent needs for training.
 
+## Planning to a goal
+
+A model with `embed` can act without rewards: `GoalPlanningAgent` searches for
+actions whose imagined outcome is closest to a goal image, and runs directly on
+the goal-reaching benchmark.
+
+```python
+from simulusion.agents import CEMPlanner, GoalPlanningAgent
+from simulusion.benchmarks.goal_reaching import run_goal_reaching
+
+agent = GoalPlanningAgent(model, CEMPlanner(horizon=5, candidates=300, elites=30))
+result = run_goal_reaching("two_room", agent, "data/two_room")
+```
+
 ## Your own model
 
 Implement the methods above (and `spec` and `device`) and any code written
 against `WorldModel` accepts it; `isinstance(obj, WorldModel)` checks the
 shape at runtime. Subclassing `simulusion.world_model.WorldModelBase` gives
 you input conversion, `rollout` and the save format for free: implement
-`_encode`, `_step`, `_decode`, `_save_weights` and `_load_weights`.
+`_encode`, `_step`, `_decode` (unless it has no decoder), `_save_weights` and
+`_load_weights`, plus `_embed` if it sets `embed_dim`.

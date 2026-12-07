@@ -1,6 +1,8 @@
 # Design: planning to a goal through the `WorldModel` protocol
 
-Status: proposal, nothing here is implemented. Written against 1.2.0 plus the
+Status: steps 1 and 2 of the order of work are implemented (spec fields,
+objectives, `GoalPlanningAgent`). The data importer, the `lewm` model, the
+reproduction, MPPI and gradients are not. Written against 1.2.0 plus the
 unreleased goal-reaching benchmark.
 
 ## Goal
@@ -20,9 +22,9 @@ Not in scope: training through the protocol, world action models, VLAs, and
 building multi-camera or language models (the interface for them is reserved
 below).
 
-## What exists, and what is missing
+## What existed, and what was missing
 
-| Piece | Today | Missing |
+| Piece | Before | Missing |
 |---|---|---|
 | `CEMPlanner` | Works on any family with a reward head | Goal costs; returns only the first action |
 | `PlanningAgent` | `reset(observation)`, `act()`, `observe(...)` | The benchmark calls `reset(goal)`, `act(observation)` |
@@ -46,7 +48,6 @@ below).
 ### 1. A latent to compare: `embed`
 
 ```python
-@runtime_checkable
 class LatentWorldModel(WorldModel, Protocol):
     def embed(self, state: State) -> torch.Tensor:
         """The current latent of ``state``, ``(B, D)``, for distances."""
@@ -54,7 +55,8 @@ class LatentWorldModel(WorldModel, Protocol):
 
 `WorldModelSpec.embed_dim: Optional[int] = None` declares it. `WorldModelBase`
 gets `embed`, which calls an optional `_embed` and raises a clear error when
-`embed_dim` is `None`.
+`embed_dim` is `None`. Since every `WorldModelBase` therefore has the method,
+`LatentWorldModel` is for type checkers only: generic code checks `embed_dim`.
 
 Each family must choose its latent deliberately. A goal is encoded from a
 single frame, so `embed` must not depend on history: for an RSSM the
@@ -165,7 +167,9 @@ GoalPlanningAgent(model, planner, *, execute=None, context=None)
 - `act(observation)` records the frame, plans if no actions are queued, and
   returns the next environment action.
 - `execute` is how many **model** steps of a plan to run before replanning. The
-  default is the whole horizon, as in LeWM; 1 is ordinary MPC.
+  default is the whole horizon, as in LeWM; 1 is ordinary MPC. With a terminal
+  cost, replanning early keeps postponing the arrival, so small values need a
+  short horizon (or a cost along the path, which is not built).
 
 Two details are easy to get wrong:
 
@@ -241,10 +245,11 @@ Each step is one pull request and is useful alone.
 Step 3 comes before the model because it carries the most risk, and its answers
 could change the target.
 
-## Decisions needed
+## Decisions
 
-1. **`n` as the flattened block size** (proposed), or per environment step?
-2. **Protocol actions in environment units** (proposed), or normalised?
-3. **If the original Push-T data proves impractical**, is a result on our own
-   data enough for the first release? It would be recorded with the dataset as
-   a deviation, so at best `partial`.
+Implemented as proposed: `n` is the flattened block size, and protocol actions
+are in environment units.
+
+Still open: **if the original Push-T data proves impractical**, is a result on our own
+data enough for the first release? It would be recorded with the dataset as a
+deviation, so at best `partial`.

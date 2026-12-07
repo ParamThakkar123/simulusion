@@ -46,6 +46,7 @@ import torch
 from simulusion.world_model.protocol import (
     MANIFEST_NAME,
     ActionSpec,
+    LatentWorldModel,
     Rollout,
     State,
     Transition,
@@ -212,6 +213,7 @@ __all__: Sequence[str] = [
     "DreamerWorldModel",
     "GenieWorldModel",
     "IRISTokenWorldModel",
+    "LatentWorldModel",
     "MDRNNWorldModel",
     "PlanetWorldModel",
     "Rollout",

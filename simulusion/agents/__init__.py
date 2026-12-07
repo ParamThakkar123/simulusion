@@ -8,9 +8,24 @@ dataset.
 
 from simulusion.agents.planning import (
     CEMPlanner,
+    GoalObjective,
+    GoalPlanningAgent,
+    Objective,
+    Planner,
     PlanningAgent,
+    RewardObjective,
     expand_state,
     run_episode,
 )
 
-__all__ = ["CEMPlanner", "PlanningAgent", "expand_state", "run_episode"]
+__all__ = [
+    "CEMPlanner",
+    "GoalObjective",
+    "GoalPlanningAgent",
+    "Objective",
+    "Planner",
+    "PlanningAgent",
+    "RewardObjective",
+    "expand_state",
+    "run_episode",
+]

@@ -64,6 +64,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **DreamerV3 world model** (`DreamerV3WorldModel`, family `dreamer-v3`):
   `as_world_model` and `load_world_model` accept DreamerV3 agents and
   checkpoints that encode one image, with discrete or continuous actions.
+- **Planning to a goal image** (`simulusion.agents.GoalPlanningAgent`): acts on
+  the goal-reaching benchmark with any world model that has a latent to
+  compare. `CEMPlanner` takes an `objective` (`RewardObjective` by default, or
+  `GoalObjective`), and `plan_sequence` returns the whole plan.
+- `WorldModelSpec.has_decoder` and `embed_dim`, `WorldModelBase.embed`, and
+  `ActionSpec.block`, `mean` and `std`, for models that predict only latents or
+  several environment steps at once. The defaults keep existing models as they
+  were.
 
 ### Fixed
 - `CEMPlanner` returned NaN actions with `elites=1`, and preferred imagined

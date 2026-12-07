@@ -76,6 +76,13 @@ class ActionSpec:
         high: Upper bound of continuous actions, or ``None`` if unbounded.
         latent: The actions were learned from video rather than taken from an
             environment (Genie), so what each one does is for the model to say.
+        block: Environment steps one model step covers (frame skip). A model
+            action is then ``block`` environment actions laid end to end, so
+            ``n`` is ``block * env_n``. Continuous actions only.
+        mean: Mean of the training data's actions, length ``n``, or ``None``.
+        std: Their standard deviation, length ``n``, or ``None``. Planners
+            search at this scale. Actions passed to the model are in the
+            environment's units either way; the model normalises them itself.
     """
 
     kind: Literal["discrete", "continuous"]
@@ -83,6 +90,25 @@ class ActionSpec:
     low: Optional[float] = None
     high: Optional[float] = None
     latent: bool = False
+    block: int = 1
+    mean: Optional[tuple[float, ...]] = None
+    std: Optional[tuple[float, ...]] = None
+
+    def __post_init__(self) -> None:
+        if self.block < 1 or self.n % self.block:
+            raise ValueError(f"n={self.n} is not a multiple of block={self.block}.")
+        scaled = self.mean is not None or self.std is not None
+        if self.kind == "discrete" and (self.block > 1 or scaled):
+            raise ValueError("block, mean and std are for continuous actions.")
+        for name in ("mean", "std"):
+            value = getattr(self, name)
+            if value is not None and len(value) != self.n:
+                raise ValueError(f"{name} has {len(value)} entries for n={self.n}.")
+
+    @property
+    def env_n(self) -> int:
+        """Size of one environment action (``n`` for discrete actions)."""
+        return self.n // self.block
 
     def as_tensor(
         self, action: Any, batch_size: int, device: torch.device
@@ -137,6 +163,10 @@ class WorldModelSpec:
         has_termination: :class:`Transition` carries a predicted episode end.
         stochastic: :meth:`WorldModel.step` samples, so repeated calls on the
             same state differ unless the RNG is reseeded.
+        has_decoder: :meth:`WorldModel.decode` works. Models that predict only
+            latents have none; roll them out with ``decode=False``.
+        embed_dim: Size of the latent :meth:`LatentWorldModel.embed` returns,
+            or ``None`` for models without one.
     """
 
     family: str
@@ -147,6 +177,8 @@ class WorldModelSpec:
     has_reward: bool = True
     has_termination: bool = False
     stochastic: bool = True
+    has_decoder: bool = True
+    embed_dim: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -220,13 +252,31 @@ class WorldModel(Protocol):
         ...
 
 
+class LatentWorldModel(WorldModel, Protocol):
+    """A world model whose states can be compared, for planning to a goal.
+
+    Check ``spec.embed_dim is not None`` rather than the type: every
+    :class:`WorldModelBase` has the method, and it raises without a latent.
+    """
+
+    def embed(self, state: State) -> torch.Tensor:
+        """The current latent of ``state``, ``(B, spec.embed_dim)``.
+
+        It must describe the present frame and not the history before it, so
+        that a goal encoded from one frame is comparable.
+        """
+        ...
+
+
 class WorldModelBase(ABC):
     """Shared plumbing for the built-in world models.
 
     Subclasses set :attr:`family`, build :attr:`spec` and :attr:`device` in
     ``__init__``, and implement :meth:`_encode`, :meth:`_step`,
-    :meth:`_decode`, :meth:`_save_weights` and :meth:`_load_weights`. Input
-    normalisation, autograd, :meth:`rollout` and the save format live here.
+    :meth:`_save_weights` and :meth:`_load_weights`, plus :meth:`_decode`
+    unless ``spec.has_decoder`` is false and :meth:`_embed` if
+    ``spec.embed_dim`` is set. Input normalisation, autograd, :meth:`rollout`
+    and the save format live here.
     """
 
     #: Registry key, also written to the manifest.
@@ -254,10 +304,23 @@ class WorldModelBase(ABC):
             return self._step(state, tensor)
 
     def decode(self, state: State) -> torch.Tensor:
+        self._require_decoder()
         with torch.no_grad():
             return self._decode(state).clamp(0.0, 1.0)
 
+    def embed(self, state: State) -> torch.Tensor:
+        """The current latent of ``state``; see :class:`LatentWorldModel`."""
+        if self.spec.embed_dim is None:
+            raise ValueError(
+                f"The {self.spec.family} world model has no latent to compare "
+                "(spec.embed_dim is None)."
+            )
+        with torch.no_grad():
+            return self._embed(state)
+
     def rollout(self, state: State, actions: Any, *, decode: bool = True) -> Rollout:
+        if decode:
+            self._require_decoder()
         sequence = _to_tensor(actions, self.device)
         batch = self.batch_size(state)
         if self.spec.action.kind == "continuous" and sequence.dim() == 2:
@@ -402,9 +465,20 @@ class WorldModelBase(ABC):
     def _step(self, state: State, action: torch.Tensor) -> Transition:
         """``action`` is ``(B,)`` int64 or ``(B, A)`` float."""
 
-    @abstractmethod
     def _decode(self, state: State) -> torch.Tensor:
         """Float ``(B, C, H, W)``, roughly in [0, 1]; the base class clamps."""
+        raise NotImplementedError(f"{type(self).__name__} does not define _decode.")
+
+    def _embed(self, state: State) -> torch.Tensor:
+        """Float ``(B, spec.embed_dim)``."""
+        raise NotImplementedError(f"{type(self).__name__} does not define _embed.")
+
+    def _require_decoder(self) -> None:
+        if not self.spec.has_decoder:
+            raise ValueError(
+                f"The {self.spec.family} world model has no decoder; use "
+                "rollout(..., decode=False)."
+            )
 
     @abstractmethod
     def _save_weights(self, directory: Path) -> dict[str, str]:
@@ -469,6 +543,7 @@ def module_device(module: torch.nn.Module) -> torch.device:
 
 __all__: Sequence[str] = [
     "ActionSpec",
+    "LatentWorldModel",
     "MANIFEST_NAME",
     "Rollout",
     "State",

@@ -255,7 +255,9 @@ See {doc}`episodes_guide`.
 
 | Name | Source | Description |
 |---|---|---|
-| `CEMPlanner` | `simulusion.agents` | Cross-entropy-method planning over any world model's predicted returns. |
+| `CEMPlanner` | `simulusion.agents` | Cross-entropy-method planning over any world model, for predicted return or another objective. |
+| `GoalPlanningAgent` | `simulusion.agents` | Plans to a goal image in a world model's latent space; runs on the goal-reaching benchmark. |
+| `GoalObjective`, `RewardObjective` | `simulusion.agents` | What a plan is scored by: distance to a goal, or predicted return. |
 | `PlanningAgent` | `simulusion.agents` | Acts in a real environment by planning in a world model each step. |
 
 | Name | Source | Description |
