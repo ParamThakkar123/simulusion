@@ -15,7 +15,9 @@ planning to a goal image, starting with a reward-free latent model
 model = load_world_model("runs/lewm_.../world_model")
 planner = CEMPlanner(horizon=5, candidates=300, iterations=30, elites=30, min_std=0.0)
 agent = GoalPlanningAgent(model, planner)
-run_goal_reaching("pusht", agent, "data/pusht", env_kwargs={"size": 224, "action_mode": "relative"})
+run_goal_reaching(
+    "pusht", agent, "data/pusht", env_kwargs={"size": 224, "action_mode": "relative"}
+)
 ```
 
 Not in scope: training through the protocol, world action models, VLAs, and
@@ -129,10 +131,13 @@ What a plan is scored by becomes an argument, separate from how it is searched:
 ```python
 class Objective(Protocol):
     def validate(self, spec: WorldModelSpec) -> None: ...
-    def cost(self, model: WorldModel, rollout: Rollout) -> torch.Tensor: ...  # (N,), lower is better
+    def cost(
+        self, model: WorldModel, rollout: Rollout
+    ) -> torch.Tensor: ...  # (N,), lower is better
 
-RewardObjective(discount=0.99)   # minus the return CEMPlanner computes today
-GoalObjective(goal_embedding)    # squared distance of embed(rollout.state) to the goal
+
+RewardObjective(discount=0.99)  # minus the return CEMPlanner computes today
+GoalObjective(goal_embedding)  # squared distance of embed(rollout.state) to the goal
 ```
 
 `GoalObjective` is LeWM's terminal cost, `||z_H - z_g||^2`. It needs only the
@@ -144,7 +149,10 @@ per-step latents in `Rollout`; add them when a method requires it.
 ```python
 class Planner(Protocol):
     horizon: int
-    def plan_sequence(self, model, state, objective=None) -> torch.Tensor: ...  # (H, n) or (H,)
+
+    def plan_sequence(
+        self, model, state, objective=None
+    ) -> torch.Tensor: ...  # (H, n) or (H,)
 ```
 
 - `CEMPlanner.plan_sequence` is today's loop, returning the whole final mean.
