@@ -3,30 +3,35 @@
 The task of Chi et al. (2023, Diffusion Policy), as used for goal-reaching by
 DINO-WM (Zhou et al., 2025) and LeWorldModel (Maes et al., 2026): a disc
 (the agent) pushes a T-shaped block on a 512 x 512 table, seen from above.
-This is Simulusion's own implementation on the 2D physics engine pymunk.
+This is Simulusion's own implementation on the 2D physics engine pymunk, with
+the physics, success rule and colours of DINO-WM's code.
 
-* The agent is a kinematic disc of radius 15. An action is a target point;
-  a PD controller (``kp``, ``kv``) drives the disc toward it. Physics runs at
-  ``sim_hz`` (100) and one action lasts ``1 / control_hz`` (10 Hz), as in the
-  original task. ``action_mode="relative"`` makes actions offsets from the
-  agent's position instead.
-* The block is a T (a 120 x 30 bar over a 30 x 90 stem) with mass 1.
-  Friction with the table is modelled by damping its linear and angular
-  velocity (``block_damping`` per second), so it stops soon after it is
-  pushed, as a block on a table does.
-* For goal-reaching (DINO-WM), success needs both the block and the agent at
-  the goal: block position within ``block_pos_tol`` pixels, block angle
-  within ``block_angle_tol`` radians and agent within ``agent_pos_tol``.
-  The papers do not give these thresholds; the defaults are stated below.
-  Without a ``goal_state`` option the goal is the classic task's: the block
-  on the fixed light-green T, agent anywhere.
+* The agent is a kinematic disc of radius 15: it pushes the block and nothing
+  slows it down, not even the walls, so a hard push can force the block
+  through one. An action is a target point; a PD
+  controller (``kp``, ``kv``) drives the disc toward it. Physics runs at
+  ``sim_hz`` (100) and one action lasts ``1 / control_hz`` (10 Hz).
+  ``action_mode="relative"`` makes actions offsets from the agent's position
+  instead, as in DINO-WM and LeWorldModel. Offsets are in table pixels; those
+  papers' datasets and environments divide them by 100.
+* The block is a T (a 120 x 30 bar over a 30 x 90 stem). It slides without
+  inertia: its velocity is dropped at every physics step, so it moves only
+  while it is pushed. Contacts are frictionless.
+* For goal-reaching, success needs both the block and the agent at the goal:
+  the distance between the two ``(agent x, agent y, block x, block y)``
+  vectors below ``pos_tol`` pixels and the block's angle within ``angle_tol``
+  radians. Without a ``goal_state`` option the goal is the block on the fixed
+  light-green T, agent anywhere, by the same tolerances (the original task
+  scores the overlap of the two T shapes instead).
 
 The light-green T is always drawn at the centre: in goal-reaching it is a
 fixed visual reference, not the goal (DINO-WM, App. A.1).
 
 State (10 values): agent ``x, y``, block ``x, y, angle``, agent velocity
 ``vx, vy``, block velocity ``vx, vy`` and angular velocity. The block's
-position is its reference point, the middle of the bar's top edge.
+position is its reference point, the middle of the bar's top edge. DINO-WM's
+logged states are the first seven values; the block's velocity only carries over
+to the next physics step, so zeros are a good substitute for the rest.
 
 Needs ``pip install simulusion[pusht]`` (pymunk).
 """
@@ -50,9 +55,25 @@ _AGENT_RADIUS = 15.0
 # The T in its own frame: a bar over a stem, origin at the top edge's middle.
 _BAR = ((-60.0, 0.0), (60.0, 0.0), (60.0, 30.0), (-60.0, 30.0))
 _STEM = ((-15.0, 30.0), (15.0, 30.0), (15.0, 120.0), (-15.0, 120.0))
+# The original's values. Both parts count the bar's moment about the T's origin.
+_BLOCK_MASS = 1.0
+_BLOCK_MOMENT = 3000.0
+_BLOCK_COG = (0.0, 45.0)
+_WALLS = (
+    ((5, 506), (5, 5)),
+    ((5, 5), (506, 5)),
+    ((506, 5), (506, 506)),
+    ((5, 506), (506, 506)),
+)
 # Turns the block's angle error into a length for goal_distance: the T's
 # half-extent, so a rotation counts like the distance its tip moves.
 _ANGLE_SCALE = 60.0
+
+_ANCHOR_COLOR = (144, 238, 144)
+_WALL_COLOR = (211, 211, 211)
+# Outlines, and the 1.2 times lighter insides.
+_AGENT_COLOR, _AGENT_FILL = (65, 105, 225), (78, 126, 255)
+_BLOCK_COLOR, _BLOCK_FILL = (119, 136, 153), (143, 163, 184)
 
 
 def _require_pymunk() -> Any:
@@ -66,6 +87,14 @@ def _wrap(angle: float) -> float:
     return (angle + math.pi) % (2 * math.pi) - math.pi
 
 
+def block_center(state: Any) -> np.ndarray:
+    """The block's centre of mass ``(x, y)`` in ``state``."""
+    x, y, angle = (float(v) for v in np.asarray(state)[2:5])
+    u, v = _BLOCK_COG
+    c, s = math.cos(angle), math.sin(angle)
+    return np.array([x + c * u - s * v, y + s * u + c * v])
+
+
 class PushTEnv(GoalEnv):
     """Push a T-shaped block to a goal pose.
 
@@ -76,16 +105,14 @@ class PushTEnv(GoalEnv):
             at most ``max_offset`` per axis. The controller is critically
             damped, so in one step the agent covers only part of the way to
             its target (about a quarter of a fresh offset).
-        max_offset: Largest relative action per axis.
+        max_offset: Largest relative action per axis (100, as in LeWM).
         control_hz: Actions per second (10).
         sim_hz: Physics steps per second (100).
         kp: PD gain on the position error.
         kv: PD gain on the velocity.
-        block_damping: Per-second decay rate of the block's velocity (friction
-            with the table).
-        block_pos_tol: Block position tolerance for success, in pixels (20).
-        block_angle_tol: Block angle tolerance for success, in radians (pi/9).
-        agent_pos_tol: Agent position tolerance for success, in pixels (20).
+        pos_tol: Tolerance for success on the agent's and block's positions
+            together, in pixels (20).
+        angle_tol: Block angle tolerance for success, in radians (pi/9).
         max_episode_steps: Steps per episode.
         terminate_on_success: End the episode once the goal is reached.
         seed: Seed of the random start.
@@ -98,15 +125,13 @@ class PushTEnv(GoalEnv):
         *,
         size: int = 224,
         action_mode: str = "absolute",
-        max_offset: float = 50.0,
+        max_offset: float = 100.0,
         control_hz: float = 10.0,
         sim_hz: float = 100.0,
         kp: float = 100.0,
         kv: float = 20.0,
-        block_damping: float = 10.0,
-        block_pos_tol: float = 20.0,
-        block_angle_tol: float = math.pi / 9,
-        agent_pos_tol: float = 20.0,
+        pos_tol: float = 20.0,
+        angle_tol: float = math.pi / 9,
         max_episode_steps: Optional[int] = 300,
         terminate_on_success: bool = False,
         seed: Optional[int] = None,
@@ -124,11 +149,8 @@ class PushTEnv(GoalEnv):
         self.substeps = max(1, int(round(sim_hz / control_hz)))
         self.dt = 1.0 / float(sim_hz)
         self.kp, self.kv = float(kp), float(kv)
-        self.block_damping = float(block_damping)
-        self.agent_mass = 10.0
-        self.block_pos_tol = float(block_pos_tol)
-        self.block_angle_tol = float(block_angle_tol)
-        self.agent_pos_tol = float(agent_pos_tol)
+        self.pos_tol = float(pos_tol)
+        self.angle_tol = float(angle_tol)
         #: Whether success also needs the agent at the goal (dataset goals).
         self.check_agent = True
         self._build_space()
@@ -151,56 +173,26 @@ class PushTEnv(GoalEnv):
         pymunk = _require_pymunk()
         space = pymunk.Space()
         space.gravity = (0.0, 0.0)
-        # More solver passes keep the block out of the walls under a hard push.
-        space.iterations = 30
-        # Walls just inside the table's edge.
-        for a, b in (
-            ((5, 506), (5, 5)),
-            ((5, 5), (506, 5)),
-            ((506, 5), (506, 506)),
-            ((5, 506), (506, 506)),
-        ):
-            wall = pymunk.Segment(space.static_body, a, b, 2.0)
-            wall.friction = 1.0
-            space.add(wall)
-        # A heavy dynamic body whose velocity the controller sets: it pushes
-        # the block, but walls still stop it (a kinematic body would force
-        # the block through them).
-        agent = pymunk.Body(self.agent_mass, float("inf"))
-        disc = pymunk.Circle(agent, _AGENT_RADIUS)
-        disc.friction = 1.0
-        space.add(agent, disc)
-        mass = 1.0
-        moment = pymunk.moment_for_poly(mass / 2, _BAR) + pymunk.moment_for_poly(
-            mass / 2, _STEM
-        )
-        block = pymunk.Body(mass, moment)
-        shapes = [pymunk.Poly(block, _BAR), pymunk.Poly(block, _STEM)]
-        for shape in shapes:
-            shape.mass = mass / 2
-            shape.friction = 1.0
-        space.add(block, *shapes)
+        space.damping = 0.0
+        for a, b in _WALLS:
+            space.add(pymunk.Segment(space.static_body, a, b, 2.0))
+        agent = pymunk.Body(body_type=pymunk.Body.KINEMATIC)
+        space.add(agent, pymunk.Circle(agent, _AGENT_RADIUS))
+        block = pymunk.Body(_BLOCK_MASS, _BLOCK_MOMENT)
+        block.center_of_gravity = _BLOCK_COG
+        space.add(block, pymunk.Poly(block, _BAR), pymunk.Poly(block, _STEM))
         self._space, self._agent, self._block = space, agent, block
-        self._target = np.array([256.0, 400.0])
-
-    def _substep(self) -> None:
-        agent = self._agent
-        pos = np.array(agent.position)
-        vel = np.array(agent.velocity)
-        acc = self.kp * (self._target - pos) - self.kv * vel
-        agent.velocity = tuple(vel + acc * self.dt)
-        decay = math.exp(-self.block_damping * self.dt)
-        block = self._block
-        block.velocity = tuple(np.array(block.velocity) * decay)
-        block.angular_velocity = block.angular_velocity * decay
-        self._space.step(self.dt)
 
     def _apply_action(self, action: np.ndarray) -> None:
-        pos = np.array(self._agent.position)
-        target = action if self.action_mode == "absolute" else pos + action
-        self._target = np.clip(np.asarray(target, np.float64), 0.0, TABLE)
+        agent = self._agent
+        target = np.asarray(action, np.float64)
+        if self.action_mode == "relative":
+            target = np.array(agent.position) + target
         for _ in range(self.substeps):
-            self._substep()
+            vel = np.array(agent.velocity)
+            acc = self.kp * (target - np.array(agent.position)) - self.kv * vel
+            agent.velocity = tuple(vel + acc * self.dt)
+            self._space.step(self.dt)
 
     # ------------------------------------------------------------- GoalEnv API
 
@@ -248,6 +240,9 @@ class PushTEnv(GoalEnv):
 
     def _set_state(self, state: np.ndarray) -> None:
         s = np.asarray(state, np.float64)
+        # A new space: the old one remembers its last contacts, which would
+        # make what happens next depend on what happened before.
+        self._build_space()
         self._agent.position = (s[0], s[1])
         self._agent.velocity = (s[5], s[6])
         # pymunk turns a body about its centre of mass, which moves its
@@ -256,7 +251,6 @@ class PushTEnv(GoalEnv):
         self._block.position = (s[2], s[3])
         self._block.velocity = (s[7], s[8])
         self._block.angular_velocity = float(s[9])
-        self._target = s[:2].copy()
         self._space.reindex_shapes_for_body(self._agent)
         self._space.reindex_shapes_for_body(self._block)
 
@@ -276,44 +270,64 @@ class PushTEnv(GoalEnv):
 
     def is_success(self, state: Any, goal: Any) -> bool:
         agent, block, angle = self.errors(state, goal)
-        ok = block <= self.block_pos_tol and angle <= self.block_angle_tol
-        return ok and (not self.check_agent or agent <= self.agent_pos_tol)
+        pos = math.hypot(agent, block) if self.check_agent else block
+        return pos < self.pos_tol and angle < self.angle_tol
 
     # ---------------------------------------------------------------- drawing
 
+    def render_state(self, state: Any) -> np.ndarray:
+        """The frame of ``state``. Only draws: the physics is not touched."""
+        return self._draw(self._check_state(state))
+
     def _render(self) -> np.ndarray:
+        return self._draw(self._get_state())
+
+    def _draw(self, state: np.ndarray) -> np.ndarray:
         from PIL import Image, ImageDraw
 
-        ss = 2  # supersampling, for smooth edges
-        px = self.size * ss
-        scale = px / TABLE
-        img = Image.new("RGB", (px, px), (240, 240, 240))
+        # Drawn at the table's own size in whole pixels, then scaled down.
+        img = Image.new("RGB", (int(TABLE), int(TABLE)), (255, 255, 255))
         draw = ImageDraw.Draw(img)
 
-        def poly(
-            pose: tuple[float, float, float], pts: Any
-        ) -> list[tuple[float, float]]:
+        def poly(pose: Any, pts: Any) -> list[tuple[int, int]]:
             x, y, a = pose
             c, s = math.cos(a), math.sin(a)
             return [
-                ((x + c * u - s * v) * scale, (y + s * u + c * v) * scale)
-                for u, v in pts
+                (round(x + c * u - s * v), round(y + s * u + c * v)) for u, v in pts
             ]
 
+        def disc(x: float, y: float, r: int, fill: tuple[int, int, int]) -> None:
+            x, y = round(x), round(y)
+            draw.ellipse((x - r, y - r, x + r - 1, y + r - 1), fill=fill)
+
+        def edge(a: Any, b: Any, fill: tuple[int, int, int]) -> None:
+            draw.line((*a, *b), fill=fill, width=5)
+            for x, y in (a, b):
+                disc(x, y, 2, fill)
+
         for part in (_BAR, _STEM):
-            draw.polygon(poly(ANCHOR_POSE, part), fill=(144, 238, 144))
-        b = self._block
-        pose = (b.position.x, b.position.y, b.angle)
+            draw.polygon(poly(ANCHOR_POSE, part), fill=_ANCHOR_COLOR)
+        for a, b in _WALLS:
+            edge(a, b, _WALL_COLOR)
         for part in (_BAR, _STEM):
-            draw.polygon(poly(pose, part), fill=(119, 136, 153))
-        ax, ay = self._agent.position
-        r = _AGENT_RADIUS * scale
-        draw.ellipse(
-            (ax * scale - r, ay * scale - r, ax * scale + r, ay * scale + r),
-            fill=(65, 105, 225),
-        )
-        img = img.resize((self.size, self.size), Image.Resampling.LANCZOS)
-        return np.asarray(img, np.uint8)
+            corners = poly(state[2:5], part)
+            draw.polygon(corners, fill=_BLOCK_FILL)
+            for a, b in zip(corners, corners[1:] + corners[:1]):
+                edge(a, b, _BLOCK_COLOR)
+        disc(state[0], state[1], 15, _AGENT_COLOR)
+        disc(state[0], state[1], 11, _AGENT_FILL)
+        return _resize_linear(np.asarray(img, np.float32), self.size)
+
+
+def _resize_linear(img: np.ndarray, size: int) -> np.ndarray:
+    """Bilinear resize without anti-aliasing: OpenCV's default, as the original uses."""
+    n = img.shape[0]
+    pos = np.clip((np.arange(size) + 0.5) * n / size - 0.5, 0.0, n - 1.0)
+    low = np.minimum(pos.astype(np.int64), n - 2)
+    frac = (pos - low).astype(np.float32)
+    rows = img[low] * (1 - frac)[:, None, None] + img[low + 1] * frac[:, None, None]
+    out = rows[:, low] * (1 - frac)[:, None] + rows[:, low + 1] * frac[:, None]
+    return np.round(out).astype(np.uint8)
 
 
 def make_pusht_env(env_id: str = "pusht", **kwargs: Any) -> PushTEnv:
@@ -321,4 +335,4 @@ def make_pusht_env(env_id: str = "pusht", **kwargs: Any) -> PushTEnv:
     return PushTEnv(**kwargs)
 
 
-__all__ = ["ANCHOR_POSE", "TABLE", "PushTEnv", "make_pusht_env"]
+__all__ = ["ANCHOR_POSE", "TABLE", "PushTEnv", "block_center", "make_pusht_env"]

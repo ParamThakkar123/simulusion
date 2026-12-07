@@ -36,17 +36,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - `TwoRoomEnv`: point-mass navigation between two rooms through a door, as
     specified by PLDM (Sobal et al., 2025): no momentum, steps up to 2.45,
     moves that hit a wall stop there. Pure NumPy.
-  - `PushTEnv`: Push-T (Chi et al., 2023) implemented on pymunk; a
-    PD-controlled pusher and a T block, with DINO-WM's goal-reaching success
-    (block pose and pusher). Extra `pusht`.
+  - `PushTEnv`: Push-T (Chi et al., 2023) implemented on pymunk, with the
+    physics, success rule and look of DINO-WM's environment. Replaying the 21
+    validation episodes of DINO-WM's dataset keeps the block within 0.7 pixels
+    of the logged positions. Extra `pusht`.
   - `OGBenchCubeEnv`: OGBench's cube manipulation (1 to 4 cubes) with pixel
     frames, arbitrary goal states and OGBench's 4 cm success. Extra `ogbench`;
     on Python 3.13, `python -m simulusion.install_dmc --ogbench`.
   - `ReacherGoalEnv`: DMC Reacher where the whole arm must match a goal pose
     (DINO-WM), with the target sphere hidden.
 
-  Success thresholds the papers do not state (Two-Room radius, Push-T and
-  Reacher tolerances) are arguments with documented defaults.
+  Success thresholds the papers do not state (Two-Room radius, Reacher
+  tolerances) are arguments with documented defaults.
 - **Offline data collection** for these environments:
   `simulusion.data.collect.collect_goal_episodes` and
   `simulusion datasets collect ENV OUT`, with scripted policies in

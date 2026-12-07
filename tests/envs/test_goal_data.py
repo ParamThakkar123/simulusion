@@ -81,6 +81,27 @@ def test_block_pusher_moves_the_block():
     assert max(moved) > 20.0
 
 
+def test_block_pusher_ends_before_the_block_leaves_the_table():
+    pytest.importorskip("pymunk")
+    from simulusion.envs.pusht import TABLE, block_center
+
+    env = make_goal_env("pusht", size=8, seed=0, max_episode_steps=None)
+    policy = goal_policies.BlockPusher(seed=0)
+    ended = 0
+    for seed in range(60):
+        env.reset(seed=seed)
+        policy.reset(env)
+        assert not policy.done
+        for _ in range(100):
+            env.step(policy(env, None))
+            center = block_center(env.get_state())
+            assert 0.0 < center.min() and center.max() < TABLE
+            if policy.done:
+                ended += 1
+                break
+    assert 0 < ended < 20
+
+
 def test_cube_oracle_lifts_the_cube():
     pytest.importorskip("ogbench")
     env = make_goal_env("cube", size=SIZE, seed=0, max_episode_steps=None)

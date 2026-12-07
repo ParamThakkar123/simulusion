@@ -158,15 +158,18 @@ def test_two_room_default_goal_is_in_the_other_room():
 # -------------------------------------------------------------------- Push-T
 
 
-def test_pusht_pusher_moves_the_block_and_walls_hold_it():
+def test_pusht_pusher_moves_the_block_which_then_stays():
     env = _make("pusht")
     start = np.array([256, 450, 256, 250, 0.0, 0, 0, 0, 0, 0])
     env.reset(options={"state": start, "goal_state": start})
     for _ in range(20):
-        env.step([256.0, 60.0])
-    block = env.get_state()[2:4]
-    assert block[1] < 200.0  # pushed up the table
-    assert block[1] > 0.0  # but not through the wall
+        env.step([256.0, 200.0])
+    block = env.get_state()[2:5]
+    # The disc (radius 15) pushes the stem's end (120 from the origin) to 185.
+    np.testing.assert_allclose(block, [256.0, 65.0, 0.0], atol=0.5)
+    for _ in range(5):
+        env.step([256.0, 400.0])
+    np.testing.assert_allclose(env.get_state()[2:5], block, atol=0.5)
 
 
 def test_pusht_success_needs_block_pose_and_agent():
@@ -185,6 +188,60 @@ def test_pusht_success_needs_block_pose_and_agent():
     env.reset(seed=0)  # the classic goal: only the block is checked
     assert env.check_agent is False
     assert env.is_success(away, goal)
+
+
+def test_pusht_moves_like_dino_wms_environment():
+    """States recorded from DINO-WM's own PushTEnv (pymunk 6.8) for these actions."""
+    env = _make("pusht", action_mode="relative")
+    start = np.array([200, 180, 256, 256, 0.5, 0, 0, 0, 0, 0])
+    env.reset(options={"state": start, "goal_state": start})
+    actions = [(40, 10)] * 4 + [(10, 60)] * 5 + [(-60, 0)] * 4
+    actions += [(0, 40)] * 3 + [(70, -30)] * 4
+    expected = {
+        3: (260.688, 195.172, 256.0, 256.0, 0.5),
+        8: (284.35, 311.725, 245.594, 293.546, 0.794),
+        12: (194.424, 318.357, 190.391, 339.07, 0.971),
+        15: (187.792, 362.767, 165.425, 356.852, 0.959),
+        19: (293.995, 321.673, 164.909, 357.465, 0.963),
+    }
+    for step, action in enumerate(actions):
+        env.step(action)
+        if step in expected:
+            state, want = env.get_state()[:5], expected[step]
+            np.testing.assert_allclose(state[:2], want[:2], atol=0.01)
+            np.testing.assert_allclose(state[2:4], want[2:4], atol=1.0)
+            np.testing.assert_allclose(state[4], want[4], atol=0.02)
+
+
+def test_pusht_success_adds_up_agent_and_block_errors():
+    env = _make("pusht")
+    goal = np.array([100, 100, 256, 256, 0.0, 0, 0, 0, 0, 0])
+    env.reset(options={"state": goal, "goal_state": goal})
+    both = goal.copy()
+    both[0] += 15.0
+    both[2] += 15.0  # 21 pixels together, though each is within 20
+    assert not env.is_success(both, goal)
+    both[0] = goal[0]
+    assert env.is_success(both, goal)
+
+
+def test_pusht_trials_do_not_depend_on_what_ran_before():
+    """Nor does drawing another state, such as a goal, disturb the physics."""
+    start = np.array([256, 330, 256, 200, 0.3, 0, 0, 0, 0, 0])
+
+    def trial(env, render=False):
+        env.reset(options={"state": start, "goal_state": start})
+        for _ in range(8):
+            env.step([250.0, 150.0])
+            if render:
+                env.render_state(start)
+        return env.get_state()
+
+    env = _make("pusht")
+    first = trial(env)
+    assert np.linalg.norm(first[2:4] - start[2:4]) > 5.0
+    np.testing.assert_array_equal(trial(env), first)
+    np.testing.assert_array_equal(trial(env, render=True), first)
 
 
 def test_pusht_relative_actions():

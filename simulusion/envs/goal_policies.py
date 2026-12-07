@@ -163,7 +163,14 @@ class BlockPusher(GoalPolicy):
     picked: with probability ``near_block`` it is the block's position plus
     Gaussian noise of ``spread`` pixels, otherwise uniform on the table. The
     action moves the pusher towards it by at most ``max_move`` pixels per step.
+
+    The pusher is strong enough to force the block through a wall, after which
+    there is nothing left to push. The episode ends when that starts.
     """
+
+    #: A block resting against a wall has its centre at least this far inside
+    #: the table (45 pixels from the wall, less a margin for the contact).
+    _EDGE = 40.0
 
     def __init__(
         self,
@@ -183,12 +190,16 @@ class BlockPusher(GoalPolicy):
         self._left = 0
 
     def reset(self, env: Any) -> None:
+        self.done = False
         self._left = 0
 
     def __call__(self, env: Any, observation: Any) -> np.ndarray:
-        from simulusion.envs.pusht import TABLE
+        from simulusion.envs.pusht import TABLE, block_center
 
         state = env.get_state()
+        center = block_center(state)
+        if center.min() < self._EDGE or center.max() > TABLE - self._EDGE:
+            self.done = True
         if self._left <= 0:
             if self.rng.random() < self.near_block:
                 point = state[2:4] + self.rng.normal(0.0, self.spread, 2)

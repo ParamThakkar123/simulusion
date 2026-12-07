@@ -15,7 +15,7 @@ planning to a goal image, starting with a reward-free latent model
 model = load_world_model("runs/lewm_.../world_model")
 planner = CEMPlanner(horizon=5, candidates=300, iterations=30, elites=30, min_std=0.0)
 agent = GoalPlanningAgent(model, planner)
-run_goal_reaching("pusht", agent, "data/pusht", env_kwargs={"size": 224})
+run_goal_reaching("pusht", agent, "data/pusht", env_kwargs={"size": 224, "action_mode": "relative"})
 ```
 
 Not in scope: training through the protocol, world action models, VLAs, and
@@ -219,13 +219,18 @@ frame-skipped windows with action blocks and compute `mean`/`std`.
 - **Push-T data.** The paper uses DINO-WM's 20,000 expert episodes. Our scripted
   `BlockPusher` data is a different distribution, so a result on it is not a
   reproduction. We need an importer for the original data.
-- **Storage.** 20,000 episodes x 196 frames at 224x224x3 is about 590 GB raw.
-  One compressed `.npz` per episode is smaller but must be decompressed to read
-  a 4-frame window. Measure loading on a subset before converting everything;
-  video-backed episodes may be needed.
-- **Environment differences.** `PushTEnv` is our own implementation, and its
-  success tolerances include documented defaults the papers do not state. Replay
-  logged actions from the original data and compare states before training.
+- **Storage.** DINO-WM publishes the data (`pusht_noise.zip`, 2.8 GB) as one
+  video per episode, 18,685 for training and 21 for validation. Decoded, it is
+  hundreds of GB, so the importer should keep the videos. Measure how fast
+  4-frame windows can be read from them before training.
+- **Environment differences (checked).** Replaying the logged actions of the 21
+  validation episodes in `PushTEnv` keeps the pusher exact and the block within
+  0.7 pixels and 0.6 degrees of the log, and from every start tried the logged
+  actions reach their own goal 25 steps later (208 of 208). Frames differ from
+  DINO-WM's renderer in about 0.2% of pixels, at edges. Success uses the rule
+  in DINO-WM's and stable-worldmodel's code. Both run one physics step (10 ms)
+  when a state is set, which `PushTEnv` does not. A few logged offsets exceed
+  100 pixels: pass `max_offset=200` to replay them.
 - **Unstated details.** The optimiser settings and action normalisation must be
   checked against the authors' code.
 
@@ -237,7 +242,7 @@ Each step is one pull request and is useful alone.
    contract tests.
 2. Objectives, `plan_sequence`, `GoalPlanningAgent`, toy-model tests. A seeded
    test pins today's `CEMPlanner.plan` output first.
-3. Push-T data importer, environment replay check, loading benchmark.
+3. Push-T data importer, environment replay check (done), loading benchmark.
 4. `lewm` model, task and adapter; Two-Room.
 5. Push-T reproduction.
 6. `MPPIPlanner`, then the gradient path and a gradient planner.
