@@ -1058,8 +1058,8 @@ def visualize_latent_umap(
     # and could crash a busy Windows process inside llvmlite.
     import umap
 
-    reducer = umap.UMAP(n_neighbors=n_neighbors, random_state=42)
-    latents_2d = reducer.fit_transform(latents)
+    reducer = umap.UMAP(n_neighbors=n_neighbors, random_state=42)  # type: ignore[no-untyped-call]
+    latents_2d = reducer.fit_transform(latents)  # type: ignore[no-untyped-call]
 
     fig = plotly.graph_objs.Figure()
     if labels is not None:
