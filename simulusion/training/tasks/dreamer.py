@@ -28,6 +28,7 @@ from simulusion.training.tasks.common import (
     SequenceDataConfig,
     load_replay,
     mean_metrics,
+    replay_clips,
     save_replay,
     sequence_loaders,
 )
@@ -217,6 +218,11 @@ class DreamerTask(TrainingTask):
             return
         self._agent.logger.log_scalars(dict(metrics), self.progress())
         self._agent.logger.flush()
+
+    def rollout_clips(self, count: int, length: int) -> Optional[Any]:
+        # The reward head learns scaled rewards; compare it with the same.
+        scale = float(getattr(self.config.model, "reward_scale", 1.0))
+        return replay_clips(self.dreamer.data_buffer, count, length, reward_scale=scale)
 
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model
@@ -419,6 +425,14 @@ class DreamerWorldModelTask(TrainingTask):
                     }
                 )
         return mean_metrics(rows)
+
+    def rollout_clips(self, count: int, length: int) -> Optional[Any]:
+        clips = super().rollout_clips(count, length)
+        if clips is None or "rewards" not in clips:
+            return clips
+        # The reward head learns scaled rewards; compare it with the same.
+        scale = float(getattr(self.args, "reward_scale", 1.0))
+        return {**clips, "rewards": clips["rewards"] * scale}
 
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model

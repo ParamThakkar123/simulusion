@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Dashboard** (`simulusion dashboard [DIR ...]`, `simulusion.dashboard`): a
+  local web page for training runs, live or finished. Overview and full
+  metrics with smoothing, log and wall-clock axes; up to five runs overlaid,
+  with the settings they differ in; config, provenance, checkpoints and logs;
+  warnings for failed and silent runs and for NaN metrics. Its rollout viewer
+  plays imagined clips next to the real ones, with their difference, per-step
+  PSNR, rewards and actions, and the same moment across training. It reads run
+  directories without writing to them, needs no extra packages, and listens on
+  localhost only by default.
+- **Imagined rollouts recorded during training.** At every evaluation the
+  `Trainer` has the world model re-imagine `trainer.rollout_clips` real clips
+  (default 2; 0 turns it off) for up to `trainer.rollout_horizon` steps, writes
+  them to `<run>/rollouts/` and logs `rollout/psnr`, `rollout/psnr_copy` (the
+  score of repeating the last context frame) and `rollout/reward_mae`. Clips
+  come from held-out episodes or the newest replay. Recording leaves the random
+  state and train/eval modes as they were, so it does not change training.
+  Tasks can override `TrainingTask.rollout_clips`. DreamerV3 has no
+  `WorldModel` adapter yet and records none.
+- Every `Trainer` run writes `status.json` (running, finished, interrupted or
+  failed, with progress and any traceback) and `train.log`.
 - **Reproduction table** (`simulusion reproductions`,
   `simulusion.benchmarks.reproductions`). Puts each paper's number next to
   Simulusion's recorded runs, with the source table, seeds, commit, hardware

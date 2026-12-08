@@ -201,6 +201,29 @@ def load_replay(buffer: Any, path: Path) -> None:
         buffer.records = state[4]
 
 
+def replay_clips(
+    buffer: Any, count: int, length: int, *, reward_scale: float = 1.0
+) -> Optional[dict]:
+    """The newest clips of a Dreamer or IRIS replay buffer.
+
+    Row ``t`` of these buffers holds a frame, the action taken there and the
+    reward it earned.
+    """
+    from simulusion.training.rollouts import recent_windows
+
+    if not hasattr(buffer, "terminals"):  # DreamerV3's buffer has its own layout
+        return None
+    rows = recent_windows(buffer.terminals, buffer.idx, buffer.full, count, length)
+    if not len(rows):
+        return None
+    return {
+        "frames": torch.from_numpy(buffer.observations[rows]),
+        "actions": torch.from_numpy(buffer.actions[rows[:, :-1]]),
+        "rewards": torch.from_numpy(buffer.rewards[rows[:, :-1]] * reward_scale),
+        "source": "replay",
+    }
+
+
 def mean_metrics(rows: List[dict]) -> dict:
     keys = set().union(*rows) if rows else set()
     return {k: float(np.mean([r[k] for r in rows if k in r])) for k in sorted(keys)}
@@ -211,6 +234,7 @@ __all__ = [
     "load_replay",
     "mean_metrics",
     "open_episodes",
+    "replay_clips",
     "save_replay",
     "sequence_loaders",
 ]

@@ -172,6 +172,7 @@ def main(argv: Optional[Sequence[str]] = None) -> Optional[TrainResult]:
         sys.stdout.write(dump_run_config(resolved))
         return None
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
+    print(f"Watch this run: simulusion dashboard {trainer_config.out_dir}", flush=True)
     trainer = Trainer(trainer_config, run_config=resolved)
     result = trainer.fit(task_cls(task_config))
     print(f"Run directory: {result.run_dir}")

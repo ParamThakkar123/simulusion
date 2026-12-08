@@ -110,6 +110,28 @@ class DiamondTask(TrainingTask):
             ),
         }
 
+    def rollout_clips(self, count: int, length: int) -> Optional[Any]:
+        from simulusion.training.rollouts import recent_windows
+
+        buffer = self.agent.replay_buffer
+        rows = recent_windows(
+            buffer.episode_boundaries(),
+            buffer.position,
+            buffer.size == buffer.capacity,
+            count,
+            length,
+        )
+        if not len(rows):
+            return None
+        return {
+            "frames": torch.from_numpy(buffer.observations[rows]).permute(
+                0, 1, 4, 2, 3
+            ),
+            "actions": torch.from_numpy(buffer.actions[rows[:, :-1]]),
+            "rewards": torch.from_numpy(buffer.rewards[rows[:, :-1]]),
+            "source": "replay",
+        }
+
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model
 
