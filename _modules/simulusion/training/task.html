@@ -823,6 +823,22 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">()</span></div>
 
 
+<div class="viewcode-block" id="TrainingTask.rollout_clips">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.TrainingTask.rollout_clips">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rollout_clips</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Real clips for the trainer to compare the world model's dreams with.</span>
+
+<span class="sd">        Returns up to ``count`` clips of up to ``length`` frames, as described</span>
+<span class="sd">        by :data:`simulusion.training.rollouts.Clips`, or ``None`` when there</span>
+<span class="sd">        are none. The default cuts them from the held-out windows of</span>
+<span class="sd">        ``self.val``; tasks that learn from a replay buffer return its newest</span>
+<span class="sd">        episodes.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.training.rollouts</span><span class="w"> </span><span class="kn">import</span> <span class="n">validation_clips</span>
+
+        <span class="k">return</span> <span class="n">validation_clips</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"val"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">count</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="TrainingTask.world_model">
 <a class="viewcode-back" href="../../../api_reference.html#simulusion.TrainingTask.world_model">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">world_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">"WorldModel"</span><span class="p">]:</span>

@@ -902,6 +902,32 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="replay_clips">
+<a class="viewcode-back" href="../../../../api_reference.html#simulusion.training.tasks.common.replay_clips">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">replay_clips</span><span class="p">(</span>
+    <span class="n">buffer</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">reward_scale</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The newest clips of a Dreamer or IRIS replay buffer.</span>
+
+<span class="sd">    Row ``t`` of these buffers holds a frame, the action taken there and the</span>
+<span class="sd">    reward it earned.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.training.rollouts</span><span class="w"> </span><span class="kn">import</span> <span class="n">recent_windows</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="s2">"terminals"</span><span class="p">):</span>  <span class="c1"># DreamerV3's buffer has its own layout</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">recent_windows</span><span class="p">(</span><span class="n">buffer</span><span class="o">.</span><span class="n">terminals</span><span class="p">,</span> <span class="n">buffer</span><span class="o">.</span><span class="n">idx</span><span class="p">,</span> <span class="n">buffer</span><span class="o">.</span><span class="n">full</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"frames"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">buffer</span><span class="o">.</span><span class="n">observations</span><span class="p">[</span><span class="n">rows</span><span class="p">]),</span>
+        <span class="s2">"actions"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">buffer</span><span class="o">.</span><span class="n">actions</span><span class="p">[</span><span class="n">rows</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]),</span>
+        <span class="s2">"rewards"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">buffer</span><span class="o">.</span><span class="n">rewards</span><span class="p">[</span><span class="n">rows</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">*</span> <span class="n">reward_scale</span><span class="p">),</span>
+        <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"replay"</span><span class="p">,</span>
+    <span class="p">}</span></div>
+
+
+
 <div class="viewcode-block" id="mean_metrics">
 <a class="viewcode-back" href="../../../../api_reference.html#simulusion.training.tasks.common.mean_metrics">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">mean_metrics</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
@@ -915,6 +941,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"load_replay"</span><span class="p">,</span>
     <span class="s2">"mean_metrics"</span><span class="p">,</span>
     <span class="s2">"open_episodes"</span><span class="p">,</span>
+    <span class="s2">"replay_clips"</span><span class="p">,</span>
     <span class="s2">"save_replay"</span><span class="p">,</span>
     <span class="s2">"sequence_loaders"</span><span class="p">,</span>
 <span class="p">]</span>
