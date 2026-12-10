@@ -37,18 +37,18 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8f4a504d" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=6efca38a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
@@ -15450,7 +15450,7 @@ so they never overwrite a family’s own <code class="docutils literal notransla
 
 <dl class="py class">
 <dt class="sig sig-object py">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">TrainerConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fp32'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_accumulation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_checkpoints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runs'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">export_world_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patience</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_delta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/trainer.html#TrainerConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">TrainerConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fp32'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_accumulation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_checkpoints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runs'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">export_world_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patience</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_delta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rollout_clips</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rollout_horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">report</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/trainer.html#TrainerConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SerializableConfigMixin</span></code></p>
 <p>Settings shared by every training run, whatever the family.</p>
 <dl class="field-list simple">
@@ -15489,6 +15489,14 @@ stops improving; <code class="docutils literal notranslate"><span class="pre">No
 <li><p><strong>patience</strong> (<em>int</em>) – Evaluations without improvement before stopping.</p></li>
 <li><p><strong>min_delta</strong> (<em>float</em>) – Relative improvement that counts.</p></li>
 <li><p><strong>console</strong> (<em>bool</em>) – Print metrics to the console.</p></li>
+<li><p><strong>rollout_clips</strong> (<em>int</em>) – Real clips the world model re-imagines open loop at
+every evaluation, written to <code class="docutils literal notranslate"><span class="pre">&lt;run&gt;/rollouts</span></code> for the platform’s
+dashboard and scored as <code class="docutils literal notranslate"><span class="pre">rollout/*</span></code> metrics; 0 records none.
+Tasks without a world model, or without held-out or replayed
+clips, record none.</p></li>
+<li><p><strong>rollout_horizon</strong> (<em>int</em>) – Steps imagined per clip, at most.</p></li>
+<li><p><strong>report</strong> (<em>bool</em>) – Report the run to a Simulusion Platform when <code class="docutils literal notranslate"><span class="pre">PLATFORM_URL</span></code>
+and <code class="docutils literal notranslate"><span class="pre">PLATFORM_TOKEN</span></code> are set; <code class="docutils literal notranslate"><span class="pre">False</span></code> never does.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
@@ -15514,6 +15522,9 @@ stops improving; <code class="docutils literal notranslate"><span class="pre">No
 <li><p><strong>patience</strong> (<em>int</em>)</p></li>
 <li><p><strong>min_delta</strong> (<em>float</em>)</p></li>
 <li><p><strong>console</strong> (<em>bool</em>)</p></li>
+<li><p><strong>rollout_clips</strong> (<em>int</em>)</p></li>
+<li><p><strong>rollout_horizon</strong> (<em>int</em>)</p></li>
+<li><p><strong>report</strong> (<em>bool</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -15620,6 +15631,21 @@ stops improving; <code class="docutils literal notranslate"><span class="pre">No
 <dl class="py attribute">
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">console</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">rollout_clips</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">rollout_horizon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">report</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -15824,6 +15850,28 @@ is counted in environment steps or epochs override it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><em>Mapping</em>[str, float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">rollout_clips</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/task.html#TrainingTask.rollout_clips"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Real clips for the trainer to compare the world model’s dreams with.</p>
+<p>Returns up to <code class="docutils literal notranslate"><span class="pre">count</span></code> clips of up to <code class="docutils literal notranslate"><span class="pre">length</span></code> frames, as described
+by <code class="xref py py-data docutils literal notranslate"><span class="pre">simulusion.training.rollouts.Clips</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when there
+are none. The default cuts them from the held-out windows of
+<code class="docutils literal notranslate"><span class="pre">self.val</span></code>; tasks that learn from a replay buffer return its newest
+episodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>count</strong> (<em>int</em>)</p></li>
+<li><p><strong>length</strong> (<em>int</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Mapping</em>[str, <em>Any</em>] | None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -19315,10 +19363,16 @@ model.</p>
     <span class="n">config</span><span class="o">.</span><span class="n">yaml</span>          <span class="c1"># the fully resolved run config: re-run with --config</span>
     <span class="n">run</span><span class="o">.</span><span class="n">json</span>             <span class="c1"># git commit, package versions, host, command line</span>
     <span class="n">metrics</span><span class="o">.</span><span class="n">jsonl</span>        <span class="c1"># every logged metric</span>
+    <span class="n">status</span><span class="o">.</span><span class="n">json</span>          <span class="c1"># running, finished, interrupted or failed; progress</span>
+    <span class="n">train</span><span class="o">.</span><span class="n">log</span>            <span class="c1"># the package's log messages</span>
+    <span class="n">rollouts</span><span class="o">/</span><span class="n">step_000500</span><span class="o">/</span>      <span class="c1"># imagined against real clips, per evaluation</span>
     <span class="n">checkpoints</span><span class="o">/</span><span class="n">step_000500</span><span class="o">/</span>   <span class="c1"># resumable: trainer.resume=&lt;this dir&gt; or "auto"</span>
     <span class="n">world_model</span><span class="o">/</span>         <span class="c1"># the trained world model (WorldModel protocol)</span>
 </pre></div>
 </div>
+<p>With <code class="docutils literal notranslate"><span class="pre">PLATFORM_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">PLATFORM_TOKEN</span></code> set (a Simulusion Platform’s
+experiments set both), the run is reported to the platform as it trains, and
+its dashboard there shows all of it, live; see <code class="xref py py-mod docutils literal notranslate"><span class="pre">simulusion.training.report</span></code>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="simulusion.training.trainer.DeviceLoader">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.training.trainer.</span></span><span class="sig-name descname"><span class="pre">DeviceLoader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loader</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/trainer.html#DeviceLoader"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.trainer.DeviceLoader" title="Link to this definition">#</a></dt>
@@ -19432,7 +19486,7 @@ so they never overwrite a family’s own <code class="docutils literal notransla
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="simulusion.training.trainer.Trainer.device">
-<span class="sig-name descname"><span class="pre">device</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">device</span></span><a class="headerlink" href="#simulusion.training.trainer.Trainer.device" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">device</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">torch.device</span></span><a class="headerlink" href="#simulusion.training.trainer.Trainer.device" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -19543,7 +19597,7 @@ so they never overwrite a family’s own <code class="docutils literal notransla
 
 <dl class="py class">
 <dt class="sig sig-object py" id="simulusion.training.trainer.TrainerConfig">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.training.trainer.</span></span><span class="sig-name descname"><span class="pre">TrainerConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fp32'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_accumulation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_checkpoints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runs'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">export_world_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patience</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_delta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/trainer.html#TrainerConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.trainer.TrainerConfig" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.training.trainer.</span></span><span class="sig-name descname"><span class="pre">TrainerConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fp32'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_accumulation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_checkpoints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runs'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">export_world_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">early_stopping_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patience</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_delta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rollout_clips</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rollout_horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">report</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/trainer.html#TrainerConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.trainer.TrainerConfig" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SerializableConfigMixin</span></code></p>
 <p>Settings shared by every training run, whatever the family.</p>
 <dl class="field-list simple">
@@ -19582,6 +19636,14 @@ stops improving; <code class="docutils literal notranslate"><span class="pre">No
 <li><p><strong>patience</strong> (<em>int</em>) – Evaluations without improvement before stopping.</p></li>
 <li><p><strong>min_delta</strong> (<em>float</em>) – Relative improvement that counts.</p></li>
 <li><p><strong>console</strong> (<em>bool</em>) – Print metrics to the console.</p></li>
+<li><p><strong>rollout_clips</strong> (<em>int</em>) – Real clips the world model re-imagines open loop at
+every evaluation, written to <code class="docutils literal notranslate"><span class="pre">&lt;run&gt;/rollouts</span></code> for the platform’s
+dashboard and scored as <code class="docutils literal notranslate"><span class="pre">rollout/*</span></code> metrics; 0 records none.
+Tasks without a world model, or without held-out or replayed
+clips, record none.</p></li>
+<li><p><strong>rollout_horizon</strong> (<em>int</em>) – Steps imagined per clip, at most.</p></li>
+<li><p><strong>report</strong> (<em>bool</em>) – Report the run to a Simulusion Platform when <code class="docutils literal notranslate"><span class="pre">PLATFORM_URL</span></code>
+and <code class="docutils literal notranslate"><span class="pre">PLATFORM_TOKEN</span></code> are set; <code class="docutils literal notranslate"><span class="pre">False</span></code> never does.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Parameters<span class="colon">:</span></dt>
@@ -19607,6 +19669,9 @@ stops improving; <code class="docutils literal notranslate"><span class="pre">No
 <li><p><strong>patience</strong> (<em>int</em>)</p></li>
 <li><p><strong>min_delta</strong> (<em>float</em>)</p></li>
 <li><p><strong>console</strong> (<em>bool</em>)</p></li>
+<li><p><strong>rollout_clips</strong> (<em>int</em>)</p></li>
+<li><p><strong>rollout_horizon</strong> (<em>int</em>)</p></li>
+<li><p><strong>report</strong> (<em>bool</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -19713,6 +19778,21 @@ stops improving; <code class="docutils literal notranslate"><span class="pre">No
 <dl class="py attribute">
 <dt class="sig sig-object py" id="simulusion.training.trainer.TrainerConfig.console">
 <span class="sig-name descname"><span class="pre">console</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#simulusion.training.trainer.TrainerConfig.console" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.training.trainer.TrainerConfig.rollout_clips">
+<span class="sig-name descname"><span class="pre">rollout_clips</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#simulusion.training.trainer.TrainerConfig.rollout_clips" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.training.trainer.TrainerConfig.rollout_horizon">
+<span class="sig-name descname"><span class="pre">rollout_horizon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span><a class="headerlink" href="#simulusion.training.trainer.TrainerConfig.rollout_horizon" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.training.trainer.TrainerConfig.report">
+<span class="sig-name descname"><span class="pre">report</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#simulusion.training.trainer.TrainerConfig.report" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -19887,6 +19967,28 @@ is counted in environment steps or epochs override it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><em>Mapping</em>[str, float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.training.task.TrainingTask.rollout_clips">
+<span class="sig-name descname"><span class="pre">rollout_clips</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/task.html#TrainingTask.rollout_clips"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.task.TrainingTask.rollout_clips" title="Link to this definition">#</a></dt>
+<dd><p>Real clips for the trainer to compare the world model’s dreams with.</p>
+<p>Returns up to <code class="docutils literal notranslate"><span class="pre">count</span></code> clips of up to <code class="docutils literal notranslate"><span class="pre">length</span></code> frames, as described
+by <code class="xref py py-data docutils literal notranslate"><span class="pre">simulusion.training.rollouts.Clips</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when there
+are none. The default cuts them from the held-out windows of
+<code class="docutils literal notranslate"><span class="pre">self.val</span></code>; tasks that learn from a replay buffer return its newest
+episodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>count</strong> (<em>int</em>)</p></li>
+<li><p><strong>length</strong> (<em>int</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Mapping</em>[str, <em>Any</em>] | None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -20461,6 +20563,27 @@ length (its model’s context) when <code class="docutils literal notranslate"><
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>Tuple</em>[<em>Any</em>, <a class="reference internal" href="#simulusion.data.folder.DatasetMeta" title="simulusion.data.folder.DatasetMeta"><em>DatasetMeta</em></a> | None]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="simulusion.training.tasks.common.replay_clips">
+<span class="sig-prename descclassname"><span class="pre">simulusion.training.tasks.common.</span></span><span class="sig-name descname"><span class="pre">replay_clips</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">reward_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/tasks/common.html#replay_clips"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.tasks.common.replay_clips" title="Link to this definition">#</a></dt>
+<dd><p>The newest clips of a Dreamer or IRIS replay buffer.</p>
+<p>Row <code class="docutils literal notranslate"><span class="pre">t</span></code> of these buffers holds a frame, the action taken there and the
+reward it earned.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buffer</strong> (<em>Any</em>)</p></li>
+<li><p><strong>count</strong> (<em>int</em>)</p></li>
+<li><p><strong>length</strong> (<em>int</em>)</p></li>
+<li><p><strong>reward_scale</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict | None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -44752,6 +44875,9 @@ along the batch dimension.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.trainer.TrainerConfig.patience"><code class="docutils literal notranslate"><span class="pre">TrainerConfig.patience</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.trainer.TrainerConfig.min_delta"><code class="docutils literal notranslate"><span class="pre">TrainerConfig.min_delta</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.trainer.TrainerConfig.console"><code class="docutils literal notranslate"><span class="pre">TrainerConfig.console</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.trainer.TrainerConfig.rollout_clips"><code class="docutils literal notranslate"><span class="pre">TrainerConfig.rollout_clips</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.trainer.TrainerConfig.rollout_horizon"><code class="docutils literal notranslate"><span class="pre">TrainerConfig.rollout_horizon</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.trainer.TrainerConfig.report"><code class="docutils literal notranslate"><span class="pre">TrainerConfig.report</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.trainer.latest_checkpoint"><code class="docutils literal notranslate"><span class="pre">latest_checkpoint()</span></code></a></li>
@@ -44768,6 +44894,7 @@ along the batch dimension.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.task.TrainingTask.progress"><code class="docutils literal notranslate"><span class="pre">TrainingTask.progress()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.task.TrainingTask.evaluate"><code class="docutils literal notranslate"><span class="pre">TrainingTask.evaluate()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.task.TrainingTask.final_evaluation"><code class="docutils literal notranslate"><span class="pre">TrainingTask.final_evaluation()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.task.TrainingTask.rollout_clips"><code class="docutils literal notranslate"><span class="pre">TrainingTask.rollout_clips()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.task.TrainingTask.world_model"><code class="docutils literal notranslate"><span class="pre">TrainingTask.world_model()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.task.TrainingTask.export"><code class="docutils literal notranslate"><span class="pre">TrainingTask.export()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.task.TrainingTask.state_dict"><code class="docutils literal notranslate"><span class="pre">TrainingTask.state_dict()</span></code></a></li>
@@ -44820,6 +44947,7 @@ along the batch dimension.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.tasks.common.load_replay"><code class="docutils literal notranslate"><span class="pre">load_replay()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.tasks.common.mean_metrics"><code class="docutils literal notranslate"><span class="pre">mean_metrics()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.tasks.common.open_episodes"><code class="docutils literal notranslate"><span class="pre">open_episodes()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.tasks.common.replay_clips"><code class="docutils literal notranslate"><span class="pre">replay_clips()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.tasks.common.save_replay"><code class="docutils literal notranslate"><span class="pre">save_replay()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.tasks.common.sequence_loaders"><code class="docutils literal notranslate"><span class="pre">sequence_loaders()</span></code></a></li>
 </ul>
@@ -46780,8 +46908,8 @@ along the batch dimension.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -46814,7 +46942,7 @@ along the batch dimension.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
