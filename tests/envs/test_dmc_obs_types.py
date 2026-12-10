@@ -39,6 +39,7 @@ class _TimeStep:
 class _Physics:
     def __init__(self):
         self.renders = 0
+        self.data = SimpleNamespace(qpos=np.zeros(2), qvel=np.zeros(2), act=np.zeros(0))
 
     def render(self, height, width, camera_id=0):
         self.renders += 1
