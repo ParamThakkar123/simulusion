@@ -535,51 +535,43 @@ def reproductions(fmt: str, algorithm: str | None) -> None:
         click.echo(report.encode("utf-8"), nl=False)
 
 
-@app.command("dashboard")
+@app.command("sync")
 @click.argument(
-    "dirs",
+    "run_dirs",
     nargs=-1,
+    required=True,
     type=click.Path(exists=True, file_okay=False, path_type=Path),
 )
 @click.option(
-    "--port",
-    type=click.IntRange(0, 65535),
+    "--url",
     default=None,
-    help="Port to listen on.  [default: the first free one from 7788]",
+    help="The Simulusion Platform's address.  [default: $PLATFORM_URL]",
 )
 @click.option(
-    "--host",
-    default="127.0.0.1",
-    show_default=True,
-    help="Address to listen on. There is no login: 0.0.0.0 shows your runs to "
-    "everyone on the network.",
+    "--token",
+    default=None,
+    help="A team member's API token. Prefer $PLATFORM_TOKEN: options can be "
+    "seen by others on this machine.  [default: $PLATFORM_TOKEN]",
 )
-@click.option(
-    "--open/--no-open",
-    "open_browser",
-    default=False,
-    help="Open the dashboard in the browser.",
-)
-def dashboard(
-    dirs: tuple[Path, ...], port: int | None, host: str, open_browser: bool
-) -> None:
-    """Watch training runs in the browser: metrics, imagined rollouts, logs.
+def sync(run_dirs: tuple[Path, ...], url: str | None, token: str | None) -> None:
+    """Send finished or running runs to a Simulusion Platform's dashboard.
 
-    DIRS hold run directories (default: ./runs). The dashboard only reads
-    them, so it can be opened on a run that is still training.
+    Runs trained with PLATFORM_URL and PLATFORM_TOKEN set are reported as they
+    train; this sends the others: metrics, status, config, the end of the log,
+    checkpoints and imagined rollouts. Sending a run again only adds what is new.
     """
-    from simulusion.dashboard import serve
+    from simulusion.training.report import PlatformError, sync_run
 
-    roots = list(dirs) or [Path("runs")]
-    if not dirs and not roots[0].is_dir():
-        raise click.UsageError(
-            "There is no ./runs here. Name the directory that holds your runs: "
-            "simulusion dashboard DIR"
-        )
-    try:
-        serve(roots, host=host, port=port, open_browser=open_browser)
-    except OSError as exc:
-        _echo_error(f"Could not start the dashboard on {host}: {exc}")
+    failed = False
+    for run_dir in run_dirs:
+        try:
+            report = sync_run(run_dir, url, token)
+        except PlatformError as exc:
+            _echo_error(f"{run_dir}: {exc}")
+            failed = True
+            continue
+        click.echo(f"{run_dir} -> {report.page}")
+    if failed:
         raise click.exceptions.Exit(1)
 
 

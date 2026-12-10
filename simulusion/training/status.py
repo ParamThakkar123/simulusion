@@ -1,8 +1,8 @@
 """``status.json``: what a run is doing right now, for tools that watch it.
 
 The trainer rewrites the file as it goes, so a reader in another process (the
-dashboard) can tell a live run from a finished, interrupted or crashed one
-without touching the training process.
+platform report, :mod:`simulusion.training.report`) can tell a live run from a
+finished, interrupted or crashed one without touching the training process.
 """
 
 from __future__ import annotations

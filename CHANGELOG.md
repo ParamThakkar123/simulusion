@@ -8,15 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
-- **Dashboard** (`simulusion dashboard [DIR ...]`, `simulusion.dashboard`): a
-  local web page for training runs, live or finished. Overview and full
-  metrics with smoothing, log and wall-clock axes; up to five runs overlaid,
-  with the settings they differ in; config, provenance, checkpoints and logs;
-  warnings for failed and silent runs and for NaN metrics. Its rollout viewer
-  plays imagined clips next to the real ones, with their difference, per-step
-  PSNR, rewards and actions, and the same moment across training. It reads run
-  directories without writing to them, needs no extra packages, and listens on
-  localhost only by default.
+- **Runs report to Simulusion Platform's dashboard**
+  (`simulusion.training.report`). With `PLATFORM_URL` and `PLATFORM_TOKEN`
+  set, the `Trainer` sends what is new in the run directory every few seconds
+  from a thread of its own: metrics, status, config, provenance, the end of
+  `train.log`, checkpoints and imagined rollouts. Training never waits on the
+  network, and a failed report is retried. The platform's experiments set both
+  variables. `trainer.report=false` turns it off. `simulusion sync RUN_DIR...`
+  sends runs trained offline; sending again only adds what is new, and a
+  resumed run reports to the same run (its key is in `<run>/.platform.json`).
+  The platform's dashboard draws the metrics by section, compares runs, and
+  plays imagined clips next to the real ones.
 - **Imagined rollouts recorded during training.** At every evaluation the
   `Trainer` has the world model re-imagine `trainer.rollout_clips` real clips
   (default 2; 0 turns it off) for up to `trainer.rollout_horizon` steps, writes

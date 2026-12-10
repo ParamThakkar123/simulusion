@@ -27,7 +27,9 @@ Every run gets a directory holding everything needed to reproduce it::
         checkpoints/step_000500/   # resumable: trainer.resume=<this dir> or "auto"
         world_model/         # the trained world model (WorldModel protocol)
 
-``simulusion dashboard runs`` shows all of it in the browser, live.
+With ``PLATFORM_URL`` and ``PLATFORM_TOKEN`` set (a Simulusion Platform's
+experiments set both), the run is reported to the platform as it trains, and
+its dashboard there shows all of it, live; see :mod:`simulusion.training.report`.
 """
 
 from __future__ import annotations
@@ -40,7 +42,7 @@ import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Mapping, Optional, cast
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, Mapping, Optional, cast
 
 import numpy as np
 import torch
@@ -53,6 +55,9 @@ from simulusion.training.task import TrainingTask
 from simulusion.utils.device import resolve_device
 from simulusion.utils.logging_utils import MetricsLogger
 from simulusion.utils.train_utils import EarlyStopping
+
+if TYPE_CHECKING:
+    from simulusion.training.report import PlatformReport
 
 logger = logging.getLogger("simulusion.trainer")
 
@@ -101,10 +106,13 @@ class TrainerConfig(SerializableConfigMixin):
         min_delta: Relative improvement that counts.
         console: Print metrics to the console.
         rollout_clips: Real clips the world model re-imagines open loop at
-            every evaluation, written to ``<run>/rollouts`` for the dashboard
-            and scored as ``rollout/*`` metrics; 0 records none. Tasks without
-            a world model, or without held-out or replayed clips, record none.
+            every evaluation, written to ``<run>/rollouts`` for the platform's
+            dashboard and scored as ``rollout/*`` metrics; 0 records none.
+            Tasks without a world model, or without held-out or replayed
+            clips, record none.
         rollout_horizon: Steps imagined per clip, at most.
+        report: Report the run to a Simulusion Platform when ``PLATFORM_URL``
+            and ``PLATFORM_TOKEN`` are set; ``False`` never does.
     """
 
     max_steps: Optional[int] = None
@@ -130,6 +138,7 @@ class TrainerConfig(SerializableConfigMixin):
     console: bool = True
     rollout_clips: int = 2
     rollout_horizon: int = 30
+    report: bool = True
 
 
 @dataclass
@@ -189,6 +198,7 @@ class Trainer:
         self._checkpoints: list[Path] = []
         self._status: Optional[RunStatus] = None
         self._log_handler: Optional[logging.Handler] = None
+        self._report: Optional["PlatformReport"] = None
         self._record_rollouts = self.config.rollout_clips > 0
 
     # ------------------------------------------------------------ for tasks
@@ -253,6 +263,7 @@ class Trainer:
                 self._status.finish(state, error)
                 self._status = None
             self._close_log_file()
+            self._close_report()
 
     def _fit(self, task: TrainingTask) -> TrainResult:
         cfg = self.config
@@ -277,6 +288,7 @@ class Trainer:
             jsonl_filename=self.metrics_filename,
             run_name=self.run_dir.name,
         )
+        self._open_report()
 
         task.setup(self)
         if cfg.early_stopping_metric:
@@ -611,6 +623,27 @@ class Trainer:
             logging.getLogger("simulusion").removeHandler(self._log_handler)
             self._log_handler.close()
             self._log_handler = None
+
+    def _open_report(self) -> None:
+        """Report the run to the platform, if one is set (``PLATFORM_URL``)."""
+        from simulusion.training.report import PlatformReport, platform_from_env
+
+        platform = platform_from_env() if self.config.report else None
+        if platform is None:
+            return
+        self._report = PlatformReport(
+            self.run_dir,
+            *platform,
+            metrics_name=self.metrics_filename,
+            config_name=self.config_filename,
+        )
+        self._report.start()
+
+    def _close_report(self) -> None:
+        """Send what is left: the final state, the last lines and rollouts."""
+        if self._report is not None:
+            self._report.close()
+            self._report = None
 
     def _close_logger(self) -> None:
         if self._metrics_logger is not None:
