@@ -14,15 +14,16 @@ from simulusion.envs import DreamEnv, DreamVectorEnv
 
 env = DreamEnv(
     "runs/iris-wm_.../world_model",  # a saved world model, or a WorldModel
-    starts="data/pong",              # real episodes that dreams start from
+    starts="data/pong",  # real episodes that dreams start from
     max_episode_steps=200,
 )
 obs, info = env.reset(seed=0)
 obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
 
 # 64 dreams per model call, for on-policy libraries such as CleanRL's PPO.
-envs = DreamVectorEnv("runs/iris-wm_.../world_model", "data/pong", num_envs=64,
-                      max_episode_steps=200)
+envs = DreamVectorEnv(
+    "runs/iris-wm_.../world_model", "data/pong", num_envs=64, max_episode_steps=200
+)
 ```
 
 - **Starts.** Every dream starts from real frames. Each reset picks a random

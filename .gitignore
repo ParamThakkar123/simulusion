@@ -1,6 +1,8 @@
 __pycache__/
 *.pth
 results/
+# Recorded reproduction runs ship with the package.
+!simulusion/benchmarks/reproductions/results/
 dist/
 pytorch_world.egg-info/
 simulusion/models/data/

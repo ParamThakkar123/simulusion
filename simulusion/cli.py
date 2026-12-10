@@ -505,6 +505,76 @@ def models_list() -> None:
             click.echo(f"- {name}")
 
 
+@app.command("reproductions")
+@click.option(
+    "--format",
+    "fmt",
+    type=click.Choice(["text", "markdown", "json"]),
+    default="text",
+    show_default=True,
+    help="Terminal table, the full Markdown report, or JSON.",
+)
+@click.option(
+    "--algorithm",
+    default=None,
+    help="Show one model family, e.g. dreamer-v3.",
+)
+def reproductions(fmt: str, algorithm: str | None) -> None:
+    """Compare recorded runs with the papers' numbers, with a computed status."""
+    from simulusion.benchmarks.reproductions import render
+
+    try:
+        report = render(fmt, algorithm)
+    except KeyError as exc:
+        raise click.BadParameter(str(exc.args[0]), param_hint="--algorithm") from exc
+    if sys.stdout.isatty():
+        click.echo(report, nl=False)
+    else:
+        # Piped or redirected: write UTF-8, not the locale's encoding (cp1252
+        # on Windows), so a saved report keeps its "±" and "—" intact.
+        click.echo(report.encode("utf-8"), nl=False)
+
+
+@app.command("sync")
+@click.argument(
+    "run_dirs",
+    nargs=-1,
+    required=True,
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+)
+@click.option(
+    "--url",
+    default=None,
+    help="The Simulusion Platform's address.  [default: $PLATFORM_URL]",
+)
+@click.option(
+    "--token",
+    default=None,
+    help="A team member's API token. Prefer $PLATFORM_TOKEN: options can be "
+    "seen by others on this machine.  [default: $PLATFORM_TOKEN]",
+)
+def sync(run_dirs: tuple[Path, ...], url: str | None, token: str | None) -> None:
+    """Send finished or running runs to a Simulusion Platform's dashboard.
+
+    Runs trained with PLATFORM_URL and PLATFORM_TOKEN set are reported as they
+    train; this sends the others: metrics, status, config, the end of the log,
+    checkpoints and imagined rollouts. Sending a run again only adds what is new.
+    """
+    from simulusion.training.report import PlatformError, sync_run
+
+    failed = False
+    for run_dir in run_dirs:
+        try:
+            report = sync_run(run_dir, url, token)
+        except PlatformError as exc:
+            _echo_error(f"{run_dir}: {exc}")
+            failed = True
+            continue
+        click.echo(f"{run_dir} -> {report.page}")
+    if failed:
+        raise click.exceptions.Exit(1)
+
+
 @app.command("benchmark")
 @click.option(
     "--agent",

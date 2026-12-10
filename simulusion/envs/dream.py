@@ -121,10 +121,11 @@ class _Clips:
             frames.append(clip.frames)
             actions.append(clip.actions)
             picks.append((index, start))
-        has_actions = all(a is not None for a in actions) and self.context > 1
+        present = [a for a in actions if a is not None]
+        has_actions = len(present) == len(actions) and self.context > 1
         return (
             np.stack(frames),
-            np.stack(actions) if has_actions else None,
+            np.stack(present) if has_actions else None,
             picks,
         )
 
@@ -519,7 +520,7 @@ class DreamVectorEnv(VectorEnv):
         else:
             parts: list[tuple[np.ndarray, State]] = []
             frames = np.empty(
-                (self.num_envs, *self.single_observation_space.shape), np.uint8
+                (self.num_envs, *(self.single_observation_space.shape or ())), np.uint8
             )
             run_rows = np.flatnonzero(running)
             reset_rows = np.flatnonzero(resetting)

@@ -16,6 +16,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   (or from a `reward_fn`, required for Genie). Each environment keeps its own
   PyTorch random state, so seeded dreams repeat without touching the global
   one, and `DreamEnv.snapshot()` / `restore()` replay a dream exactly.
+- **Runs report to Simulusion Platform's dashboard**
+  (`simulusion.training.report`). With `PLATFORM_URL` and `PLATFORM_TOKEN`
+  set, the `Trainer` sends what is new in the run directory every few seconds
+  from a thread of its own: metrics, status, config, provenance, the end of
+  `train.log`, checkpoints and imagined rollouts. Training never waits on the
+  network, and a failed report is retried. The platform's experiments set both
+  variables. `trainer.report=false` turns it off. `simulusion sync RUN_DIR...`
+  sends runs trained offline; sending again only adds what is new, and a
+  resumed run reports to the same run (its key is in `<run>/.platform.json`).
+  The platform's dashboard draws the metrics by section, compares runs, and
+  plays imagined clips next to the real ones.
+- **Imagined rollouts recorded during training.** At every evaluation the
+  `Trainer` has the world model re-imagine `trainer.rollout_clips` real clips
+  (default 2; 0 turns it off) for up to `trainer.rollout_horizon` steps, writes
+  them to `<run>/rollouts/` and logs `rollout/psnr`, `rollout/psnr_copy` (the
+  score of repeating the last context frame) and `rollout/reward_mae`. Clips
+  come from held-out episodes or the newest replay. Recording leaves the random
+  state and train/eval modes as they were, so it does not change training.
+  Tasks can override `TrainingTask.rollout_clips`. DreamerV3 has no
+  `WorldModel` adapter yet and records none.
+- Every `Trainer` run writes `status.json` (running, finished, interrupted or
+  failed, with progress and any traceback) and `train.log`.
+- **Reproduction table** (`simulusion reproductions`,
+  `simulusion.benchmarks.reproductions`). Puts each paper's number next to
+  Simulusion's recorded runs, with the source table, seeds, commit, hardware
+  and every deviation from the paper's protocol. Statuses (reproduced,
+  partial, below paper, not comparable, not run) are computed from the stored
+  runs by fixed rules, never set by hand; the protocol a run must follow is
+  read from the same presets the trainer uses. First entries: DreamerV3's
+  local runs (DMC proprio and visual cartpole swing-up, Atari100k Boxing,
+  Crafter, four BSuite settings). `result_from_run_dir` and `save_result`
+  record a finished run.
 - **Muon optimizer for DiT** (#138): `DiTConfig.OPTIMIZER` picks `"adamw"`
   (default, as in the paper) or `"muon"` (`model.OPTIMIZER=muon` on the
   `dit` task). Muon (`torch.optim.Muon`, PyTorch >= 2.9) trains the

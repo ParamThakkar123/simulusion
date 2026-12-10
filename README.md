@@ -39,7 +39,7 @@ joint-state run follows the paper's protocol for its task.
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_dream.gif" alt="DreamerV3 imagining Boxing" width="100%"></a><br><b>DreamerV3</b> on Atari100k Boxing: the real game beside the world model imagining it from the policy's actions.</td>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_policy.gif" alt="DreamerV3 playing Boxing" width="100%"></a><br><b>DreamerV3</b> playing a full round of Boxing after 400K frames: it wins by 84 points (the paper reports 78).</td>
+<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_policy.gif" alt="DreamerV3 playing Boxing" width="100%"></a><br><b>DreamerV3</b> playing a full round of Boxing after 400K frames: it wins by 84 points (the published paper reports 82).</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-genie"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/genie_replay.gif" alt="Genie" width="100%"></a><br><b>Genie</b>: a real Sonic clip beside Genie regenerating it from the first frame, with actions it learned from unlabelled video.</td>
@@ -157,6 +157,26 @@ simulusion train --config dreamer-wm data.path=data/pusht
 
 See the [trainer guide](https://paramthakkar123.github.io/simulusion/trainer_guide.html)
 and the [data guide](https://paramthakkar123.github.io/simulusion/episodes_guide.html).
+
+### Watch it train
+
+Runs show up on the dashboard of
+[Simulusion Platform](https://github.com/ParamThakkar123/simulusion-platform),
+which you can host yourself:
+
+```bash
+export PLATFORM_URL=http://localhost:8000 PLATFORM_TOKEN=spt_...
+simulusion train --config dreamer-wm data.path=data/pusht   # reported as it trains
+simulusion sync runs/my_offline_run                         # or sent afterwards
+```
+
+Live metrics, run comparison with the settings runs differ in, logs, and what
+the world model **imagines next to what really happened**. At every evaluation
+the trainer shows the model the start of a few real clips, replays their
+actions and records the rest of the dream, with its PSNR against simply
+repeating the last frame. Training runs started from the platform are
+reported without setting anything. Imagined rollouts are recorded for every
+`WorldModel` family; DreamerV3 runs show metrics, config and logs only.
 
 ## Features
 
