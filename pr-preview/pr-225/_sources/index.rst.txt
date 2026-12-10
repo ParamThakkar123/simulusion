@@ -114,6 +114,7 @@ model under *Algorithms* in the sidebar.
    :caption: Algorithms
 
    Dreamer <dreamer>
+   DreamerV3 <dreamer_v3>
    PlaNet <planet>
    I-JEPA <jepa>
    IRIS <iris>
