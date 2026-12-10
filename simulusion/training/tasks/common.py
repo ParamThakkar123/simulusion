@@ -160,12 +160,21 @@ _REPLAY_ARRAYS = ("observations", "actions", "rewards", "terminals", "terminated
 def save_replay(buffer: Any, path: Path) -> None:
     """Write the filled part of a ring replay buffer, plus its write position."""
     n = buffer.size if buffer.full else buffer.idx
+    names = getattr(buffer, "replay_arrays", _REPLAY_ARRAYS)
     arrays = {
         name: getattr(buffer, name)[:n]
-        for name in _REPLAY_ARRAYS
-        if hasattr(buffer, name)
+        for name in names
+        if hasattr(buffer, name) and len(getattr(buffer, name)) >= n
     }
-    state = np.array([buffer.idx, int(buffer.full), buffer.steps, buffer.episodes])
+    state = np.array(
+        [
+            buffer.idx,
+            int(buffer.full),
+            buffer.steps,
+            buffer.episodes,
+            int(getattr(buffer, "records", 0)),
+        ]
+    )
     np.savez(path, state=state, **arrays)
 
 
@@ -177,16 +186,42 @@ def load_replay(buffer: Any, path: Path) -> None:
             raise ValueError(
                 f"The saved replay holds {n} transitions; this buffer holds {buffer.size}."
             )
-        for name in _REPLAY_ARRAYS:
+        for name in getattr(buffer, "replay_arrays", _REPLAY_ARRAYS):
             if name in data.files and hasattr(buffer, name):
                 getattr(buffer, name)[:n] = data[name]
-        idx, full, steps, episodes = (int(v) for v in data["state"])
+        state = [int(v) for v in data["state"]]
+    idx, full, steps, episodes = state[:4]
     buffer.idx, buffer.full, buffer.steps, buffer.episodes = (
         idx,
         bool(full),
         steps,
         episodes,
     )
+    if len(state) > 4 and hasattr(buffer, "records"):
+        buffer.records = state[4]
+
+
+def replay_clips(
+    buffer: Any, count: int, length: int, *, reward_scale: float = 1.0
+) -> Optional[dict]:
+    """The newest clips of a Dreamer or IRIS replay buffer.
+
+    Row ``t`` of these buffers holds a frame, the action taken there and the
+    reward it earned.
+    """
+    from simulusion.training.rollouts import recent_windows
+
+    if not hasattr(buffer, "terminals"):  # DreamerV3's buffer has its own layout
+        return None
+    rows = recent_windows(buffer.terminals, buffer.idx, buffer.full, count, length)
+    if not len(rows):
+        return None
+    return {
+        "frames": torch.from_numpy(buffer.observations[rows]),
+        "actions": torch.from_numpy(buffer.actions[rows[:, :-1]]),
+        "rewards": torch.from_numpy(buffer.rewards[rows[:, :-1]] * reward_scale),
+        "source": "replay",
+    }
 
 
 def mean_metrics(rows: List[dict]) -> dict:
@@ -199,6 +234,7 @@ __all__ = [
     "load_replay",
     "mean_metrics",
     "open_episodes",
+    "replay_clips",
     "save_replay",
     "sequence_loaders",
 ]

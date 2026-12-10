@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/simulusion-logo-dark.svg">
-    <img alt="Simulusion" src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/simulusion-logo-light.svg" height="72">
+    <img alt="Simulusion" src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/simulusion-logo-light.svg" height="56">
   </picture>
 </h1>
 
@@ -24,13 +24,22 @@
 ## See it in action
 
 Every model ships with a demo that trains from scratch on a laptop GPU (RTX
-3050, 4 GB) in one to two hours and records what it learned. These are short
-runs, not paper-scale results: the point is to show what each model does.
+3050, 4 GB) and records what it learned. Most are one-to-two-hour runs, not
+paper-scale results: the point is to show what each model does. DreamerV3's
+joint-state run follows the paper's protocol for its task.
 
 <table>
 <tr>
 <td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_dream.gif" alt="Dreamer" width="100%"></a><br><b>Dreamer</b>: the real environment (left) beside the world model imagining it open loop (right).</td>
 <td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-diamond"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/diamond_dream.gif" alt="DIAMOND" width="100%"></a><br><b>DIAMOND</b>: Breakout in the emulator beside a diffusion model generating every frame itself.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_dream.gif" alt="DreamerV3 from pixels" width="100%"></a><br><b>DreamerV3</b> from pixels: its world model tracks the cart and pole through 45 imagined steps.</td>
+<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_proprio_policy.gif" alt="DreamerV3 from joint states" width="100%"></a><br><b>DreamerV3</b> from joint states, trained with the paper's protocol: swing-up return 866 of about 880.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_dream.gif" alt="DreamerV3 imagining Boxing" width="100%"></a><br><b>DreamerV3</b> on Atari100k Boxing: the real game beside the world model imagining it from the policy's actions.</td>
+<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_policy.gif" alt="DreamerV3 playing Boxing" width="100%"></a><br><b>DreamerV3</b> playing a full round of Boxing after 400K frames: it wins by 84 points (the published paper reports 82).</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-genie"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/genie_replay.gif" alt="Genie" width="100%"></a><br><b>Genie</b>: a real Sonic clip beside Genie regenerating it from the first frame, with actions it learned from unlabelled video.</td>
@@ -149,11 +158,32 @@ simulusion train --config dreamer-wm data.path=data/pusht
 See the [trainer guide](https://paramthakkar123.github.io/simulusion/trainer_guide.html)
 and the [data guide](https://paramthakkar123.github.io/simulusion/episodes_guide.html).
 
+### Watch it train
+
+Runs show up on the dashboard of
+[Simulusion Platform](https://github.com/ParamThakkar123/simulusion-platform),
+which you can host yourself:
+
+```bash
+export PLATFORM_URL=http://localhost:8000 PLATFORM_TOKEN=spt_...
+simulusion train --config dreamer-wm data.path=data/pusht   # reported as it trains
+simulusion sync runs/my_offline_run                         # or sent afterwards
+```
+
+Live metrics, run comparison with the settings runs differ in, logs, and what
+the world model **imagines next to what really happened**. At every evaluation
+the trainer shows the model the start of a few real clips, replays their
+actions and records the rest of the dream, with its PSNR against simply
+repeating the last frame. Training runs started from the platform are
+reported without setting anything. Imagined rollouts are recorded for every
+`WorldModel` family; DreamerV3 runs show metrics, config and logs only.
+
 ## Features
 
 - Unified interfaces across world-model algorithms: one `WorldModel` protocol,
   one `Trainer`, one YAML run config per experiment
 - One episode format for video, RL and robot data, with a LeRobot reader
+- DreamerV3 with fixed hyperparameters across domains, and 12M-400M model-size presets
 - Modular encoders, decoders, dynamics models, and backbones
 - Training and inference utilities for model-based reinforcement learning
 - Environment integrations for Gym/Gymnasium, Unity ML-Agents, MuJoCo, Brax, and robotics extras
@@ -170,7 +200,7 @@ flowchart LR
     end
 
     subgraph CONFIGS["Configs"]
-        DC["DreamerConfig"]
+        DC["DreamerConfig / DreamerV3Config"]
         JC["JEPAConfig"]
         IC["IRISConfig"]
         GC["GenieConfig"]
@@ -178,7 +208,7 @@ flowchart LR
     end
 
     subgraph AGENTS["Agents / Models"]
-        DR["Dreamer / DreamerV1 / DreamerV2"]
+        DR["Dreamer / DreamerV1 / DreamerV2 / DreamerV3"]
         JP["JEPAAgent"]
         IR["IRISAgent"]
         GN["Genie"]
@@ -186,7 +216,7 @@ flowchart LR
     end
 
     subgraph BACKBONES["Backbones"]
-        RSSM["RSSM / ModularRSSM"]
+        RSSM["RSSM / CategoricalRSSM / ModularRSSM"]
         VIT["VisionTransformer"]
         VQ["VQ-VAE / VideoTokenizer"]
         ST["STTransformer"]
@@ -227,6 +257,7 @@ or `simulusion.create_config(...)`. Run `simulusion.list_models()` for the live 
 | `dreamer` | **Dreamer** | Model-based RL with latent dynamics (alias for `dreamer-v1`) | Imagination, actor-critic |
 | `dreamer-v1` | **DreamerV1** | Latent imagination with Gaussian heads | Normal heads, standard KL |
 | `dreamer-v2` | **DreamerV2** | Discrete latents for pixel control | Symlog two-hot heads, balanced KL |
+| `dreamer-v3` | **DreamerV3** | One configuration across domains, pixels or state | Categorical latents with free bits, percentile return normalization, LaProp |
 | `planet` | **PlaNet** | Latent planning from pixels, no explicit policy | RSSM, CEM planner |
 | `modular-rssm` | **ModularRSSM** | Composable recurrent state-space model | Swappable priors/posteriors, custom heads |
 | `iris` | **IRIS** | Sample-efficient RL with Transformers | Discrete VAEs, world models |

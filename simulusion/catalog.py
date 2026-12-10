@@ -184,6 +184,16 @@ def _list_available_atari_envs() -> list[str]:
 ATARI_ENVS: list[str] = _list_available_atari_envs()
 
 
+def _list_atari100k_games() -> list[str]:
+    try:
+        from simulusion.envs.atari100k_env import list_atari100k_games
+
+        return list_atari100k_games()
+    except Exception:
+        logger.debug("Atari 100k games unavailable", exc_info=True)
+        return []
+
+
 def _list_available_dmlab_levels() -> list[str]:
     try:
         from simulusion.envs.dmlab import DMLAB_LEVELS
@@ -240,6 +250,31 @@ ENV_BACKENDS: dict[str, dict[str, Any]] = {
         "description": "DeepMind Lab 3D navigation and puzzle tasks",
         "environments": _list_available_dmlab_levels(),
     },
+    "crafter": {
+        "label": "Crafter",
+        "description": "Crafter open-world survival benchmark",
+        "environments": ["reward", "noreward"],
+    },
+    "memory_maze": {
+        "label": "Memory Maze",
+        "description": "Long-horizon 3D memory navigation on dm_control",
+        "environments": ["9x9", "11x11", "13x13", "15x15"],
+    },
+    "atari100k": {
+        "label": "Atari 100k",
+        "description": "The 26 Atari 100k games with paper preprocessing protocols",
+        "environments": _list_atari100k_games(),
+    },
+    "craftax": {
+        "label": "Craftax",
+        "description": "Craftax and Craftax-Classic (JAX Crafter)",
+        "environments": [
+            "Craftax-Classic-Pixels-v1",
+            "Craftax-Classic-Symbolic-v1",
+            "Craftax-Pixels-v1",
+            "Craftax-Symbolic-v1",
+        ],
+    },
     "minecraft": {
         "label": "Minecraft Diamond",
         "description": "DreamerV3's Minecraft Diamond task on MineRL 0.4.4",
@@ -266,6 +301,9 @@ def _build_env_catalog() -> dict[str, list[str]]:
         "dreamer": dreamer_envs,
         "dreamerv1": dreamer_envs,
         "dreamerv2": dreamer_envs,
+        # DreamerV3 additionally handles discrete action spaces through the
+        # one-hot action wrapper, so Atari is in scope for it.
+        "dreamerv3": _dedupe_envs(dreamer_envs, atari_envs[:80]),
         "planet": planet_envs,
         "rssm": planet_envs,
         "iris": atari_and_robotics_envs,

@@ -23,6 +23,24 @@ Quickstart
 
 2. Outputs are written to `results/bench` by default (change with `--out_dir`).
 
+Benchmark suites
+----------------
+
+`suites.py` is the one place each benchmark's environments are defined,
+for every model: the task lists (DMC, Atari 57 / 100k, ProcGen, DMLab-30,
+BSuite, Minecraft, Crafter), each protocol's step budget, action repeat and environment
+options (`BENCHMARKS`, `get_benchmark`), and the Atari human/random scores
+(`human_normalized_score`). Model code adds only its own settings on top, e.g.
+`simulusion/configs/dreamer_v3_benchmarks.py` adds DreamerV3's replay ratio and
+model size; DIAMOND's and IRIS's Atari tables are derived from it.
+
+```python
+from simulusion.benchmarks import get_benchmark, human_normalized_score
+
+fields = get_benchmark("atari100k").env_fields("pong")
+hns = human_normalized_score(18.0, "ALE/Pong-v5")
+```
+
 Design Notes
 ------------
 
@@ -31,6 +49,18 @@ Design Notes
 - `runner.py` orchestrates per-seed evaluations and exports JSON/CSV/Markdown.
 - `metrics.py` contains basic aggregate computations (mean, median, IQM) and a
   simple bootstrap CI helper.
+
+Atari 100k environments
+-----------------------
+
+`atari_100k.py` (DIAMOND) and `simulusion/training/run_atari_100k.py` (IRIS)
+train and score agents; each builds its environments through its own trainer.
+For an Atari 100k environment with a specific paper's preprocessing (IRIS,
+DIAMOND, STORM or DreamerV3 sticky actions, no-op starts, life-loss handling,
+frame limit and resize), use `simulusion.envs.Atari100kEnv(game,
+protocol=...)`, or `env_backend="atari100k"` for Dreamer. The game list and
+human/random reference scores are shared: `ATARI_100K_GAMES`, `HUMAN_SCORES`
+and `RANDOM_SCORES` in `simulusion.configs`.
 
 Extending
 ---------
