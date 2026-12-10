@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Train agents inside any world model** (`simulusion.envs.DreamEnv`,
+  `DreamVectorEnv`). A `WorldModel`, or a path to a saved one, becomes a
+  Gymnasium environment (or a vector environment stepping many dreams in one
+  batched model call). Dreams start from random clips of real episodes, observe
+  the model's decoded frames, and take rewards and episode ends from its heads
+  (or from a `reward_fn`, required for Genie). Each environment keeps its own
+  PyTorch random state, so seeded dreams repeat without touching the global
+  one, and `DreamEnv.snapshot()` / `restore()` replay a dream exactly.
 - **Runs report to Simulusion Platform's dashboard**
   (`simulusion.training.report`). With `PLATFORM_URL` and `PLATFORM_TOKEN`
   set, the `Trainer` sends what is new in the run directory every few seconds
