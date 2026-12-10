@@ -58,7 +58,7 @@ def gmm_loss(
     g_log_probs = g_log_probs - max_log_probs
     g_probs = torch.exp(g_log_probs)
     probs = torch.sum(g_probs, dim=-1)
-    log_prob = max_log_probs.squeeze() + torch.log(probs)
+    log_prob = max_log_probs.squeeze(-1) + torch.log(probs)
     if reduce:
         return -torch.mean(log_prob)
     return -log_prob

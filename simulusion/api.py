@@ -54,6 +54,17 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         description="DreamerV2 world model (symlog two-hot heads, balanced KL).",
         aliases=("dreamerv2",),
     ),
+    "dreamer-v3": ModelSpec(
+        name="dreamer-v3",
+        import_path="simulusion.models.dreamer_v3:DreamerV3Agent",
+        config_path="simulusion.configs.dreamer_v3_config:DreamerV3Config",
+        description=(
+            "DreamerV3 agent: categorical latents with free bits, symexp two-hot "
+            "reward and critic heads, percentile return normalization, and "
+            "LaProp with adaptive gradient clipping."
+        ),
+        aliases=("dreamerv3",),
+    ),
     "planet": ModelSpec(
         name="planet",
         import_path="simulusion.models.planet:Planet",
@@ -176,6 +187,30 @@ ENV_BACKEND_SPECS: dict[str, EnvBackendSpec] = {
         factory_path="simulusion.envs:make_bsuite_env",
         description="Behaviour Suite for Reinforcement Learning (BSuite) environments.",
         aliases=("behavior_suite", "behaviour_suite"),
+    ),
+    "crafter": EnvBackendSpec(
+        name="crafter",
+        factory_path="simulusion.envs:make_crafter_env",
+        description="Crafter open-world survival benchmark (DreamerV3).",
+        aliases=(),
+    ),
+    "memory-maze": EnvBackendSpec(
+        name="memory-maze",
+        factory_path="simulusion.envs:make_memory_maze_env",
+        description="Memory Maze long-horizon 3D navigation (dm_control).",
+        aliases=("memory_maze", "memorymaze"),
+    ),
+    "atari100k": EnvBackendSpec(
+        name="atari100k",
+        factory_path="simulusion.envs:make_atari100k_env",
+        description="Atari 100k games with IRIS/DIAMOND/STORM/DreamerV3 preprocessing.",
+        aliases=("atari-100k", "atari_100k"),
+    ),
+    "craftax": EnvBackendSpec(
+        name="craftax",
+        factory_path="simulusion.envs:make_craftax_env",
+        description="Craftax and Craftax-Classic (JAX Crafter).",
+        aliases=(),
     ),
     "unity": EnvBackendSpec(
         name="unity",

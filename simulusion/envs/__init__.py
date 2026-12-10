@@ -118,6 +118,16 @@ def __getattr__(name: str) -> Any:
         }
         return _map[name]
 
+    if name in (
+        "MinecraftDiamondEnv",
+        "make_minecraft_diamond_env",
+        "DIAMOND_ACTIONS",
+        "DIAMOND_MILESTONES",
+    ):
+        from . import minecraft_diamond
+
+        return getattr(minecraft_diamond, name)
+
     if name in ("BraxImageEnv", "make_brax_env"):
         from .brax_env import BraxImageEnv, make_brax_env
 
@@ -125,27 +135,30 @@ def __getattr__(name: str) -> Any:
             return BraxImageEnv
         return make_brax_env
 
-    if name in ("DMLabEnv", "make_dmlab_env", "DMLAB_LEVELS"):
-        from .dmlab import DMLabEnv, make_dmlab_env, DMLAB_LEVELS
+    if name in (
+        "DMLabEnv",
+        "make_dmlab_env",
+        "DMLAB_LEVELS",
+        "DMLAB30_LEVELS",
+        "resolve_dmlab_level",
+        "POPART_ACTION_SET",
+        "IMPALA_ACTION_SET",
+        "embed_instruction",
+    ):
+        from . import dmlab
 
-        if name == "DMLabEnv":
-            return DMLabEnv
-        if name == "make_dmlab_env":
-            return make_dmlab_env
-        return DMLAB_LEVELS
+        return getattr(dmlab, name)
 
-    if name in ("BSuiteImageEnv", "make_bsuite_env", "list_available_bsuite_ids"):
-        from .bsuite_env import (
-            BSuiteImageEnv,
-            make_bsuite_env,
-            list_available_bsuite_ids,
-        )
+    if name in (
+        "BSuiteImageEnv",
+        "make_bsuite_env",
+        "list_available_bsuite_ids",
+        "list_bsuite_settings",
+        "normalize_bsuite_id",
+    ):
+        from . import bsuite_env
 
-        if name == "BSuiteImageEnv":
-            return BSuiteImageEnv
-        if name == "make_bsuite_env":
-            return make_bsuite_env
-        return list_available_bsuite_ids
+        return getattr(bsuite_env, name)
 
     if name in ("UnityMLAgentsEnv", "make_unity_mlagents_env"):
         from .unity_env import UnityMLAgentsEnv, make_unity_mlagents_env
@@ -190,6 +203,44 @@ def __getattr__(name: str) -> Any:
         }
         return _map[name]
 
+    _BENCHMARK_ENV_MODULES = {
+        "CRAFTER_ACHIEVEMENTS": "crafter_env",
+        "CrafterEnv": "crafter_env",
+        "crafter_score": "crafter_env",
+        "crafter_score_from_rates": "crafter_env",
+        "crafter_success_rates": "crafter_env",
+        "make_crafter_env": "crafter_env",
+        "MEMORY_MAZE_TASKS": "memory_maze_env",
+        "MemoryMazeEnv": "memory_maze_env",
+        "make_memory_maze_env": "memory_maze_env",
+        "ATARI_100K_PROTOCOLS": "atari100k_env",
+        "ATARI_100K_ROMS": "atari100k_env",
+        "Atari100kEnv": "atari100k_env",
+        "AtariProtocol": "atari100k_env",
+        "list_atari100k_games": "atari100k_env",
+        "make_atari100k_env": "atari100k_env",
+        "CRAFTAX_ENVS": "craftax_env",
+        "CraftaxEnv": "craftax_env",
+        "make_craftax_env": "craftax_env",
+        "GOAL_ENVS": "goal",
+        "GoalEnv": "goal",
+        "goal_env_name": "goal",
+        "make_goal_env": "goal",
+        "TwoRoomEnv": "two_room",
+        "make_two_room_env": "two_room",
+        "PushTEnv": "pusht",
+        "make_pusht_env": "pusht",
+        "OGBenchCubeEnv": "ogbench_cube",
+        "make_ogbench_cube_env": "ogbench_cube",
+        "ReacherGoalEnv": "reacher_goal",
+        "make_reacher_goal_env": "reacher_goal",
+    }
+    if name in _BENCHMARK_ENV_MODULES:
+        import importlib
+
+        module = importlib.import_module(f"{__name__}.{_BENCHMARK_ENV_MODULES[name]}")
+        return getattr(module, name)
+
     if name in ("DeepMindControlEnv", "PhysicsStateSpec", "make_dmc_env"):
         from .dmc import DeepMindControlEnv, PhysicsStateSpec, make_dmc_env
 
@@ -224,6 +275,10 @@ def make_env(env_id: str, **kwargs: Any) -> Any:
         from .dmlab import make_dmlab_env
 
         return make_dmlab_env(env_id, **kwargs)
+    if backend in {"minecraft", "minecraft_diamond", "minerl"}:
+        from .minecraft_diamond import make_minecraft_diamond_env
+
+        return make_minecraft_diamond_env(env_id, **kwargs)
     if backend in {"procgen", "coinrun"}:
         from .procgen_env import make_procgen_env
 
@@ -232,6 +287,38 @@ def make_env(env_id: str, **kwargs: Any) -> Any:
         from .dmc import make_dmc_env
 
         return make_dmc_env(env_id, **kwargs)
+    if backend in {"crafter"}:
+        from .crafter_env import make_crafter_env
+
+        return make_crafter_env(env_id, **kwargs)
+    if backend in {"memory_maze", "memory-maze", "memorymaze"}:
+        from .memory_maze_env import make_memory_maze_env
+
+        return make_memory_maze_env(env_id, **kwargs)
+    if backend in {"atari100k", "atari_100k", "atari-100k"}:
+        from .atari100k_env import make_atari100k_env
+
+        return make_atari100k_env(env_id, **kwargs)
+    if backend in {"craftax"}:
+        from .craftax_env import make_craftax_env
+
+        return make_craftax_env(env_id, **kwargs)
+    if backend in {"two_room", "two-room", "tworoom"}:
+        from .two_room import make_two_room_env
+
+        return make_two_room_env(env_id, **kwargs)
+    if backend in {"pusht", "push_t", "push-t"}:
+        from .pusht import make_pusht_env
+
+        return make_pusht_env(env_id, **kwargs)
+    if backend in {"ogbench_cube", "ogbench-cube", "cube"}:
+        from .ogbench_cube import make_ogbench_cube_env
+
+        return make_ogbench_cube_env(env_id, **kwargs)
+    if backend in {"reacher_goal", "reacher-goal"}:
+        from .reacher_goal import make_reacher_goal_env
+
+        return make_reacher_goal_env(env_id, **kwargs)
 
     try:
         from .gym_env import make_gym_env
@@ -312,6 +399,11 @@ __all__ = [
     "list_minecraft_actions",
     "list_minecraft_envs",
     "make_minecraft_env",
+    # Minecraft Diamond (DreamerV3 benchmark, MineRL 0.4.4)
+    "MinecraftDiamondEnv",
+    "make_minecraft_diamond_env",
+    "DIAMOND_ACTIONS",
+    "DIAMOND_MILESTONES",
     "UnityMLAgentsEnv",
     "make_unity_mlagents_env",
     "DeepMindControlEnv",
@@ -320,9 +412,48 @@ __all__ = [
     "DMLabEnv",
     "make_dmlab_env",
     "DMLAB_LEVELS",
+    "DMLAB30_LEVELS",
+    "resolve_dmlab_level",
+    "POPART_ACTION_SET",
+    "IMPALA_ACTION_SET",
+    "embed_instruction",
     "BSuiteImageEnv",
     "make_bsuite_env",
     "list_available_bsuite_ids",
+    "list_bsuite_settings",
+    "normalize_bsuite_id",
+    # Benchmark environments (Crafter, Memory Maze, Atari 100k, Craftax)
+    "CRAFTER_ACHIEVEMENTS",
+    "CrafterEnv",
+    "crafter_score",
+    "crafter_score_from_rates",
+    "crafter_success_rates",
+    "make_crafter_env",
+    "MEMORY_MAZE_TASKS",
+    "MemoryMazeEnv",
+    "make_memory_maze_env",
+    "ATARI_100K_PROTOCOLS",
+    "ATARI_100K_ROMS",
+    "Atari100kEnv",
+    "AtariProtocol",
+    "list_atari100k_games",
+    "make_atari100k_env",
+    "CRAFTAX_ENVS",
+    "CraftaxEnv",
+    "make_craftax_env",
+    # Goal-conditioned environments (Two-Room, Push-T, OGBench Cube, Reacher)
+    "GOAL_ENVS",
+    "GoalEnv",
+    "goal_env_name",
+    "make_goal_env",
+    "TwoRoomEnv",
+    "make_two_room_env",
+    "PushTEnv",
+    "make_pusht_env",
+    "OGBenchCubeEnv",
+    "make_ogbench_cube_env",
+    "ReacherGoalEnv",
+    "make_reacher_goal_env",
     "TimeLimit",
     "ActionRepeat",
     "NormalizeActions",

@@ -24,6 +24,8 @@ class DreamerConfig(SerializableConfigMixin):
     # procgen: Procgen procedurally generated benchmark games
     # unity_mlagents: Unity ML-Agents executable
     # brax: JAX/Brax continuous-control environments
+    # bsuite: DeepMind Behaviour Suite diagnostic tasks
+    # minecraft: DreamerV3's Minecraft Diamond (MineRL 0.4.4)
     env_backend: str = "dmc"
     env: str = "walker-walk"
     # A prebuilt environment object. Runtime-only: it is not written to the
@@ -31,18 +33,53 @@ class DreamerConfig(SerializableConfigMixin):
     env_instance: Any = field(default=None, metadata={"serialize": False})
     image_size: tuple[int, int] = (64, 64)
     gym_render_mode: str = "rgb_array"
+    # Extra keyword arguments for gym.make when `env` is an id, e.g.
+    # {"frameskip": 1, "repeat_action_probability": 0.25} for ALE games, whose
+    # v5 ids otherwise skip 4 frames before Dreamer's action repeat.
+    gym_make_kwargs: Any = None
     frame_stack: int = 1
 
-    # DeepMind Lab options. dmlab_action_repeat is native DMLab frame
-    # repeat; Dreamer action_repeat is still applied by the shared wrapper
-    # stack outside the backend adapter.
+    # DeepMind Control observations: "pixels" renders an image each step
+    # (Visual Control); "state" gives the proprioceptive vector under
+    # obs["state"] without rendering (Proprio Control). Dreamer V1/V2
+    # encode images only, so they need "pixels".
+    dmc_obs_type: str = "pixels"
+    # DeepMind Lab options. dmlab_action_repeat is DMLab's frame repeat; as
+    # in DreamerV3, Dreamer's action_repeat must stay 1 and time_limit is not
+    # applied (levels end their own episodes). env is a level name such as
+    # "explore_goal_locations_small" (DMLab-30) or a full level path.
     dmlab_action_repeat: int = 4
-    dmlab_action_set: Any = None
+    # "popart" (15 actions) is the set DreamerV3 uses on DMLab-30.
+    dmlab_action_set: Any = "popart"
     dmlab_observations: Any = None
     dmlab_config: Any = None
     dmlab_renderer: str = "hardware"
+    # Embed the language instruction under obs["instr"]; None: language_* levels.
+    dmlab_text: Any = None
+    # "train" (the reference's mode for training and evaluation) plays
+    # *_train for *_test levels; "eval" enables held-out levels; None neither.
+    dmlab_mode: Any = "train"
+
+    # BSuite options (action_repeat must be 1; episodes end by themselves).
+    # bsuite_obs_type: "pixels" renders the observation as an
+    # image, "state" gives the flat vector (DreamerV3's input), "both" both.
+    # bsuite_results_dir records BSuite's CSV logs for scoring. Runs stop once
+    # BSuite's episode budget for the setting is reached.
+    bsuite_obs_type: str = "pixels"
+    bsuite_results_dir: Any = None
+
+    # Minecraft Diamond options (env: "diamond" or "wood"). Episodes last
+    # minecraft_length steps (36000: 30 minutes at 20 Hz); action_repeat
+    # must be 1 and time_limit is not applied.
+    minecraft_break_speed: float = 100.0
+    minecraft_length: int = 36000
 
     # Procgen options. Use env values like "coinrun" or "procgen-coinrun-v0".
+    # Atari 100k preprocessing protocol for env_backend="atari100k": one of
+    # simulusion.envs.ATARI_100K_PROTOCOLS ("atari100k" = "dreamerv3", "iris",
+    # "diamond", "storm", and the "-eval" variants). Frame skip happens inside
+    # the environment, so action_repeat must be 1.
+    atari100k_protocol: str = "atari100k"
     procgen_distribution_mode: str = "easy"
     procgen_num_levels: int = 0
     procgen_start_level: Any = None
@@ -181,4 +218,8 @@ class DreamerConfig(SerializableConfigMixin):
     enable_jsonl: bool = True
     jsonl_filename: str = "metrics.jsonl"
     log_system_stats_freq: int = 1_000
+    # Environment steps between logged (averaged) training metrics; 0 logs
+    # every training step. The DreamerV3 benchmark presets, which train every
+    # few frames, set 1000.
+    log_every: int = 0
     detect_anomaly: bool = False

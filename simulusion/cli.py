@@ -81,6 +81,10 @@ BENCHMARK_ENV_BACKENDS = (
     "mujoco",
     "robotics",
     "bsuite",
+    "crafter",
+    "memory_maze",
+    "atari100k",
+    "craftax",
     "brax",
     "unity_mlagents",
 )
@@ -519,6 +523,69 @@ def datasets_record(
     _echo_dataset_info(out)
 
 
+@datasets_app.command("collect")
+@click.argument(
+    "env",
+    type=click.Choice(["two_room", "pusht", "cube", "reacher_goal"]),
+)
+@click.argument("out_dir", type=click.Path(path_type=Path))
+@click.option("--episodes", default=100, show_default=True, help="Episodes to collect.")
+@click.option(
+    "--length",
+    default=100,
+    show_default=True,
+    help="Frames per episode (fewer when the policy ends one early).",
+)
+@click.option("--size", default=None, type=int, help="Frame size in pixels.")
+@click.option(
+    "--policy",
+    default=None,
+    help="random, von_mises, door, block_pusher, cube_oracle or pose_seeker "
+    "(default: the environment's own).",
+)
+@click.option("--seed", default=0, show_default=True)
+def datasets_collect(
+    env: str,
+    out_dir: Path,
+    episodes: int,
+    length: int,
+    size: int | None,
+    policy: str | None,
+    seed: int,
+) -> None:
+    """Collect episodes in a goal environment with a scripted policy.
+
+    The episodes record every frame's true state, which goal-reaching
+    evaluation needs. The folder trains like any other (`data.path=OUT_DIR`).
+
+    \b
+    Examples:
+        simulusion datasets collect two_room data/two_room --episodes 10000 --length 200
+        simulusion datasets collect pusht data/pusht --episodes 1000 --size 224
+    """
+    from simulusion.data.collect import collect_goal_episodes
+
+    def progress(done: int, total: int) -> None:
+        if done == total or done % max(1, total // 20) == 0:
+            click.echo(f"  {done}/{total} episodes")
+
+    try:
+        out = collect_goal_episodes(
+            env,
+            out_dir,
+            episodes=episodes,
+            length=length,
+            policy=policy,
+            seed=seed,
+            env_kwargs={"size": size} if size else None,
+            progress=progress,
+        )
+    except (ImportError, ValueError) as exc:
+        _echo_error(str(exc))
+        raise click.exceptions.Exit(1)
+    _echo_dataset_info(out)
+
+
 @datasets_app.command("games")
 def datasets_games() -> None:
     """List the game presets `datasets import` and `datasets record` accept."""
@@ -638,6 +705,76 @@ def models_list() -> None:
         click.echo("\nExported model names:")
         for name in sorted(exported):
             click.echo(f"- {name}")
+
+
+@app.command("reproductions")
+@click.option(
+    "--format",
+    "fmt",
+    type=click.Choice(["text", "markdown", "json"]),
+    default="text",
+    show_default=True,
+    help="Terminal table, the full Markdown report, or JSON.",
+)
+@click.option(
+    "--algorithm",
+    default=None,
+    help="Show one model family, e.g. dreamer-v3.",
+)
+def reproductions(fmt: str, algorithm: str | None) -> None:
+    """Compare recorded runs with the papers' numbers, with a computed status."""
+    from simulusion.benchmarks.reproductions import render
+
+    try:
+        report = render(fmt, algorithm)
+    except KeyError as exc:
+        raise click.BadParameter(str(exc.args[0]), param_hint="--algorithm") from exc
+    if sys.stdout.isatty():
+        click.echo(report, nl=False)
+    else:
+        # Piped or redirected: write UTF-8, not the locale's encoding (cp1252
+        # on Windows), so a saved report keeps its "±" and "—" intact.
+        click.echo(report.encode("utf-8"), nl=False)
+
+
+@app.command("sync")
+@click.argument(
+    "run_dirs",
+    nargs=-1,
+    required=True,
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+)
+@click.option(
+    "--url",
+    default=None,
+    help="The Simulusion Platform's address.  [default: $PLATFORM_URL]",
+)
+@click.option(
+    "--token",
+    default=None,
+    help="A team member's API token. Prefer $PLATFORM_TOKEN: options can be "
+    "seen by others on this machine.  [default: $PLATFORM_TOKEN]",
+)
+def sync(run_dirs: tuple[Path, ...], url: str | None, token: str | None) -> None:
+    """Send finished or running runs to a Simulusion Platform's dashboard.
+
+    Runs trained with PLATFORM_URL and PLATFORM_TOKEN set are reported as they
+    train; this sends the others: metrics, status, config, the end of the log,
+    checkpoints and imagined rollouts. Sending a run again only adds what is new.
+    """
+    from simulusion.training.report import PlatformError, sync_run
+
+    failed = False
+    for run_dir in run_dirs:
+        try:
+            report = sync_run(run_dir, url, token)
+        except PlatformError as exc:
+            _echo_error(f"{run_dir}: {exc}")
+            failed = True
+            continue
+        click.echo(f"{run_dir} -> {report.page}")
+    if failed:
+        raise click.exceptions.Exit(1)
 
 
 @app.command("benchmark")
@@ -1302,6 +1439,13 @@ PLAY_MODEL_NAMES = tuple(sorted(PLAY_MODULES))
     help="Save gameplay video (e.g. gameplay.mp4)",
 )
 @click.option("--record-fps", default=20, type=int, help="FPS for recorded video")
+@click.option(
+    "--dream-buffer",
+    default=None,
+    type=click.IntRange(min=0),
+    help="diamond only: dream frames S saves in DREAM mode "
+    "(default 50; 0 turns it off)",
+)
 def play_command(
     model: str,
     checkpoint: str,
@@ -1311,9 +1455,15 @@ def play_command(
     deterministic: bool,
     record: Path | None,
     record_fps: int,
+    dream_buffer: int | None,
 ) -> None:
     """Interactively play inside a trained world model (real env + dream mode)."""
     model_key = model.lower()
+    extra: dict[str, int] = {}
+    if dream_buffer is not None:
+        if model_key != "diamond":
+            raise click.UsageError("--dream-buffer only applies to --model diamond")
+        extra["dream_buffer"] = dream_buffer
     module_path = PLAY_MODULES[model_key]
     mod = importlib.import_module(module_path)
     mod.run_play(
@@ -1324,6 +1474,7 @@ def play_command(
         deterministic=deterministic,
         record=str(record) if record else None,
         record_fps=record_fps,
+        **extra,
     )
 
 

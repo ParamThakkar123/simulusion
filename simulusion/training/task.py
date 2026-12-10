@@ -114,6 +114,19 @@ class TrainingTask(ABC):
         """Metrics computed once, after the last step. Defaults to :meth:`evaluate`."""
         return self.evaluate()
 
+    def rollout_clips(self, count: int, length: int) -> Optional[Mapping[str, Any]]:
+        """Real clips for the trainer to compare the world model's dreams with.
+
+        Returns up to ``count`` clips of up to ``length`` frames, as described
+        by :data:`simulusion.training.rollouts.Clips`, or ``None`` when there
+        are none. The default cuts them from the held-out windows of
+        ``self.val``; tasks that learn from a replay buffer return its newest
+        episodes.
+        """
+        from simulusion.training.rollouts import validation_clips
+
+        return validation_clips(getattr(self, "val", None), count, length)
+
     def world_model(self) -> Optional["WorldModel"]:
         """The trained world model behind the shared protocol, if the task has one."""
         return None

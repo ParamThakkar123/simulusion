@@ -28,6 +28,7 @@ from simulusion.training.tasks.common import (
     SequenceDataConfig,
     load_replay,
     mean_metrics,
+    replay_clips,
     save_replay,
     sequence_loaders,
 )
@@ -101,28 +102,42 @@ class DreamerTask(TrainingTask):
             self.test_env = self._agent.test_env
             self.dreamer = self._agent.dreamer
             return
-        from simulusion.models.dreamer import make_env
+        from simulusion.models.dreamer import image_obs_shape, make_env
 
         args = self.config.model
         args.seed = trainer.config.seed
         self.train_env = make_env(args)
-        self.test_env = make_env(args)
-        obs_shape = self.train_env.observation_space["image"].shape
+        self.test_env = make_env(args, evaluation=True)
+        obs_shape = image_obs_shape(self.train_env)
         action_size = self.train_env.action_space.shape[0]
         self.dreamer = _core_cls(self.variant)(
             args, obs_shape, action_size, trainer.device, restore=False
         )
         self.dreamer.set_precision(trainer.precision)
 
+    def _frames_per_step(self) -> int:
+        """Environment frames per agent step: Dreamer's action repeat times
+        the repeat inside the environment (DMLab's), as the reference counts.
+        """
+        native = getattr(self.train_env, "native_action_repeat", 1)
+        native = native if isinstance(native, int) and native > 0 else 1
+        return int(self.config.model.action_repeat) * native
+
     def progress(self) -> int:
-        return int(self.dreamer.data_buffer.steps * self.config.model.action_repeat)
+        return int(self.dreamer.data_buffer.steps * self._frames_per_step())
+
+    def should_stop(self) -> bool:
+        # BSuite budgets each setting in episodes; its adapter reports when
+        # that many have finished (through the wrappers' attribute forwarding).
+        return getattr(self.train_env, "budget_exhausted", False) is True
 
     def train_step(self) -> Metrics:
         args = self.config.model
         metrics: dict[str, float] = {}
+        before = self.progress()
         if not self.seeded:
             rewards = self.dreamer.collect_random_episodes(
-                self.train_env, args.seed_steps // args.action_repeat
+                self.train_env, args.seed_steps // self._frames_per_step()
             )
             metrics["seed_avg_reward"] = float(np.mean(rewards))
             self.seeded = True
@@ -139,7 +154,7 @@ class DreamerTask(TrainingTask):
             )
         metrics.update(mean_metrics(rows))
         rewards = self.dreamer.act_and_collect_data(
-            self.train_env, args.collect_steps // args.action_repeat
+            self.train_env, args.collect_steps // self._frames_per_step()
         )
         buffer = self.dreamer.data_buffer
         metrics.update(
@@ -150,7 +165,7 @@ class DreamerTask(TrainingTask):
                 "replay/episodes": float(buffer.episodes),
             }
         )
-        self._to_agent_logger(metrics)
+        self._to_agent_logger_windowed(metrics, before)
         return metrics
 
     def evaluate(self) -> Metrics:
@@ -181,12 +196,33 @@ class DreamerTask(TrainingTask):
                 )
         return metrics
 
+    def _to_agent_logger_windowed(self, metrics: Metrics, before: int) -> None:
+        """Average training metrics over ``log_every`` frames, then log them.
+
+        With small collection chunks a training step is a few frames, so
+        logging every step would write a line per frame.
+        """
+        if self._agent is None:
+            return
+        window = getattr(self, "_agent_window", [])
+        window.append(dict(metrics))
+        self._agent_window = window
+        every = int(getattr(self.config.model, "log_every", 0))
+        if every <= 0 or self.progress() // every > before // every:
+            self._to_agent_logger(mean_metrics(window))
+            self._agent_window = []
+
     def _to_agent_logger(self, metrics: Metrics) -> None:
         """Send metrics to the adopted agent's own logger, as its loop did."""
         if self._agent is None:
             return
         self._agent.logger.log_scalars(dict(metrics), self.progress())
         self._agent.logger.flush()
+
+    def rollout_clips(self, count: int, length: int) -> Optional[Any]:
+        # The reward head learns scaled rewards; compare it with the same.
+        scale = float(getattr(self.config.model, "reward_scale", 1.0))
+        return replay_clips(self.dreamer.data_buffer, count, length, reward_scale=scale)
 
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model
@@ -198,9 +234,12 @@ class DreamerTask(TrainingTask):
         torch.save(
             {
                 "seeded": self.seeded,
+                # Dreamer V1/V2 keep optimizer state in GradientUpdate objects;
+                # DreamerV3 has none and saves its optimizers in dreamer.pt.
                 "updates": {
                     name: getattr(self.dreamer, f"{name}_update").state_dict()
                     for name in ("world_model", "actor", "value")
+                    if hasattr(self.dreamer, f"{name}_update")
                 },
             },
             directory / "task.pt",
@@ -386,6 +425,14 @@ class DreamerWorldModelTask(TrainingTask):
                     }
                 )
         return mean_metrics(rows)
+
+    def rollout_clips(self, count: int, length: int) -> Optional[Any]:
+        clips = super().rollout_clips(count, length)
+        if clips is None or "rewards" not in clips:
+            return clips
+        # The reward head learns scaled rewards; compare it with the same.
+        scale = float(getattr(self.args, "reward_scale", 1.0))
+        return {**clips, "rewards": clips["rewards"] * scale}
 
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model

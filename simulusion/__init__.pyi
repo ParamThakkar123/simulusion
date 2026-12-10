@@ -37,6 +37,7 @@ from simulusion.configs.dit_config import dit_preset_config as dit_preset_config
 from simulusion.configs.dit_config import get_dit_config as get_dit_config
 from simulusion.configs.dit_config import list_dit_presets as list_dit_presets
 from simulusion.configs.dreamer_config import DreamerConfig as DreamerConfig
+from simulusion.configs.dreamer_v3_config import DreamerV3Config as DreamerV3Config
 from simulusion.configs.genie_config import DynamicsModelConfig as DynamicsModelConfig
 from simulusion.configs.genie_config import GenieConfig as GenieConfig
 from simulusion.configs.genie_config import GenieSmallConfig as GenieSmallConfig
@@ -62,25 +63,46 @@ from simulusion.data.retro import record_retro as record_retro
 from simulusion.envs.ale_atari_env import list_available_atari_envs as list_available_atari_envs
 from simulusion.envs.ale_atari_env import make_atari_env as make_atari_env
 from simulusion.envs.ale_atari_vector_env import make_atari_vector_env as make_atari_vector_env
+from simulusion.envs.atari100k_env import ATARI_100K_PROTOCOLS as ATARI_100K_PROTOCOLS
+from simulusion.envs.atari100k_env import Atari100kEnv as Atari100kEnv
+from simulusion.envs.atari100k_env import make_atari100k_env as make_atari100k_env
 from simulusion.envs.brax_env import BraxImageEnv as BraxImageEnv
 from simulusion.envs.brax_env import make_brax_env as make_brax_env
 from simulusion.envs.bsuite_env import BSuiteImageEnv as BSuiteImageEnv
 from simulusion.envs.bsuite_env import list_available_bsuite_ids as list_available_bsuite_ids
+from simulusion.envs.bsuite_env import list_bsuite_settings as list_bsuite_settings
 from simulusion.envs.bsuite_env import make_bsuite_env as make_bsuite_env
+from simulusion.envs.craftax_env import CraftaxEnv as CraftaxEnv
+from simulusion.envs.craftax_env import make_craftax_env as make_craftax_env
+from simulusion.envs.crafter_env import CrafterEnv as CrafterEnv
+from simulusion.envs.crafter_env import crafter_score as crafter_score
+from simulusion.envs.crafter_env import make_crafter_env as make_crafter_env
 from simulusion.envs.diamond_atari import make_diamond_atari_env as make_diamond_atari_env
 from simulusion.envs.dmc import DeepMindControlEnv as DeepMindControlEnv
+from simulusion.envs.dmlab import DMLAB30_LEVELS as DMLAB30_LEVELS
 from simulusion.envs.dmlab import DMLAB_LEVELS as DMLAB_LEVELS
 from simulusion.envs.dmlab import DMLabEnv as DMLabEnv
 from simulusion.envs.dmlab import make_dmlab_env as make_dmlab_env
+from simulusion.envs.dmlab import resolve_dmlab_level as resolve_dmlab_level
+from simulusion.envs.goal import GoalEnv as GoalEnv
+from simulusion.envs.goal import make_goal_env as make_goal_env
 from simulusion.envs.gym_env import GymImageEnv as GymImageEnv
 from simulusion.envs.gym_env import make_gym_env as make_gym_env
+from simulusion.envs.memory_maze_env import MemoryMazeEnv as MemoryMazeEnv
+from simulusion.envs.memory_maze_env import make_memory_maze_env as make_memory_maze_env
+from simulusion.envs.minecraft_diamond import MinecraftDiamondEnv as MinecraftDiamondEnv
+from simulusion.envs.minecraft_diamond import make_minecraft_diamond_env as make_minecraft_diamond_env
 from simulusion.envs.mujoco_env import MuJoCoImageEnv as MuJoCoImageEnv
 from simulusion.envs.mujoco_env import MuJoCoImageEnv as MujocoEnv
 from simulusion.envs.mujoco_env import make_mujoco_env as make_mujoco_env
 from simulusion.envs.mujoco_env import make_mujoco_env_from_config as make_mujoco_env_from_config
+from simulusion.envs.ogbench_cube import OGBenchCubeEnv as OGBenchCubeEnv
+from simulusion.envs.pusht import PushTEnv as PushTEnv
+from simulusion.envs.reacher_goal import ReacherGoalEnv as ReacherGoalEnv
 from simulusion.envs.robotics_env import list_gymnasium_robotics_envs as list_gymnasium_robotics_envs
 from simulusion.envs.robotics_env import make_robotics_env as make_robotics_env
 from simulusion.envs.robotics_env import register_gymnasium_robotics_envs as register_gymnasium_robotics_envs
+from simulusion.envs.two_room import TwoRoomEnv as TwoRoomEnv
 from simulusion.envs.unity_env import UnityMLAgentsEnv as UnityMLAgentsEnv
 from simulusion.envs.unity_env import make_unity_mlagents_env as make_unity_mlagents_env
 from simulusion.envs.world_model_env import WorldModelEnv as WorldModelEnv
@@ -114,10 +136,12 @@ from simulusion.inference.steppers import make_stepper as make_stepper
 from simulusion.layers.ada_ln_norm import AdaLNNormalization as AdaLNNormalization
 from simulusion.layers.rms_norm import RMSNorm as RMSNorm
 from simulusion.memory.dreamer_memory import ReplayBuffer as ReplayBuffer
+from simulusion.memory.dreamer_v3_memory import DreamerV3ReplayBuffer as DreamerV3ReplayBuffer
 from simulusion.memory.iris_memory import IRISOnPolicyBuffer as IRISOnPolicyBuffer
 from simulusion.memory.iris_memory import IRISReplayBuffer as IRISReplayBuffer
 from simulusion.memory.planet_memory import Episode as Episode
 from simulusion.memory.planet_memory import Memory as Memory
+from simulusion.models.categorical_rssm import CategoricalRSSM as CategoricalRSSM
 from simulusion.models.diffusion.DDPM import DDPM as DDPM
 from simulusion.models.diffusion.DiT import DiT as DiT
 from simulusion.models.diffusion.DiT import PatchEmbed as PatchEmbed
@@ -135,6 +159,8 @@ from simulusion.models.dreamer_v1 import DreamerV1 as DreamerV1
 from simulusion.models.dreamer_v1 import DreamerV1Agent as DreamerV1Agent
 from simulusion.models.dreamer_v2 import DreamerV2 as DreamerV2
 from simulusion.models.dreamer_v2 import DreamerV2Agent as DreamerV2Agent
+from simulusion.models.dreamer_v3 import DreamerV3 as DreamerV3
+from simulusion.models.dreamer_v3 import DreamerV3Agent as DreamerV3Agent
 from simulusion.models.dynamics_model import DynamicsModel as DynamicsModel
 from simulusion.models.dynamics_model import create_dynamics_model as create_dynamics_model
 from simulusion.models.genie import Genie as Genie
@@ -193,6 +219,10 @@ from simulusion.vision.dreamer_decoder import DenseDecoder as DenseDecoder
 from simulusion.vision.dreamer_decoder import SampleDist as SampleDist
 from simulusion.vision.dreamer_decoder import TanhBijector as TanhBijector
 from simulusion.vision.dreamer_encoder import ConvEncoder as ConvEncoder
+from simulusion.vision.dreamer_v3_nets import DreamerV3Actor as DreamerV3Actor
+from simulusion.vision.dreamer_v3_nets import DreamerV3Decoder as DreamerV3Decoder
+from simulusion.vision.dreamer_v3_nets import DreamerV3Encoder as DreamerV3Encoder
+from simulusion.vision.dreamer_v3_nets import DreamerV3Head as DreamerV3Head
 from simulusion.vision.iris_decoder import IRISDecoder as IRISDecoder
 from simulusion.vision.iris_encoder import IRISEncoder as IRISEncoder
 from simulusion.vision.perceptual_loss import LPIPSPerceptualLoss as LPIPSPerceptualLoss
@@ -216,19 +246,25 @@ def __getattr__(name: str) -> Any: ...
 
 __all__ = [
     "ATARI_100K_GAMES",
+    "ATARI_100K_PROTOCOLS",
     "ActionDecoder",
     "ActionRepeat",
     "ActorCriticNetwork",
     "AdaLNNormalization",
+    "Atari100kEnv",
     "BSuiteImageEnv",
     "BraxImageEnv",
     "CEMPlanner",
     "CNNDecoder",
     "CNNEncoder",
     "CNNFeatureExtractor",
+    "CategoricalRSSM",
     "ConvDecoder",
     "ConvEncoder",
+    "CraftaxEnv",
+    "CrafterEnv",
     "DDPM",
+    "DMLAB30_LEVELS",
     "DMLAB_LEVELS",
     "DMLabEnv",
     "DeepMindControlEnv",
@@ -247,6 +283,14 @@ __all__ = [
     "DreamerV1Agent",
     "DreamerV2",
     "DreamerV2Agent",
+    "DreamerV3",
+    "DreamerV3Actor",
+    "DreamerV3Agent",
+    "DreamerV3Config",
+    "DreamerV3Decoder",
+    "DreamerV3Encoder",
+    "DreamerV3Head",
+    "DreamerV3ReplayBuffer",
     "DreamerValueModel",
     "DynamicsModel",
     "DynamicsModelConfig",
@@ -262,6 +306,7 @@ __all__ = [
     "Genie",
     "GenieConfig",
     "GenieSmallConfig",
+    "GoalEnv",
     "GradientUpdate",
     "GymImageEnv",
     "HUMAN_SCORES",
@@ -287,6 +332,8 @@ __all__ = [
     "Logger",
     "MODEL_SPECS",
     "Memory",
+    "MemoryMazeEnv",
+    "MinecraftDiamondEnv",
     "MixedPrecision",
     "ModelSpec",
     "ModularRSSM",
@@ -295,16 +342,19 @@ __all__ = [
     "MultiHeadAttention",
     "MultiHeadSelfAttention",
     "NormalizeActions",
+    "OGBenchCubeEnv",
     "ObsDict",
     "OneHotAction",
     "PatchEmbed",
     "PatchUnEmbed",
     "Planet",
     "PlanningAgent",
+    "PushTEnv",
     "RANDOM_SCORES",
     "RMSNorm",
     "RSSM",
     "RSSMPolicy",
+    "ReacherGoalEnv",
     "RecurrentStateSpaceModel",
     "RenderImage",
     "ReplayBuffer",
@@ -325,6 +375,7 @@ __all__ = [
     "Trainer",
     "TrainerConfig",
     "TrainingTask",
+    "TwoRoomEnv",
     "UnityMLAgentsEnv",
     "ValueModel",
     "VectorQuantizer",
@@ -342,6 +393,7 @@ __all__ = [
     "build_perceptual_loss",
     "compute_lambda_return",
     "compute_return",
+    "crafter_score",
     "create_config",
     "create_dit",
     "create_dynamics_model",
@@ -371,6 +423,7 @@ __all__ = [
     "jepa_linear_probe",
     "list_available_atari_envs",
     "list_available_bsuite_ids",
+    "list_bsuite_settings",
     "list_dit_presets",
     "list_env_backends",
     "list_envs",
@@ -384,14 +437,20 @@ __all__ = [
     "load_exported",
     "load_jepa_encoder",
     "load_world_model",
+    "make_atari100k_env",
     "make_atari_env",
     "make_atari_vector_env",
     "make_brax_env",
     "make_bsuite_env",
+    "make_craftax_env",
+    "make_crafter_env",
     "make_diamond_atari_env",
     "make_dmlab_env",
     "make_env",
+    "make_goal_env",
     "make_gym_env",
+    "make_memory_maze_env",
+    "make_minecraft_diamond_env",
     "make_mujoco_env",
     "make_mujoco_env_from_config",
     "make_robotics_env",
@@ -408,6 +467,7 @@ __all__ = [
     "register_gymnasium_robotics_envs",
     "register_task",
     "register_world_model",
+    "resolve_dmlab_level",
     "rollout_drift",
     "run_training",
     "save_bundle",

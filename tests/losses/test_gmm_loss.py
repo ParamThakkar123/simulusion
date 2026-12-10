@@ -1,6 +1,7 @@
 """Tests for the GMM loss function used in MDRNN training."""
 
 import torch
+from torch.distributions.normal import Normal
 from simulusion.losses.gmm_loss import gmm_loss
 
 
@@ -62,3 +63,36 @@ class TestGMMLoss:
             logpi = torch.randn(2, n_gauss).log_softmax(dim=-1)
             loss = gmm_loss(batch, mus, sigmas, logpi)
             assert loss.ndim == 0
+
+    def test_singleton_batch_dim_unreduced(self):
+        torch.manual_seed(0)
+        batch = torch.randn(5, 1, 4)
+        mus = torch.randn(5, 1, 3, 4)
+        sigmas = torch.exp(torch.randn(5, 1, 3, 4))
+        logpi = torch.randn(5, 1, 3).log_softmax(dim=-1)
+
+        loss = gmm_loss(batch, mus, sigmas, logpi, reduce=False)
+        expected = -torch.logsumexp(
+            logpi + Normal(mus, sigmas).log_prob(batch.unsqueeze(-2)).sum(dim=-1),
+            dim=-1,
+        )
+        assert loss.shape == (5, 1)
+        torch.testing.assert_close(loss, expected)
+
+    def test_trailing_singleton_in_3d_batch(self):
+        torch.manual_seed(0)
+        batch = torch.randn(2, 3, 1, 4)
+        mus = torch.randn(2, 3, 1, 5, 4)
+        sigmas = torch.exp(torch.randn(2, 3, 1, 5, 4))
+        logpi = torch.randn(2, 3, 1, 5).log_softmax(dim=-1)
+
+        expected = -torch.logsumexp(
+            logpi + Normal(mus, sigmas).log_prob(batch.unsqueeze(-2)).sum(dim=-1),
+            dim=-1,
+        )
+        per_sample = gmm_loss(batch, mus, sigmas, logpi, reduce=False)
+        assert per_sample.shape == (2, 3, 1)
+        torch.testing.assert_close(per_sample, expected)
+        torch.testing.assert_close(
+            gmm_loss(batch, mus, sigmas, logpi, reduce=True), expected.mean()
+        )

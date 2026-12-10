@@ -1,0 +1,22 @@
+{
+  "algorithm": "dreamer-v3",
+  "benchmark": "crafter",
+  "task": "reward",
+  "metric": "return",
+  "score": 0.767,
+  "seed": 1,
+  "settings": {
+    "env_steps": 200000,
+    "action_repeat": 1,
+    "env_instances": 1,
+    "replay_ratio": 64,
+    "model_size": "12m"
+  },
+  "known_deviations": [],
+  "eval_episodes": 3,
+  "git_commit": "4528c93b4720a399c74d07adac74f25b44f83296",
+  "date": "2026-11-23",
+  "hardware": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "command": "dreamer_v3_demo.py train --benchmark crafter --task reward --steps 200000 --model-size 12m --replay-ratio 64 --buffer-size 100000 --eval-every 20000 --eval-episodes 3 --run demos/runs/dreamer_v3_crafter --resume",
+  "notes": ""
+}
