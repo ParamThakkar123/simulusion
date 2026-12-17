@@ -307,12 +307,13 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../public_api.html">Public API Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trainer_guide.html">One Trainer for Every Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../episodes_guide.html">Your Own Data: Episodes and LeRobot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../episodes_guide.html">Your Own Data: Episodes, LeRobot and Games</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../training_guide.html">Training Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../inference_guide.html">Inference Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../world_model_protocol.html">One interface for every world model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment_guide.html">Efficient Inference and Deployment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../evaluation_guide.html">Evaluation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../probing.html">Probing latents for the true state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../memory_guide.html">Memory &amp; Replay Buffers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../environments_guide.html">Environments Guide</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Environment Backends</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -344,18 +345,18 @@
 <li class="toctree-l1"><a class="reference internal" href="../datasets_guide.html">Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../losses_guide.html">Loss Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../plugin_registry.html">Plugin Registry</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../world_models_deep_dive.html">World Models Deep Dive (Ha &amp; Schmidhuber, 2018)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../world_models_deep_dive.html">World Models deep dive</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Algorithms</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../dreamer.html">Dreamer: Model-Based RL with Latent Dynamics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../dreamer_v3.html">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dreamer.html">Dreamer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dreamer_v3.html">DreamerV3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../planet.html">PlaNet</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../jepa.html">JEPA: Joint Embedding Predictive Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../iris.html">IRIS: Transformers for Sample-Efficient World Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../dit.html">DiT: Diffusion Transformer and Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../jepa.html">I-JEPA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../iris.html">IRIS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dit.html">DiT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../diamond.html">DIAMOND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../genie.html">Genie: Generative Interactive Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../genie.html">Genie</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="nav bd-sidenav">
@@ -452,7 +453,7 @@
 </pre></div>
 </div>
 <p>Use <code class="docutils literal notranslate"><span class="pre">list_procgen_envs()</span></code> to inspect the supported game names.</p>
-<p>Dreamer uses <code class="docutils literal notranslate"><span class="pre">cfg.env_backend</span> <span class="pre">=</span> <span class="pre">&quot;procgen&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;coinrun&quot;</span></code>) to select this backend. See <a class="reference internal" href="../dreamer.html"><span class="doc">Dreamer: Model-Based RL with Latent Dynamics</span></a> for the full Dreamer config reference.</p>
+<p>Dreamer uses <code class="docutils literal notranslate"><span class="pre">cfg.env_backend</span> <span class="pre">=</span> <span class="pre">&quot;procgen&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;coinrun&quot;</span></code>) to select this backend. See <a class="reference internal" href="../dreamer.html"><span class="doc">Dreamer in PyTorch: DreamerV1 and DreamerV2 World Models</span></a> for the full Dreamer config reference.</p>
 </section>
 <section id="observations-and-actions">
 <h2>Observations and actions<a class="headerlink" href="#observations-and-actions" title="Link to this heading">#</a></h2>
