@@ -37,18 +37,18 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8f4a504d" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=6efca38a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
@@ -307,12 +307,13 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="public_api.html">Public API Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trainer_guide.html">One Trainer for Every Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes and LeRobot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes, LeRobot and Games</a></li>
 <li class="toctree-l1"><a class="reference internal" href="training_guide.html">Training Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inference_guide.html">Inference Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="world_model_protocol.html">One interface for every world model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment_guide.html">Efficient Inference and Deployment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="evaluation_guide.html">Evaluation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing latents for the true state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="memory_guide.html">Memory &amp; Replay Buffers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments_guide.html">Environments Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments/index.html">Environment Backends</a></li>
@@ -327,18 +328,18 @@
 <li class="toctree-l1"><a class="reference internal" href="datasets_guide.html">Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="losses_guide.html">Loss Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugin_registry.html">Plugin Registry</a></li>
-<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models Deep Dive (Ha &amp; Schmidhuber, 2018)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models deep dive</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Algorithms</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer: Model-Based RL with Latent Dynamics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="planet.html">PlaNet</a></li>
-<li class="toctree-l1"><a class="reference internal" href="jepa.html">JEPA: Joint Embedding Predictive Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS: Transformers for Sample-Efficient World Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT: Diffusion Transformer and Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jepa.html">I-JEPA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diamond.html">DIAMOND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie: Generative Interactive Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="nav bd-sidenav">
@@ -442,7 +443,21 @@ a compressed <code class="docutils literal notranslate"><span class="pre">.npz</
 <li><p><code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">import</span> <span class="pre">lerobot</span> <span class="pre">&lt;source&gt;</span> <span class="pre">&lt;out_dir&gt;</span></code> - Convert a local LeRobot
 dataset folder into an episode folder, the format every training task reads.
 Options: <code class="docutils literal notranslate"><span class="pre">--camera</span></code>, <code class="docutils literal notranslate"><span class="pre">--all-cameras</span></code>, <code class="docutils literal notranslate"><span class="pre">--episodes</span> <span class="pre">0-9</span></code>. See
-<a class="reference internal" href="episodes_guide.html"><span class="doc">Your Own Data: Episodes and LeRobot</span></a>.</p></li>
+<a class="reference internal" href="episodes_guide.html"><span class="doc">Your Own Data: Episodes, LeRobot and Games</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">import</span> <span class="pre">video</span> <span class="pre">&lt;source&gt;</span> <span class="pre">&lt;out_dir&gt;</span></code> - Convert gameplay videos, with
+optional per-frame input logs (<code class="docutils literal notranslate"><span class="pre">&lt;video&gt;.inputs.csv</span></code>), into an episode
+folder: games without an emulator, such as Terraria. Options: <code class="docutils literal notranslate"><span class="pre">--game</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--size</span> <span class="pre">HxW</span></code>, <code class="docutils literal notranslate"><span class="pre">--crop</span> <span class="pre">T,B,L,R</span></code>, <code class="docutils literal notranslate"><span class="pre">--grayscale</span></code>, <code class="docutils literal notranslate"><span class="pre">--frame-skip</span> <span class="pre">N</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--clip-length</span> <span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">--no-inputs</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">import</span> <span class="pre">retro-movie</span> <span class="pre">&lt;source&gt;</span> <span class="pre">&lt;out_dir&gt;</span></code> - Replay stable-retro /
+BizHawk <code class="docutils literal notranslate"><span class="pre">.bk2</span></code> movies of human play into an episode folder. Options:
+<code class="docutils literal notranslate"><span class="pre">--game</span></code>, the pipeline options above, <code class="docutils literal notranslate"><span class="pre">--players</span> <span class="pre">N</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">record</span> <span class="pre">&lt;game&gt;</span> <span class="pre">&lt;out_dir&gt;</span></code> - Play a retro console game
+(stable-retro) with random buttons and record it as episodes. Options:
+<code class="docutils literal notranslate"><span class="pre">--episodes</span></code>, <code class="docutils literal notranslate"><span class="pre">--max-steps</span></code>, <code class="docutils literal notranslate"><span class="pre">--state</span></code>, <code class="docutils literal notranslate"><span class="pre">--discrete</span></code>, the pipeline options
+above.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">games</span></code> - List the game presets (Street Fighter II, Super Mario
+Bros., Sonic, Terraria, …).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">datasets</span> <span class="pre">info</span> <span class="pre">&lt;path&gt;</span></code> - Summarise an episode folder: episodes, frames,
 action space, cameras, observations, source.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">train</span> <span class="pre">[task]</span> <span class="pre">[--config</span> <span class="pre">FILE]</span> <span class="pre">[--print-config]</span> <span class="pre">[key=value</span> <span class="pre">...]</span></code> - Train on
@@ -491,6 +506,23 @@ directory, with the actions and predicted rewards in <code class="docutils liter
 <li><p><code class="docutils literal notranslate"><span class="pre">--record-fps</span></code> — video framerate (default 20)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--dream-buffer</span> <span class="pre">N</span></code> — dream frames <code class="docutils literal notranslate"><span class="pre">S</span></code> saves (<code class="docutils literal notranslate"><span class="pre">diamond</span></code> only; default 50,
 0 turns it off)</p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">probe</span> <span class="pre">--checkpoint</span> <span class="pre">&lt;PATH&gt;</span> <span class="pre">--task</span> <span class="pre">&lt;DMC_TASK&gt;</span> <span class="pre">[options]</span></code> - Probe a world
+model’s latents for the true DeepMind Control state: records (or with
+<code class="docutils literal notranslate"><span class="pre">--data</span> <span class="pre">DIR</span></code>, reloads) episodes labelled with MuJoCo’s <code class="docutils literal notranslate"><span class="pre">qpos</span></code>/<code class="docutils literal notranslate"><span class="pre">qvel</span></code>, scores
+every latent with linear and MLP probes, DCI and MIG next to pixel, untrained
+and one-frame baselines, and probes imagined states. Writes a JSON report to
+<code class="docutils literal notranslate"><span class="pre">--out</span></code> and a Markdown copy beside it. See <a class="reference internal" href="probing.html"><span class="doc">Probing latents for the true state</span></a>.</p>
+<p>Key options:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--checkpoint</span></code>, <code class="docutils literal notranslate"><span class="pre">-c</span></code> — a saved world model (or a checkpoint plus <code class="docutils literal notranslate"><span class="pre">--family</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--task</span></code>, <code class="docutils literal notranslate"><span class="pre">-t</span></code> — DMC task, such as <code class="docutils literal notranslate"><span class="pre">cartpole-swingup</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--data</span></code> — probe dataset folder, recorded on first use</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--episodes</span></code>, <code class="docutils literal notranslate"><span class="pre">--action-repeat</span></code>, <code class="docutils literal notranslate"><span class="pre">--max-steps</span></code> — what to record</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--keys</span></code> — features to score; <code class="docutils literal notranslate"><span class="pre">--targets</span></code> — <code class="docutils literal notranslate"><span class="pre">qpos,qvel,act,task</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--horizons</span></code> — imagined steps to score, e.g. <code class="docutils literal notranslate"><span class="pre">1,5,15</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--no-mlp</span></code>, <code class="docutils literal notranslate"><span class="pre">--no-baselines</span></code>, <code class="docutils literal notranslate"><span class="pre">--no-rollout</span></code> — skip parts</p></li>
 </ul>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">models</span> <span class="pre">list</span></code> - Print the known training entrypoints and (when available)
@@ -683,8 +715,8 @@ new usage, examples, and any additional optional dependencies.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -717,7 +749,7 @@ new usage, examples, and any additional optional dependencies.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

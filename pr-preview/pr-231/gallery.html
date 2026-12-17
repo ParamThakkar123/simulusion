@@ -37,18 +37,18 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8f4a504d" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=6efca38a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
@@ -307,12 +307,13 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="public_api.html">Public API Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trainer_guide.html">One Trainer for Every Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes and LeRobot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes, LeRobot and Games</a></li>
 <li class="toctree-l1"><a class="reference internal" href="training_guide.html">Training Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inference_guide.html">Inference Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="world_model_protocol.html">One interface for every world model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment_guide.html">Efficient Inference and Deployment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="evaluation_guide.html">Evaluation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing latents for the true state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="memory_guide.html">Memory &amp; Replay Buffers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments_guide.html">Environments Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments/index.html">Environment Backends</a></li>
@@ -327,18 +328,18 @@
 <li class="toctree-l1"><a class="reference internal" href="datasets_guide.html">Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="losses_guide.html">Loss Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugin_registry.html">Plugin Registry</a></li>
-<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models Deep Dive (Ha &amp; Schmidhuber, 2018)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models deep dive</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Algorithms</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer: Model-Based RL with Latent Dynamics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="planet.html">PlaNet</a></li>
-<li class="toctree-l1"><a class="reference internal" href="jepa.html">JEPA: Joint Embedding Predictive Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS: Transformers for Sample-Efficient World Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT: Diffusion Transformer and Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jepa.html">I-JEPA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diamond.html">DIAMOND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie: Generative Interactive Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="nav bd-sidenav">
@@ -509,7 +510,7 @@ on a 4 GB GPU. Train it with <code class="docutils literal notranslate"><span cl
 python<span class="w"> </span>demos/dreamer_demo.py<span class="w"> </span>record<span class="w"> </span>--run<span class="w"> </span>demos/runs/dreamer_v2
 </pre></div>
 </div>
-<p>See <a class="reference internal" href="dreamer.html"><span class="doc">Dreamer: Model-Based RL with Latent Dynamics</span></a> for the method and the full API.</p>
+<p>See <a class="reference internal" href="dreamer.html"><span class="doc">Dreamer in PyTorch: DreamerV1 and DreamerV2 World Models</span></a> for the method and the full API.</p>
 <hr class="docutils" />
 </section>
 <section id="gallery-dreamer-v3">
@@ -565,7 +566,7 @@ python<span class="w"> </span>demos/dreamer_v3_demo.py<span class="w"> </span>tr
 python<span class="w"> </span>demos/dreamer_v3_demo.py<span class="w"> </span>record<span class="w"> </span>--run<span class="w"> </span>demos/runs/dreamer_v3
 </pre></div>
 </div>
-<p>Add <code class="docutils literal notranslate"><span class="pre">--resume</span></code> to continue an interrupted run. See <a class="reference internal" href="dreamer_v3.html"><span class="doc">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</span></a> for the
+<p>Add <code class="docutils literal notranslate"><span class="pre">--resume</span></code> to continue an interrupted run. See <a class="reference internal" href="dreamer_v3.html"><span class="doc">DreamerV3 in PyTorch: Mastering Diverse Domains with Fixed Hyperparameters</span></a> for the
 method, the presets and the full API.</p>
 <hr class="docutils" />
 </section>
@@ -593,7 +594,7 @@ planner episode below scores 388.</p>
 python<span class="w"> </span>demos/planet_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
-<p>See <a class="reference internal" href="planet.html"><span class="doc">PlaNet</span></a>.</p>
+<p>See <a class="reference internal" href="planet.html"><span class="doc">PlaNet in PyTorch: Latent Planning with an RSSM</span></a>.</p>
 <hr class="docutils" />
 </section>
 <section id="gallery-diamond">
@@ -624,7 +625,7 @@ python<span class="w"> </span>demos/diamond_demo.py<span class="w"> </span>recor
 </div>
 <p>To drive the model yourself with the keyboard, run
 <code class="docutils literal notranslate"><span class="pre">simulusion</span> <span class="pre">play</span> <span class="pre">--model</span> <span class="pre">diamond</span> <span class="pre">-c</span> <span class="pre">demos/runs/diamond/checkpoint_20.pt</span> <span class="pre">--game</span> <span class="pre">Breakout-v5</span></code>
-and press <code class="docutils literal notranslate"><span class="pre">TAB</span></code> to switch between the real game and the dream. See <a class="reference internal" href="diamond.html"><span class="doc">DIAMOND</span></a>.</p>
+and press <code class="docutils literal notranslate"><span class="pre">TAB</span></code> to switch between the real game and the dream. See <a class="reference internal" href="diamond.html"><span class="doc">DIAMOND in PyTorch: Diffusion World Models</span></a>.</p>
 <hr class="docutils" />
 </section>
 <section id="gallery-iris">
@@ -667,7 +668,7 @@ python<span class="w"> </span>demos/iris_demo.py<span class="w"> </span>record<s
 until epoch 25, the policy from epoch 50). To fit a 4 GB GPU the policy takes
 50 updates per epoch instead of 200, because each one imagines 20 frames token
 by token. <code class="docutils literal notranslate"><span class="pre">--resume</span></code> continues an interrupted run and <code class="docutils literal notranslate"><span class="pre">--until-epoch</span></code> makes it
-stop at the same epoch however often it was restarted. See <a class="reference internal" href="iris.html"><span class="doc">IRIS: Transformers for Sample-Efficient World Models</span></a>.</p>
+stop at the same epoch however often it was restarted. See <a class="reference internal" href="iris.html"><span class="doc">IRIS in PyTorch: Transformer World Models</span></a>.</p>
 <hr class="docutils" />
 </section>
 <section id="gallery-genie">
@@ -693,7 +694,7 @@ temperature 0.3 (<code class="docutils literal notranslate"><span class="pre">re
 python<span class="w"> </span>demos/genie_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
-<p>See <a class="reference internal" href="genie.html"><span class="doc">Genie: Generative Interactive Environment</span></a>.</p>
+<p>See <a class="reference internal" href="genie.html"><span class="doc">Genie in PyTorch: Generative Interactive Environments</span></a>.</p>
 <hr class="docutils" />
 </section>
 <section id="gallery-dit">
@@ -714,7 +715,7 @@ guidance at scale 4.</p>
 python<span class="w"> </span>demos/dit_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
-<p>See <a class="reference internal" href="dit.html"><span class="doc">DiT: Diffusion Transformer and Diffusion Models</span></a>.</p>
+<p>See <a class="reference internal" href="dit.html"><span class="doc">DiT in PyTorch: Diffusion Transformers and DDPM</span></a>.</p>
 <hr class="docutils" />
 </section>
 <section id="gallery-modular-rssm">
@@ -752,7 +753,7 @@ initialisation (chance is 10%).</p>
 python<span class="w"> </span>demos/jepa_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
-<p>See <a class="reference internal" href="jepa.html"><span class="doc">JEPA: Joint Embedding Predictive Architecture</span></a>.</p>
+<p>See <a class="reference internal" href="jepa.html"><span class="doc">I-JEPA in PyTorch: Joint-Embedding Predictive Architecture</span></a>.</p>
 <hr class="docutils" />
 </section>
 <section id="gallery-pretrained-checkpoints">
@@ -904,8 +905,8 @@ for details and per-demo options.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -938,7 +939,7 @@ for details and per-demo options.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

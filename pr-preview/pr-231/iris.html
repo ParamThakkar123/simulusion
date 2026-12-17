@@ -6,19 +6,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="IRIS: Transformers for Sample-Efficient World Models" />
+<meta content="IRIS in PyTorch: a discrete-token Transformer world model for sample-efficient Atari 100k RL, following Micheli et al. (ICLR 2023)." lang="en" name="description" xml:lang="en" />
+<meta property="og:title" content="IRIS in PyTorch: Transformer World Models" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://paramthakkar123.github.io/simulusion/pr-preview/pr-231/iris.html" />
 <meta property="og:site_name" content="Simulusion Documentation" />
-<meta property="og:description" content="IRIS (Imagination with auto-Regression over an Inner Speech) is an implementation of the paper “Transformers are Sample-Efficient World Models” (Micheli et al., 2023). See it in action: Trained fro..." />
+<meta property="og:description" content="IRIS in PyTorch: a discrete-token Transformer world model for sample-efficient Atari 100k RL, following Micheli et al. (ICLR 2023)." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="https://paramthakkar123.github.io/simulusion/pr-preview/pr-231/_images/social_previews/summary_iris_80041518.png" />
+<meta property="og:image" content="https://paramthakkar123.github.io/simulusion/pr-preview/pr-231/_images/social_previews/summary_iris_4f02490c.png" />
 <meta property="og:image:alt" content="IRIS (Imagination with auto-Regression over an Inner Speech) is an implementation of the paper “Transformers are Sample-Efficient World Models” (Micheli et al., 2023). See it in action: Trained fro..." />
-<meta name="description" content="IRIS (Imagination with auto-Regression over an Inner Speech) is an implementation of the paper “Transformers are Sample-Efficient World Models” (Micheli et al., 2023). See it in action: Trained fro..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>IRIS: Transformers for Sample-Efficient World Models &#8212; Simulusion</title>
+    <title>IRIS in PyTorch: Transformer World Models &#8212; Simulusion</title>
   
   
   
@@ -37,18 +37,18 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=8f4a504d" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="_static/documentation_options.js?v=6efca38a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
@@ -424,8 +424,8 @@ window.runMermaid = runMermaid;</script>
     <link rel="icon" href="_static/simulusion-favicon.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="DiT: Diffusion Transformer and Diffusion Models" href="dit.html" />
-    <link rel="prev" title="JEPA: Joint Embedding Predictive Architecture" href="jepa.html" />
+    <link rel="next" title="DiT in PyTorch: Diffusion Transformers and DDPM" href="dit.html" />
+    <link rel="prev" title="I-JEPA in PyTorch: Joint-Embedding Predictive Architecture" href="jepa.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -667,12 +667,13 @@ window.runMermaid = runMermaid;</script>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="public_api.html">Public API Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trainer_guide.html">One Trainer for Every Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes and LeRobot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes, LeRobot and Games</a></li>
 <li class="toctree-l1"><a class="reference internal" href="training_guide.html">Training Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inference_guide.html">Inference Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="world_model_protocol.html">One interface for every world model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment_guide.html">Efficient Inference and Deployment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="evaluation_guide.html">Evaluation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing latents for the true state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="memory_guide.html">Memory &amp; Replay Buffers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments_guide.html">Environments Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments/index.html">Environment Backends</a></li>
@@ -687,18 +688,18 @@ window.runMermaid = runMermaid;</script>
 <li class="toctree-l1"><a class="reference internal" href="datasets_guide.html">Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="losses_guide.html">Loss Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugin_registry.html">Plugin Registry</a></li>
-<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models Deep Dive (Ha &amp; Schmidhuber, 2018)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models deep dive</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Algorithms</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer: Model-Based RL with Latent Dynamics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="planet.html">PlaNet</a></li>
-<li class="toctree-l1"><a class="reference internal" href="jepa.html">JEPA: Joint Embedding Predictive Architecture</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">IRIS: Transformers for Sample-Efficient World Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT: Diffusion Transformer and Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jepa.html">I-JEPA</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">IRIS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diamond.html">DIAMOND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie: Generative Interactive Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="nav bd-sidenav">
@@ -752,7 +753,7 @@ window.runMermaid = runMermaid;</script>
         <i class="fa-solid fa-house"></i>
       </a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">IRIS: Transformers for Sample-Efficient World Models</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">IRIS in PyTorch: Transformer World Models</span></li>
   </ul>
 </nav>
 </div>
@@ -769,8 +770,8 @@ window.runMermaid = runMermaid;</script>
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="iris-transformers-for-sample-efficient-world-models">
-<h1><a class="toc-backref" href="#id1" role="doc-backlink">IRIS: Transformers for Sample-Efficient World Models</a><a class="headerlink" href="#iris-transformers-for-sample-efficient-world-models" title="Link to this heading">#</a></h1>
+  <section id="iris-in-pytorch-transformer-world-models">
+<h1><a class="toc-backref" href="#id1" role="doc-backlink">IRIS in PyTorch: Transformer World Models</a><a class="headerlink" href="#iris-in-pytorch-transformer-world-models" title="Link to this heading">#</a></h1>
 <p>IRIS (Imagination with auto-Regression over an Inner Speech) is an implementation of the paper
 “Transformers are Sample-Efficient World Models” (Micheli et al., 2023).</p>
 <section id="see-it-in-action">
@@ -784,7 +785,7 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-i
 <nav class="contents" id="contents">
 <p class="topic-title">Contents</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#iris-transformers-for-sample-efficient-world-models" id="id1">IRIS: Transformers for Sample-Efficient World Models</a></p>
+<li><p><a class="reference internal" href="#iris-in-pytorch-transformer-world-models" id="id1">IRIS in PyTorch: Transformer World Models</a></p>
 <ul>
 <li><p><a class="reference internal" href="#see-it-in-action" id="id2">See it in action</a></p></li>
 <li><p><a class="reference internal" href="#overview" id="id3">Overview</a></p></li>
@@ -1331,8 +1332,8 @@ calling <code class="docutils literal notranslate"><span class="pre">forward</sp
 <section id="see-also">
 <h2><a class="toc-backref" href="#id30" role="doc-backlink">See Also</a><a class="headerlink" href="#see-also" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="genie.html"><span class="doc">Genie: Generative Interactive Environment</span></a> — extends IRIS with latent actions and video-only training</p></li>
-<li><p><a class="reference internal" href="dreamer.html"><span class="doc">Dreamer: Model-Based RL with Latent Dynamics</span></a> — continuous world model alternative to IRIS</p></li>
+<li><p><a class="reference internal" href="genie.html"><span class="doc">Genie in PyTorch: Generative Interactive Environments</span></a> — extends IRIS with latent actions and video-only training</p></li>
+<li><p><a class="reference internal" href="dreamer.html"><span class="doc">Dreamer in PyTorch: DreamerV1 and DreamerV2 World Models</span></a> — continuous world model alternative to IRIS</p></li>
 </ul>
 </section>
 <section id="references">
@@ -1360,7 +1361,7 @@ calling <code class="docutils literal notranslate"><span class="pre">forward</sp
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">JEPA: Joint Embedding Predictive Architecture</p>
+        <p class="prev-next-title">I-JEPA in PyTorch: Joint-Embedding Predictive Architecture</p>
       </div>
     </a>
     <a class="right-next"
@@ -1368,7 +1369,7 @@ calling <code class="docutils literal notranslate"><span class="pre">forward</sp
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">DiT: Diffusion Transformer and Diffusion Models</p>
+        <p class="prev-next-title">DiT in PyTorch: Diffusion Transformers and DDPM</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1456,8 +1457,8 @@ calling <code class="docutils literal notranslate"><span class="pre">forward</sp
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1490,7 +1491,7 @@ calling <code class="docutils literal notranslate"><span class="pre">forward</sp
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
