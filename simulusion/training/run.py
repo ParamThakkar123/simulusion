@@ -34,6 +34,7 @@ import yaml
 
 from simulusion.configs.structured import ConfigError, from_plain, merge, to_plain
 from simulusion.experiments.config import dotlist_to_dict
+from simulusion.training.report import platform_from_env
 from simulusion.training.task import TrainingTask, get_task, list_tasks
 from simulusion.training.trainer import TrainResult, Trainer, TrainerConfig
 
@@ -172,6 +173,13 @@ def main(argv: Optional[Sequence[str]] = None) -> Optional[TrainResult]:
         sys.stdout.write(dump_run_config(resolved))
         return None
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
+    if trainer_config.report and platform_from_env() is None:
+        print(
+            "Not reported to a Simulusion Platform: set PLATFORM_URL and "
+            "PLATFORM_TOKEN to watch it there, or send it when it ends with "
+            "`simulusion sync <run dir>`.",
+            flush=True,
+        )
     trainer = Trainer(trainer_config, run_config=resolved)
     result = trainer.fit(task_cls(task_config))
     print(f"Run directory: {result.run_dir}")

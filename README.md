@@ -158,6 +158,26 @@ simulusion train --config dreamer-wm data.path=data/pusht
 See the [trainer guide](https://paramthakkar123.github.io/simulusion/trainer_guide.html)
 and the [data guide](https://paramthakkar123.github.io/simulusion/episodes_guide.html).
 
+### Watch it train
+
+Runs show up on the dashboard of
+[Simulusion Platform](https://github.com/ParamThakkar123/simulusion-platform),
+which you can host yourself:
+
+```bash
+export PLATFORM_URL=http://localhost:8000 PLATFORM_TOKEN=spt_...
+simulusion train --config dreamer-wm data.path=data/pusht   # reported as it trains
+simulusion sync runs/my_offline_run                         # or sent afterwards
+```
+
+Live metrics, run comparison with the settings runs differ in, logs, and what
+the world model **imagines next to what really happened**. At every evaluation
+the trainer shows the model the start of a few real clips, replays their
+actions and records the rest of the dream, with its PSNR against simply
+repeating the last frame. Training runs started from the platform are
+reported without setting anything. Imagined rollouts are recorded for every
+`WorldModel` family; DreamerV3 runs show metrics, config and logs only.
+
 ## Features
 
 - Unified interfaces across world-model algorithms: one `WorldModel` protocol,

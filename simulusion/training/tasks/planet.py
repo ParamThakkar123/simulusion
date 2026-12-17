@@ -179,6 +179,24 @@ class PlanetTask(TrainingTask):
             if np.isscalar(v)
         }
 
+    def rollout_clips(self, count: int, length: int) -> Optional[Any]:
+        # Episodes hold one more frame than actions; take the newest long ones.
+        episodes = [
+            ep
+            for ep in reversed(self.planet.memory.episodes)
+            if isinstance(ep.x, np.ndarray) and len(ep.x) >= length
+        ][:count]
+        if not episodes:
+            return None
+        return {
+            "frames": np.stack([ep.x[:length] for ep in episodes]),
+            "actions": np.stack([ep.u[: length - 1] for ep in episodes]),
+            "rewards": np.stack(
+                [np.reshape(ep.r, -1)[: length - 1] for ep in episodes]
+            ).astype(np.float32),
+            "source": "replay",
+        }
+
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model
 

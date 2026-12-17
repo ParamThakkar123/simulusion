@@ -21,8 +21,15 @@ Every run gets a directory holding everything needed to reproduce it::
         config.yaml          # the fully resolved run config: re-run with --config
         run.json             # git commit, package versions, host, command line
         metrics.jsonl        # every logged metric
+        status.json          # running, finished, interrupted or failed; progress
+        train.log            # the package's log messages
+        rollouts/step_000500/      # imagined against real clips, per evaluation
         checkpoints/step_000500/   # resumable: trainer.resume=<this dir> or "auto"
         world_model/         # the trained world model (WorldModel protocol)
+
+With ``PLATFORM_URL`` and ``PLATFORM_TOKEN`` set (a Simulusion Platform's
+experiments set both), the run is reported to the platform as it trains, and
+its dashboard there shows all of it, live; see :mod:`simulusion.training.report`.
 """
 
 from __future__ import annotations
@@ -35,7 +42,7 @@ import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Mapping, Optional, cast
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, Mapping, Optional, cast
 
 import numpy as np
 import torch
@@ -43,16 +50,21 @@ import torch.nn as nn
 
 from simulusion.configs.serialization import SerializableConfigMixin
 from simulusion.training.precision import GradientUpdate, MixedPrecision
+from simulusion.training.status import RunStatus
 from simulusion.training.task import TrainingTask
 from simulusion.utils.device import resolve_device
 from simulusion.utils.logging_utils import MetricsLogger
 from simulusion.utils.train_utils import EarlyStopping
+
+if TYPE_CHECKING:
+    from simulusion.training.report import PlatformReport
 
 logger = logging.getLogger("simulusion.trainer")
 
 CHECKPOINT_DIR = "checkpoints"
 BEST_CHECKPOINT = "best"
 _COMPLETE = "checkpoint.json"
+LOG_NAME = "train.log"
 
 
 @dataclass
@@ -93,6 +105,14 @@ class TrainerConfig(SerializableConfigMixin):
         patience: Evaluations without improvement before stopping.
         min_delta: Relative improvement that counts.
         console: Print metrics to the console.
+        rollout_clips: Real clips the world model re-imagines open loop at
+            every evaluation, written to ``<run>/rollouts`` for the platform's
+            dashboard and scored as ``rollout/*`` metrics; 0 records none.
+            Tasks without a world model, or without held-out or replayed
+            clips, record none.
+        rollout_horizon: Steps imagined per clip, at most.
+        report: Report the run to a Simulusion Platform when ``PLATFORM_URL``
+            and ``PLATFORM_TOKEN`` are set; ``False`` never does.
     """
 
     max_steps: Optional[int] = None
@@ -116,6 +136,9 @@ class TrainerConfig(SerializableConfigMixin):
     patience: int = 10
     min_delta: float = 1e-4
     console: bool = True
+    rollout_clips: int = 2
+    rollout_horizon: int = 30
+    report: bool = True
 
 
 @dataclass
@@ -173,6 +196,10 @@ class Trainer:
         self._stopper: Optional[EarlyStopping] = None
         self._best: Optional[float] = None
         self._checkpoints: list[Path] = []
+        self._status: Optional[RunStatus] = None
+        self._log_handler: Optional[logging.Handler] = None
+        self._report: Optional["PlatformReport"] = None
+        self._record_rollouts = self.config.rollout_clips > 0
 
     # ------------------------------------------------------------ for tasks
 
@@ -221,6 +248,24 @@ class Trainer:
 
     def fit(self, task: TrainingTask) -> TrainResult:
         """Train ``task`` until its budget is spent or early stopping fires."""
+        state: str = "finished"
+        error: Optional[BaseException] = None
+        try:
+            return self._fit(task)
+        except KeyboardInterrupt:
+            state = "interrupted"
+            raise
+        except BaseException as exc:
+            state, error = "failed", exc
+            raise
+        finally:
+            if self._status is not None:
+                self._status.finish(state, error)
+                self._status = None
+            self._close_log_file()
+            self._close_report()
+
+    def _fit(self, task: TrainingTask) -> TrainResult:
         cfg = self.config
         self.task = task
         task.attach(self)
@@ -235,12 +280,15 @@ class Trainer:
             _enable_determinism()
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self._write_run_files(task)
+        self._open_log_file()
+        self._status = RunStatus(self.run_dir, task.progress_unit)
         self._metrics_logger = MetricsLogger(
             str(self.run_dir),
             enable_console=cfg.console,
             jsonl_filename=self.metrics_filename,
             run_name=self.run_dir.name,
         )
+        self._open_report()
 
         task.setup(self)
         if cfg.early_stopping_metric:
@@ -269,12 +317,14 @@ class Trainer:
         window: dict[str, list[float]] = {}
         started = time.perf_counter()
         progress = task.progress()
+        self._status.start(progress, budget)
         try:
             while progress < budget:
                 before = progress
                 step_metrics = task.train_step()
                 self.iteration += 1
                 progress = task.progress()
+                self._status.heartbeat(progress)
                 for key, value in step_metrics.items():
                     if _is_number(value):
                         window.setdefault(key, []).append(float(value))
@@ -319,6 +369,7 @@ class Trainer:
         if final:
             self._log(final, progress, prefix="eval")
             self._keep_best(final, required=False)
+        self._record_rollout(task, progress)
         if (
             last_checkpoint is None
             or self._checkpoint_progress(last_checkpoint) != progress
@@ -441,6 +492,7 @@ class Trainer:
     def _evaluate(self, task: TrainingTask, progress: int) -> bool:
         """Run an evaluation; True when early stopping says to stop."""
         metrics = _numbers(task.evaluate())
+        self._record_rollout(task, progress)
         if not metrics:
             return False
         self._log(metrics, progress, prefix="eval")
@@ -459,6 +511,53 @@ class Trainer:
             )
             return True
         return False
+
+    def _record_rollout(self, task: TrainingTask, progress: int) -> None:
+        """Write imagined against real clips; never fails or perturbs the run."""
+        if not self._record_rollouts:
+            return
+        from simulusion.training import rollouts
+
+        cfg = self.config
+        try:
+            with rollouts.undisturbed(task), torch.no_grad():
+                model = task.world_model()
+                if model is None:
+                    self._record_rollouts = False
+                    return
+                context = max(rollouts.CONTEXT_FRAMES, model.spec.context_frames)
+                length = context + cfg.rollout_horizon
+                if model.spec.action.latent and model.spec.max_context:
+                    length = min(length, model.spec.max_context)
+                clips = task.rollout_clips(cfg.rollout_clips, length)
+                while clips is None and length // 2 > context:
+                    length //= 2  # every episode so far is shorter
+                    clips = task.rollout_clips(cfg.rollout_clips, length)
+                if clips is None:
+                    logger.info(
+                        "No held-out or replayed clips to imagine at %s; "
+                        "no rollout recorded.",
+                        self._progress_text(),
+                    )
+                    return
+                metrics = rollouts.record_rollout(
+                    model,
+                    clips,
+                    self.run_dir,
+                    progress,
+                    unit=task.progress_unit,
+                    horizon=cfg.rollout_horizon,
+                )
+        except Exception as exc:  # a diagnostic must not end a training run
+            logger.warning(
+                "Recording imagined rollouts failed (%s: %s); this run records "
+                "no more of them.",
+                type(exc).__name__,
+                exc,
+            )
+            self._record_rollouts = False
+            return
+        self._log(metrics, progress, prefix="rollout")
 
     def _keep_best(
         self, metrics: Mapping[str, float], *, required: bool = True
@@ -507,6 +606,44 @@ class Trainer:
         if self._metrics_logger is not None and metrics:
             self._metrics_logger.log(metrics, step, prefix=prefix)
             self._metrics_logger.flush()
+
+    def _open_log_file(self) -> None:
+        """Copy the package's log messages to ``<run>/train.log``."""
+        handler = logging.FileHandler(
+            self.run_dir / LOG_NAME, encoding="utf-8", delay=True
+        )
+        handler.setFormatter(
+            logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+        )
+        logging.getLogger("simulusion").addHandler(handler)
+        self._log_handler = handler
+
+    def _close_log_file(self) -> None:
+        if self._log_handler is not None:
+            logging.getLogger("simulusion").removeHandler(self._log_handler)
+            self._log_handler.close()
+            self._log_handler = None
+
+    def _open_report(self) -> None:
+        """Report the run to the platform, if one is set (``PLATFORM_URL``)."""
+        from simulusion.training.report import PlatformReport, platform_from_env
+
+        platform = platform_from_env() if self.config.report else None
+        if platform is None:
+            return
+        self._report = PlatformReport(
+            self.run_dir,
+            *platform,
+            metrics_name=self.metrics_filename,
+            config_name=self.config_filename,
+        )
+        self._report.start()
+
+    def _close_report(self) -> None:
+        """Send what is left: the final state, the last lines and rollouts."""
+        if self._report is not None:
+            self._report.close()
+            self._report = None
 
     def _close_logger(self) -> None:
         if self._metrics_logger is not None:
