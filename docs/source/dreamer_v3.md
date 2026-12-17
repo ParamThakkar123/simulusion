@@ -1,4 +1,11 @@
-# DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters
+---
+og:description: "DreamerV3 in PyTorch: one set of hyperparameters for Atari, DeepMind Control, Crafter and more, trained with Simulusion."
+myst:
+  html_meta:
+    "description lang=en": "DreamerV3 in PyTorch: one set of hyperparameters for Atari, DeepMind Control, Crafter and more, trained with Simulusion."
+---
+
+# DreamerV3 in PyTorch: Mastering Diverse Domains with Fixed Hyperparameters
 
 DreamerV3 is the third generation of the Dreamer family. Its distinguishing claim is
 not a new architecture but *robustness*: a single set of hyperparameters trains
