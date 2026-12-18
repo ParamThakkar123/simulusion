@@ -167,6 +167,10 @@ def test_export_model_torchscript_writes_file(tmp_path):
 
     torch = pytest.importorskip("torch")
     from simulusion import export_model
+    from simulusion.export import torchscript_available
+
+    if not torchscript_available():
+        pytest.skip("PyTorch 2.16 removed TorchScript from torch.jit")
 
     class TinyAgent(torch.nn.Module):
         def __init__(self):
@@ -186,6 +190,30 @@ def test_export_model_torchscript_writes_file(tmp_path):
     assert path.exists()
     loaded = torch.jit.load(str(path))
     assert loaded(torch.zeros(1, 2)).shape == (1, 1)
+
+
+def test_torchscript_without_torch_jit_api_raises_a_clear_error(tmp_path, monkeypatch):
+    # PyTorch 2.16 removed torch.jit.script/trace/save/load; simulate that on
+    # any version and check both directions point to the .pt2 format.
+    import pytest
+
+    torch = pytest.importorskip("torch")
+    from simulusion import export_model
+    from simulusion.export import load_exported, torchscript_available
+
+    for name in ("script", "trace", "save", "load"):
+        monkeypatch.delattr(torch.jit, name, raising=False)
+    assert not torchscript_available()
+
+    with pytest.raises(RuntimeError, match="exported_program"):
+        export_model(
+            torch.nn.Linear(2, 1),
+            tmp_path / "tiny.pt",
+            format="torchscript",
+            example_inputs=torch.zeros(1, 2),
+        )
+    with pytest.raises(RuntimeError, match="torch<2.16"):
+        load_exported(tmp_path / "tiny.pt")
 
 
 def test_top_level_exports_export_helpers():
