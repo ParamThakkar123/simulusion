@@ -534,9 +534,9 @@ def export_model(
             elif export_format == "torchscript":
                 _require_torchscript("Exporting to TorchScript")
                 if example_inputs is None:
-                    exported = torch.jit.script(module, **kwargs)
+                    exported = _torch_jit().script(module, **kwargs)
                 else:
-                    exported = torch.jit.trace(  # type: ignore[no-untyped-call]
+                    exported = _torch_jit().trace(
                         module,
                         _inputs_to_args(example_inputs),
                         strict=kwargs.pop("strict", False),
@@ -566,7 +566,7 @@ def export_model(
                 )
                 if ir == "ts":
                     _require_torchscript('Saving a Torch-TensorRT ir="ts" module')
-                    torch.jit.save(compiled, str(export_path))
+                    _torch_jit().save(compiled, str(export_path))
                 else:
                     torch_tensorrt.save(
                         compiled,
@@ -627,6 +627,16 @@ def torchscript_available() -> bool:
     return all(hasattr(torch.jit, name) for name in _TORCHSCRIPT_API)
 
 
+def _torch_jit() -> Any:
+    """``torch.jit``, typed loosely so one source type-checks on every torch.
+
+    Its stubs declare ``script``, ``trace``, ``save`` and ``load`` before 2.16
+    and not after, so direct calls fail mypy on one side or the other. Callers
+    check :func:`torchscript_available` first.
+    """
+    return torch.jit
+
+
 def _require_torchscript(action: str) -> None:
     if not torchscript_available():
         raise RuntimeError(
@@ -685,7 +695,7 @@ def load_exported(
         except Exception:
             pass  # a legacy ir="ts" artifact: fall through to TorchScript
     _require_torchscript(f"Loading {path.name}")
-    scripted: Callable[..., Any] = torch.jit.load(str(path), map_location=device)  # type: ignore[no-untyped-call]
+    scripted: Callable[..., Any] = _torch_jit().load(str(path), map_location=device)
     return scripted
 
 
