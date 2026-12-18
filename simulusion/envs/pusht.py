@@ -89,6 +89,9 @@ class PushTEnv(GoalEnv):
         max_episode_steps: Steps per episode.
         terminate_on_success: End the episode once the goal is reached.
         seed: Seed of the random start.
+        block_color: RGB of the block; it can be changed mid-episode
+            (``env.block_color = ...``), as LeWM's violation-of-expectation
+            test does.
     """
 
     state_dim = 10
@@ -110,6 +113,7 @@ class PushTEnv(GoalEnv):
         max_episode_steps: Optional[int] = 300,
         terminate_on_success: bool = False,
         seed: Optional[int] = None,
+        block_color: tuple[int, int, int] = (119, 136, 153),
     ) -> None:
         super().__init__(
             size=size,
@@ -129,6 +133,7 @@ class PushTEnv(GoalEnv):
         self.block_pos_tol = float(block_pos_tol)
         self.block_angle_tol = float(block_angle_tol)
         self.agent_pos_tol = float(agent_pos_tol)
+        self.block_color = tuple(int(c) for c in block_color)
         #: Whether success also needs the agent at the goal (dataset goals).
         self.check_agent = True
         self._build_space()
@@ -305,7 +310,7 @@ class PushTEnv(GoalEnv):
         b = self._block
         pose = (b.position.x, b.position.y, b.angle)
         for part in (_BAR, _STEM):
-            draw.polygon(poly(pose, part), fill=(119, 136, 153))
+            draw.polygon(poly(pose, part), fill=self.block_color)
         ax, ay = self._agent.position
         r = _AGENT_RADIUS * scale
         draw.ellipse(

@@ -94,6 +94,13 @@ ALGORITHMS: dict[str, Algorithm] = {
             "Joint-Embedding Predictive Architecture (CVPR 2023)",
             "https://arxiv.org/abs/2301.08243",
         ),
+        Algorithm(
+            "leworldmodel",
+            "LeWorldModel",
+            "Maes et al., LeWorldModel: Stable End-to-End Joint-Embedding "
+            "Predictive Architecture from Pixels (2026)",
+            "https://arxiv.org/abs/2603.19312",
+        ),
     )
 }
 
@@ -247,6 +254,23 @@ PAPER_RESULTS: tuple[PaperResult, ...] = (
         source=f"{_V3}, Table 13",
         note="The paper averages over every setting of the environment.",
     ),
+    PaperResult(
+        "leworldmodel",
+        "pusht",
+        "goal-reaching",
+        "success_rate",
+        score=96.0,
+        seeds=3,
+        std=2.83,
+        random=2.0,
+        source="LeWorldModel arXiv:2603.19312v2, Table 5 (random: Fig. 6)",
+        note=(
+            "Success rate in percent over the same 50 start-goal pairs for "
+            "each of 3 training seeds; goals 25 steps ahead, 50-step budget. "
+            "The paper trains on DINO-WM's 20,000 expert Push-T episodes, in "
+            "that work's simulator."
+        ),
+    ),
 )
 
 
@@ -258,6 +282,8 @@ def paper_protocol(algorithm: str, benchmark: str) -> dict[str, Any]:
     config field the preset fixes (``replay_ratio``, ``model_size``), and for
     BSuite ``bsuite_settings="all"`` (the score covers every setting).
     """
+    if algorithm == "leworldmodel":
+        return _lewm_protocol(benchmark)
     if algorithm != "dreamer-v3":
         raise KeyError(f"no paper protocol recorded for {algorithm!r}")
     from simulusion.configs.dreamer_v3_benchmarks import BENCHMARKS
@@ -272,3 +298,48 @@ def paper_protocol(algorithm: str, benchmark: str) -> dict[str, Any]:
     if benchmark == "bsuite":
         protocol["bsuite_settings"] = "all"
     return protocol
+
+
+#: LeWM's training data per goal-reaching benchmark (App. E). Not a preset:
+#: the library cannot ship the datasets, so a run records which it used.
+_LEWM_DATASETS = {
+    "pusht": "DINO-WM expert episodes (20,000)",
+    "two_room": "noisy door-seeking heuristic (10,000 episodes)",
+    "cube": "OGBench data-collection heuristic (10,000 episodes)",
+    "reacher_goal": "Soft Actor-Critic policy (10,000 episodes)",
+}
+
+
+def _lewm_protocol(benchmark: str) -> dict[str, Any]:
+    """LeWM's training and planning settings, from the defaults the code uses.
+
+    ``LeWMConfig`` and the task's data defaults give training (App. D, E);
+    :data:`~simulusion.benchmarks.goal_reaching.GOAL_REACHING` and
+    :class:`~simulusion.agents.planning.GoalCEMPlanner` give evaluation
+    (App. D, F.1). Push-T plans with 30 CEM iterations, the others with 10.
+    """
+    from simulusion.agents.planning import GoalCEMPlanner
+    from simulusion.benchmarks.goal_reaching import GOAL_REACHING
+    from simulusion.configs.lewm_config import LeWMConfig
+    from simulusion.training.tasks.lewm import LeWMTaskConfig
+
+    if benchmark not in GOAL_REACHING:
+        raise KeyError(f"no LeWM protocol for {benchmark!r}")
+    model, data = LeWMConfig(), LeWMTaskConfig().data
+    setup, cem = GOAL_REACHING[benchmark], GoalCEMPlanner()
+    return {
+        "dataset": _LEWM_DATASETS[benchmark],
+        "batch_size": data.batch_size,
+        "epochs": model.epochs,
+        "img_size": model.img_size,
+        "frameskip": model.frameskip,
+        "history_size": 1 if benchmark == "two_room" else model.history_size,
+        "sigreg_weight": model.sigreg_weight,
+        "cem_samples": cem.candidates,
+        "cem_elites": cem.elites,
+        "cem_iterations": cem.iterations if benchmark == "pusht" else 10,
+        "horizon": cem.horizon,
+        "goal_offset": setup.goal_offset,
+        "budget": setup.budget,
+        "trials": setup.trials,
+    }
