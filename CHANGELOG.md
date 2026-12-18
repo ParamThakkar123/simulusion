@@ -130,6 +130,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   ahead in 50). Any agent with `reset(goal)` and `act(observation)` can be
   evaluated; `RandomGoalAgent` gives the chance level.
 
+### Changed
+- The PyPI development status is now `4 - Beta` instead of
+  `5 - Production/Stable`: of the model families, only DreamerV3 has partly
+  reproduced its paper so far (`simulusion reproductions`).
+
 ### Deprecated
 - The `"torchscript"` export format (and its aliases `jit`, `ts`, `script`,
   `pt`), loading TorchScript with `load_exported`, and saving Torch-TensorRT
