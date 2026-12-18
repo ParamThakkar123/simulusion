@@ -17910,8 +17910,10 @@ to AOTInductor, ExecuTorch and TensorRT.</p></li>
 library runnable from Python or C++ without the model’s Python code.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;onnx&quot;</span></code> - for ONNX Runtime / TensorRT / edge runtimes.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;tensorrt&quot;</span></code> - Torch-TensorRT, compiled through the dynamo IR by default.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> - legacy, and only on PyTorch &lt; 2.16: 2.16 took
-<code class="docutils literal notranslate"><span class="pre">torch.jit.script</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>, <code class="docutils literal notranslate"><span class="pre">save</span></code> and <code class="docutils literal notranslate"><span class="pre">load</span></code> out of its public API.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> - deprecated, and removed in Simulusion 2.0. PyTorch
+deprecated TorchScript in 2.5 and took <code class="docutils literal notranslate"><span class="pre">torch.jit.script</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>,
+<code class="docutils literal notranslate"><span class="pre">save</span></code> and <code class="docutils literal notranslate"><span class="pre">load</span></code> out of its public API in 2.16, so it works only on
+PyTorch &lt; 2.16 and warns there. Use <code class="docutils literal notranslate"><span class="pre">&quot;exported_program&quot;</span></code>.</p></li>
 </ul>
 <p><a class="reference internal" href="#simulusion.export.load_exported" title="simulusion.export.load_exported"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_exported()</span></code></a> loads any of these back and <a class="reference internal" href="#simulusion.export.verify_export" title="simulusion.export.verify_export"><code class="xref py py-func docutils literal notranslate"><span class="pre">verify_export()</span></code></a> checks
 an artifact against its eager module.</p>

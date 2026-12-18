@@ -696,8 +696,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">  library runnable from Python or C++ without the model's Python code.</span>
 <span class="sd">* ``"onnx"`` - for ONNX Runtime / TensorRT / edge runtimes.</span>
 <span class="sd">* ``"tensorrt"`` - Torch-TensorRT, compiled through the dynamo IR by default.</span>
-<span class="sd">* ``"torchscript"`` - legacy, and only on PyTorch &lt; 2.16: 2.16 took</span>
-<span class="sd">  ``torch.jit.script``, ``trace``, ``save`` and ``load`` out of its public API.</span>
+<span class="sd">* ``"torchscript"`` - deprecated, and removed in Simulusion 2.0. PyTorch</span>
+<span class="sd">  deprecated TorchScript in 2.5 and took ``torch.jit.script``, ``trace``,</span>
+<span class="sd">  ``save`` and ``load`` out of its public API in 2.16, so it works only on</span>
+<span class="sd">  PyTorch &lt; 2.16 and warns there. Use ``"exported_program"``.</span>
 
 <span class="sd">:func:`load_exported` loads any of these back and :func:`verify_export` checks</span>
 <span class="sd">an artifact against its eager module.</span>
@@ -710,6 +712,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_module</span><span class="p">,</span> <span class="n">util</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Literal</span>
@@ -1241,7 +1244,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="k">elif</span> <span class="n">export_format</span> <span class="o">==</span> <span class="s2">"torchscript"</span><span class="p">:</span>
-                <span class="n">_require_torchscript</span><span class="p">(</span><span class="s2">"Exporting to TorchScript"</span><span class="p">)</span>
+                <span class="n">_use_torchscript</span><span class="p">(</span><span class="s2">"Exporting to TorchScript"</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">example_inputs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="n">exported</span> <span class="o">=</span> <span class="n">_torch_jit</span><span class="p">()</span><span class="o">.</span><span class="n">script</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
@@ -1274,7 +1277,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
                 <span class="p">)</span>
                 <span class="k">if</span> <span class="n">ir</span> <span class="o">==</span> <span class="s2">"ts"</span><span class="p">:</span>
-                    <span class="n">_require_torchscript</span><span class="p">(</span><span class="s1">'Saving a Torch-TensorRT ir="ts" module'</span><span class="p">)</span>
+                    <span class="n">_use_torchscript</span><span class="p">(</span><span class="s1">'Saving a Torch-TensorRT ir="ts" module'</span><span class="p">)</span>
                     <span class="n">_torch_jit</span><span class="p">()</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">export_path</span><span class="p">))</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">torch_tensorrt</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
@@ -1350,7 +1353,16 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_require_torchscript</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="c1">#: The Simulusion release that removes the ``"torchscript"`` format.</span>
+<span class="n">TORCHSCRIPT_REMOVED_IN</span> <span class="o">=</span> <span class="s2">"2.0"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_use_torchscript</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Refuse TorchScript where PyTorch lacks it; warn that it is going elsewhere.</span>
+
+<span class="sd">    ``stacklevel=3`` points the warning at the caller of the public function</span>
+<span class="sd">    that called this one.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">torchscript_available</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2"> needs TorchScript, which PyTorch </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2"> no "</span>
@@ -1358,6 +1370,17 @@ window.runMermaid = runMermaid;</script>
             <span class="s1">'and load from its public API. Use format="exported_program" (a '</span>
             <span class="s2">".pt2 file) instead, or install torch&lt;2.16 to keep using TorchScript."</span>
         <span class="p">)</span>
+    <span class="c1"># FutureWarning, not DeprecationWarning: Python hides the latter unless it</span>
+    <span class="c1"># is raised from __main__, and these calls come from notebooks and scripts</span>
+    <span class="c1"># through several library frames.</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s1"> uses the "torchscript" format, which is deprecated and will '</span>
+        <span class="sa">f</span><span class="s2">"be removed in Simulusion </span><span class="si">{</span><span class="n">TORCHSCRIPT_REMOVED_IN</span><span class="si">}</span><span class="s2">: PyTorch deprecated "</span>
+        <span class="s2">"TorchScript in 2.5 and removed it from torch.jit in 2.16. Use "</span>
+        <span class="s1">'format="exported_program" (a .pt2 file) instead.'</span><span class="p">,</span>
+        <span class="ne">FutureWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_format_from_suffix</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExportFormat</span><span class="p">:</span>
@@ -1409,7 +1432,7 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span><span class="o">.</span><span class="n">module</span><span class="p">()</span>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="k">pass</span>  <span class="c1"># a legacy ir="ts" artifact: fall through to TorchScript</span>
-    <span class="n">_require_torchscript</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">_use_torchscript</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">scripted</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_torch_jit</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">map_location</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">scripted</span></div>
 
