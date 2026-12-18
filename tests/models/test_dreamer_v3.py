@@ -15,6 +15,7 @@ from simulusion.models.dreamer_v3 import (
     _resolve_actor_dist,
     coerce_dreamer_v3_config,
 )
+from simulusion.utils.dreamer_utils import symlog
 from simulusion.vision.dreamer_v3_nets import (
     DreamerV3Actor,
     DreamerV3Decoder,
@@ -558,13 +559,26 @@ class TestDreamerV3Core:
         _, posterior, batch = wm_loss(model)
         imagined = model._imagine(posterior, batch["is_terminal"])
         imagined["returns"] = torch.full_like(imagined["returns"], 5.0)
+        features = imagined["features"][:-1]
 
-        def error():
+        # Progress is measured in symlog space, where the bins are evenly
+        # spaced, not on the head's `.mean`. That mean weights symexp-spaced
+        # bins reaching symexp(20) ~ 4.9e8, so a probability of 1e-10 drifting
+        # onto an outer bin moves it by ~0.05, while 30 steps at the critic's
+        # learning rate improve it by only ~0.004: the old `.mean` check
+        # failed about 3 runs in 100.
+        def errors():
             with torch.no_grad():
-                predicted = model.value_model(imagined["features"][:-1]).mean
-            return float((predicted - 5.0).abs().mean())
+                dist = model.value_model(features)
+                grid = torch.linspace(
+                    -dist.symlog_range, dist.symlog_range, dist.num_bins
+                )
+                expected = (dist.probs * grid).sum(-1)
+                nll = -dist.log_prob(imagined["returns"]).mean()
+            target = symlog(torch.tensor(5.0))
+            return float((expected - target).abs().mean()), float(nll)
 
-        before = error()
+        before_error, before_nll = errors()
         for _ in range(30):
             loss = model.value_loss(imagined)
             model._optimize(
@@ -574,7 +588,9 @@ class TestDreamerV3Core:
                 list(model.value_model.parameters()),
                 "critic",
             )
-        assert error() < before
+        after_error, after_nll = errors()
+        assert after_error < before_error
+        assert after_nll < before_nll
 
     def test_training_updates_every_component(self):
         model = build()
