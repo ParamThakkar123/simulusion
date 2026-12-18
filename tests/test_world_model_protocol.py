@@ -54,6 +54,31 @@ def _dreamer():
     return Dreamer(config, (3, 64, 64), 2, "cpu")
 
 
+def _dreamer_v3(actor_dist="onehot", obs_shape=(3, 32, 32)):
+    from simulusion.configs.dreamer_v3_config import DreamerV3Config
+    from simulusion.models.dreamer_v3 import DreamerV3
+
+    config = DreamerV3Config(
+        model_size="12m",
+        hidden_size=16,
+        recurrent_units=32,
+        cnn_depth=4,
+        latent_classes=4,
+        latent_dim=4,
+        gru_blocks=4,
+        mlp_layers=1,
+        num_buckets=41,
+        batch_size=2,
+        train_seq_len=4,
+        imagine_horizon=3,
+        buffer_size=64,
+        actor_dist=actor_dist,
+        no_gpu=True,
+    )
+    config.resolve()
+    return DreamerV3(config, obs_shape, 3, "cpu")
+
+
 def _planet():
     from simulusion.models.rssm import RecurrentStateSpaceModel
 
@@ -151,6 +176,7 @@ def _world_models():
 
 BUILDERS = {
     "dreamer": _dreamer,
+    "dreamer-v3": _dreamer_v3,
     "planet": _planet,
     "iris": _iris,
     "diamond": _diamond,
@@ -415,6 +441,8 @@ def test_loading_a_bare_checkpoint_needs_the_family(tmp_path):
 
 def test_family_names_and_aliases():
     assert world_model_class("DreamerV2") is world_model_class("dreamer")
+    assert world_model_class("DreamerV3") is world_model_class("dreamer-v3")
+    assert world_model_class("dreamer_v3") is world_model_class("dreamer-v3")
     assert world_model_class("vae_mdrnn") is world_model_class("world-models")
     with pytest.raises(ValueError, match="Unknown world model family"):
         world_model_class("muzero")
@@ -437,6 +465,98 @@ def test_dreamer_step_is_the_stepper_imagine():
     torch.testing.assert_close(out.state["deter"], ref.state["deter"])
     torch.testing.assert_close(out.reward, ref.reward)
     assert model.spec.has_termination
+
+
+def test_dreamer_v3_encode_matches_the_agents_observe():
+    # Frame by frame, as the agent filters observations while acting.
+    model = _build("dreamer-v3")
+    v3 = model.dreamer
+    frames = _frames(model, steps=4)
+    actions = _actions(model.spec.action, B, 3)
+    torch.manual_seed(2)
+    state = model.encode(frames, actions)
+    video = model.as_frames(frames)
+    torch.manual_seed(2)
+    with torch.no_grad():
+        ref = v3.rssm.init_state(B, model.device)
+        prev = torch.zeros(B, 3)
+        for t in range(4):
+            if t:
+                prev = torch.nn.functional.one_hot(actions[:, t - 1], 3).float()
+            embed = v3.obs_encoder({"image": video[:, t]})
+            first = torch.full((B, 1), float(t == 0))
+            ref, _ = v3.rssm.observe_step(ref, prev, embed, first)
+    for key in ("deter", "stoch", "logit"):
+        torch.testing.assert_close(state[key], ref[key])
+
+
+def test_dreamer_v3_step_predicts_reward_and_continue_at_the_next_state():
+    # DreamerV3 trains its reward and continue heads on the state an action
+    # leads to, and its imagination reads them there.
+    model = _build("dreamer-v3")
+    v3 = model.dreamer
+    state = model.encode(_frames(model))
+    action = _actions(model.spec.action, B)
+    torch.manual_seed(3)
+    out = model.step(state, action)
+    torch.manual_seed(3)
+    with torch.no_grad():
+        prior = v3.rssm.imagine_step(
+            state, torch.nn.functional.one_hot(action, 3).float()
+        )
+        features = v3.rssm.get_feat(prior)
+        reward = v3.reward_model(features).mean.reshape(-1)
+        cont = v3.continue_model(features).probs.reshape(-1)
+    torch.testing.assert_close(out.state["deter"], prior["deter"])
+    torch.testing.assert_close(out.reward, reward)
+    torch.testing.assert_close(out.info["continue_prob"], cont)
+    assert torch.equal(out.terminated, cont < 0.5)
+
+
+def test_dreamer_v3_decodes_the_image_decoder_output():
+    model = _build("dreamer-v3")
+    state = model.encode(_frames(model))
+    with torch.no_grad():
+        ref = model.dreamer.obs_decoder(model.dreamer.rssm.get_feat(state))["image"]
+    torch.testing.assert_close(model.decode(state), ref)
+
+
+def test_dreamer_v3_continuous_actions():
+    torch.manual_seed(0)
+    model = as_world_model(_dreamer_v3(actor_dist="normal"))
+    spec = model.spec.action
+    assert (spec.kind, spec.n, spec.low, spec.high) == ("continuous", 3, -1.0, 1.0)
+    state = model.encode(_frames(model), _actions(spec, B, 2))
+    out = model.rollout(state, _actions(spec, B, HORIZON))
+    assert out.frames.shape == (B, HORIZON, 3, 32, 32)
+
+
+def test_dreamer_v3_needs_a_single_image_input():
+    vectors = _dreamer_v3(obs_shape={"image": (3, 32, 32), "state": (5,)})
+    with pytest.raises(ValueError, match="exactly one image"):
+        as_world_model(vectors)
+
+
+def test_dreamer_v3_agents_are_not_mistaken_for_dreamer():
+    # DreamerV3 has every attribute the V1/V2 detection looks for.
+    v3 = _dreamer_v3()
+    agent = SimpleNamespace(dreamer=v3)
+    model = as_world_model(agent)
+    assert model.spec.family == "dreamer-v3"
+    assert model.dreamer is v3
+
+
+def test_dreamer_v3_loads_the_training_checkpoint(tmp_path):
+    torch.manual_seed(0)
+    v3 = _dreamer_v3()
+    v3.save(str(tmp_path / "dreamer.pt"))
+    model = load_world_model(tmp_path / "dreamer.pt", "dreamer-v3")
+    assert model.spec.family == "dreamer-v3"
+    assert model.spec.action.kind == "discrete"
+    for name in ("rssm", "obs_encoder", "obs_decoder", "reward_model"):
+        loaded = getattr(model.dreamer, name).state_dict()
+        for key, value in getattr(v3, name).state_dict().items():
+            torch.testing.assert_close(loaded[key], value)
 
 
 def test_planet_encode_matches_the_planner():

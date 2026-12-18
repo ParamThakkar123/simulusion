@@ -340,6 +340,23 @@ class DreamerV3ReplayBuffer:
     # Sampling
     # ------------------------------------------------------------------
 
+    def observation_array(self, key: str | None = None) -> np.ndarray:
+        """The stored observations of one input, ``(size, *shape)``.
+
+        Args:
+            key: The input to return, as in ``obs_shape``. May be omitted when
+                the buffer stores a single input.
+        """
+        if self.obs_space is None:
+            return self.observations
+        if key is None:
+            if len(self._obs_arrays) != 1:
+                raise ValueError(
+                    f"This buffer stores {sorted(self._obs_arrays)}; name one."
+                )
+            return next(iter(self._obs_arrays.values()))
+        return self._obs_arrays[key]
+
     def __len__(self) -> int:
         return self.size if self.full else self.idx
 
