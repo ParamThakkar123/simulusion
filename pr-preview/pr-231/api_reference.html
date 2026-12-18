@@ -17739,7 +17739,8 @@ to AOTInductor, ExecuTorch and TensorRT.</p></li>
 library runnable from Python or C++ without the model’s Python code.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;onnx&quot;</span></code> - for ONNX Runtime / TensorRT / edge runtimes.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;tensorrt&quot;</span></code> - Torch-TensorRT, compiled through the dynamo IR by default.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> - legacy; TorchScript is in maintenance mode upstream.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> - legacy, and only on PyTorch &lt; 2.16: 2.16 took
+<code class="docutils literal notranslate"><span class="pre">torch.jit.script</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>, <code class="docutils literal notranslate"><span class="pre">save</span></code> and <code class="docutils literal notranslate"><span class="pre">load</span></code> out of its public API.</p></li>
 </ul>
 <p><a class="reference internal" href="#simulusion.export.load_exported" title="simulusion.export.load_exported"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_exported()</span></code></a> loads any of these back and <a class="reference internal" href="#simulusion.export.verify_export" title="simulusion.export.verify_export"><code class="xref py py-func docutils literal notranslate"><span class="pre">verify_export()</span></code></a> checks
 an artifact against its eager module.</p>
@@ -17899,6 +17900,20 @@ AOTInductor packages, which share the suffix.</p></li>
 </dl>
 <p>ONNX artifacts run through ONNX Runtime (optional dependency); the returned
 callable takes and returns tensors like the other formats.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="simulusion.export.torchscript_available">
+<span class="sig-prename descclassname"><span class="pre">simulusion.export.</span></span><span class="sig-name descname"><span class="pre">torchscript_available</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/export.html#torchscript_available"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.export.torchscript_available" title="Link to this definition">#</a></dt>
+<dd><p>Whether this PyTorch still offers TorchScript export and loading.</p>
+<p>PyTorch 2.16 removed <code class="docutils literal notranslate"><span class="pre">torch.jit.script</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>, <code class="docutils literal notranslate"><span class="pre">save</span></code> and <code class="docutils literal notranslate"><span class="pre">load</span></code>
+from its public API. They survive in private modules, which Simulusion does
+not use, so the <code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> format needs PyTorch &lt; 2.16.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -45955,6 +45970,7 @@ along the batch dimension.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.export_any"><code class="docutils literal notranslate"><span class="pre">export_any()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.export_model"><code class="docutils literal notranslate"><span class="pre">export_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.load_exported"><code class="docutils literal notranslate"><span class="pre">load_exported()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.torchscript_available"><code class="docutils literal notranslate"><span class="pre">torchscript_available()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.verify_export"><code class="docutils literal notranslate"><span class="pre">verify_export()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.inference.runtime.InferenceModel"><code class="docutils literal notranslate"><span class="pre">InferenceModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.inference.runtime.InferenceModel.device"><code class="docutils literal notranslate"><span class="pre">InferenceModel.device</span></code></a></li>
