@@ -10,7 +10,8 @@ The public entry points are :func:`export_model` / :func:`export_any` and the
   library runnable from Python or C++ without the model's Python code.
 * ``"onnx"`` - for ONNX Runtime / TensorRT / edge runtimes.
 * ``"tensorrt"`` - Torch-TensorRT, compiled through the dynamo IR by default.
-* ``"torchscript"`` - legacy; TorchScript is in maintenance mode upstream.
+* ``"torchscript"`` - legacy, and only on PyTorch < 2.16: 2.16 took
+  ``torch.jit.script``, ``trace``, ``save`` and ``load`` out of its public API.
 
 :func:`load_exported` loads any of these back and :func:`verify_export` checks
 an artifact against its eager module.
@@ -531,6 +532,7 @@ def export_model(
                     **kwargs,
                 )
             elif export_format == "torchscript":
+                _require_torchscript("Exporting to TorchScript")
                 if example_inputs is None:
                     exported = torch.jit.script(module, **kwargs)
                 else:
@@ -563,6 +565,7 @@ def export_model(
                     **kwargs,
                 )
                 if ir == "ts":
+                    _require_torchscript('Saving a Torch-TensorRT ir="ts" module')
                     torch.jit.save(compiled, str(export_path))
                 else:
                     torch_tensorrt.save(
@@ -608,6 +611,30 @@ def _export_pt2(
         package_path=str(export_path),
         inductor_configs=kwargs.pop("inductor_configs", None),
     )
+
+
+#: TorchScript's entry points, which PyTorch 2.16 removed from ``torch.jit``.
+_TORCHSCRIPT_API = ("script", "trace", "save", "load")
+
+
+def torchscript_available() -> bool:
+    """Whether this PyTorch still offers TorchScript export and loading.
+
+    PyTorch 2.16 removed ``torch.jit.script``, ``trace``, ``save`` and ``load``
+    from its public API. They survive in private modules, which Simulusion does
+    not use, so the ``"torchscript"`` format needs PyTorch < 2.16.
+    """
+    return all(hasattr(torch.jit, name) for name in _TORCHSCRIPT_API)
+
+
+def _require_torchscript(action: str) -> None:
+    if not torchscript_available():
+        raise RuntimeError(
+            f"{action} needs TorchScript, which PyTorch {torch.__version__} no "
+            "longer provides: PyTorch 2.16 removed torch.jit.script, trace, save "
+            'and load from its public API. Use format="exported_program" (a '
+            ".pt2 file) instead, or install torch<2.16 to keep using TorchScript."
+        )
 
 
 def _format_from_suffix(path: Path) -> ExportFormat:
@@ -657,6 +684,7 @@ def load_exported(
             return torch.export.load(str(path)).module()
         except Exception:
             pass  # a legacy ir="ts" artifact: fall through to TorchScript
+    _require_torchscript(f"Loading {path.name}")
     scripted: Callable[..., Any] = torch.jit.load(str(path), map_location=device)  # type: ignore[no-untyped-call]
     return scripted
 
@@ -740,5 +768,6 @@ __all__ = [
     "export_any",
     "export_model",
     "load_exported",
+    "torchscript_available",
     "verify_export",
 ]

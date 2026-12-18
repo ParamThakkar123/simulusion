@@ -109,6 +109,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   ahead in 50). Any agent with `reset(goal)` and `act(observation)` can be
   evaluated; `RandomGoalAgent` gives the chance level.
 
+### Fixed
+- `format="torchscript"` on PyTorch 2.16, which removed `torch.jit.script`,
+  `trace`, `save` and `load` from its public API. Exporting or loading
+  TorchScript there now raises an error that points to
+  `format="exported_program"` (`.pt2`) instead of an `AttributeError`, and
+  `simulusion.export.torchscript_available()` says whether the installed
+  PyTorch still has it. TorchScript keeps working on PyTorch < 2.16.
+
 ## [1.2.0] — 2026-11-23
 
 ### Added
