@@ -1243,9 +1243,9 @@ window.runMermaid = runMermaid;</script>
             <span class="k">elif</span> <span class="n">export_format</span> <span class="o">==</span> <span class="s2">"torchscript"</span><span class="p">:</span>
                 <span class="n">_require_torchscript</span><span class="p">(</span><span class="s2">"Exporting to TorchScript"</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">example_inputs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">exported</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">script</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+                    <span class="n">exported</span> <span class="o">=</span> <span class="n">_torch_jit</span><span class="p">()</span><span class="o">.</span><span class="n">script</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="n">exported</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span>  <span class="c1"># type: ignore[no-untyped-call]</span>
+                    <span class="n">exported</span> <span class="o">=</span> <span class="n">_torch_jit</span><span class="p">()</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span>
                         <span class="n">module</span><span class="p">,</span>
                         <span class="n">_inputs_to_args</span><span class="p">(</span><span class="n">example_inputs</span><span class="p">),</span>
                         <span class="n">strict</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"strict"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
@@ -1275,7 +1275,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="p">)</span>
                 <span class="k">if</span> <span class="n">ir</span> <span class="o">==</span> <span class="s2">"ts"</span><span class="p">:</span>
                     <span class="n">_require_torchscript</span><span class="p">(</span><span class="s1">'Saving a Torch-TensorRT ir="ts" module'</span><span class="p">)</span>
-                    <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">export_path</span><span class="p">))</span>
+                    <span class="n">_torch_jit</span><span class="p">()</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">export_path</span><span class="p">))</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">torch_tensorrt</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
                         <span class="n">compiled</span><span class="p">,</span>
@@ -1340,6 +1340,16 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_torch_jit</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``torch.jit``, typed loosely so one source type-checks on every torch.</span>
+
+<span class="sd">    Its stubs declare ``script``, ``trace``, ``save`` and ``load`` before 2.16</span>
+<span class="sd">    and not after, so direct calls fail mypy on one side or the other. Callers</span>
+<span class="sd">    check :func:`torchscript_available` first.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_require_torchscript</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">torchscript_available</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
@@ -1400,7 +1410,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="k">pass</span>  <span class="c1"># a legacy ir="ts" artifact: fall through to TorchScript</span>
     <span class="n">_require_torchscript</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">scripted</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">map_location</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>  <span class="c1"># type: ignore[no-untyped-call]</span>
+    <span class="n">scripted</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_torch_jit</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">map_location</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">scripted</span></div>
 
 
