@@ -689,12 +689,51 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for simulusion.envs.dmc</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.envs._actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip_box_action</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.envs._contract</span><span class="w"> </span><span class="kn">import</span> <span class="n">finalize_step_info</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.utils.gym_compat</span><span class="w"> </span><span class="kn">import</span> <span class="n">gym</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># MuJoCo's mjtJoint, and how many qpos / qvel entries each joint type owns.</span>
+<span class="n">_FREE</span><span class="p">,</span> <span class="n">_BALL</span><span class="p">,</span> <span class="n">_SLIDE</span><span class="p">,</span> <span class="n">_HINGE</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span>
+<span class="n">_QPOS_PARTS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">_FREE</span><span class="p">:</span> <span class="p">((</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"free_pos"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="s2">"free_pos"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="s2">"free_pos"</span><span class="p">))</span>
+    <span class="o">+</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="s2">"free_quat"</span><span class="p">)</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"qw"</span><span class="p">,</span> <span class="s2">"qx"</span><span class="p">,</span> <span class="s2">"qy"</span><span class="p">,</span> <span class="s2">"qz"</span><span class="p">)),</span>
+    <span class="n">_BALL</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="s2">"ball_quat"</span><span class="p">)</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"qw"</span><span class="p">,</span> <span class="s2">"qx"</span><span class="p">,</span> <span class="s2">"qy"</span><span class="p">,</span> <span class="s2">"qz"</span><span class="p">)),</span>
+    <span class="n">_SLIDE</span><span class="p">:</span> <span class="p">((</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"slide"</span><span class="p">),),</span>
+    <span class="n">_HINGE</span><span class="p">:</span> <span class="p">((</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"hinge"</span><span class="p">),),</span>
+<span class="p">}</span>
+<span class="n">_QVEL_PARTS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">_FREE</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">v</span><span class="p">,</span> <span class="s2">"free_lin"</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"vx"</span><span class="p">,</span> <span class="s2">"vy"</span><span class="p">,</span> <span class="s2">"vz"</span><span class="p">))</span>
+    <span class="o">+</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">w</span><span class="p">,</span> <span class="s2">"free_ang"</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"wx"</span><span class="p">,</span> <span class="s2">"wy"</span><span class="p">,</span> <span class="s2">"wz"</span><span class="p">)),</span>
+    <span class="n">_BALL</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">w</span><span class="p">,</span> <span class="s2">"ball_ang"</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"wx"</span><span class="p">,</span> <span class="s2">"wy"</span><span class="p">,</span> <span class="s2">"wz"</span><span class="p">)),</span>
+    <span class="n">_SLIDE</span><span class="p">:</span> <span class="p">((</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"slide"</span><span class="p">),),</span>
+    <span class="n">_HINGE</span><span class="p">:</span> <span class="p">((</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"hinge"</span><span class="p">),),</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="PhysicsStateSpec">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.PhysicsStateSpec">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PhysicsStateSpec</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Names and kinds of each entry of :meth:`DeepMindControlEnv.physics_state`.</span>
+
+<span class="sd">    ``*_names`` label every dimension (``"rootx"``, ``"root/qw"``); ``*_kinds``</span>
+<span class="sd">    say how to treat it: ``"hinge"`` is an angle in radians, ``"slide"`` a</span>
+<span class="sd">    linear position, ``"free_pos"``/``"free_quat"``/``"ball_quat"`` the parts</span>
+<span class="sd">    of free and ball joints, and the ``qvel`` kinds mirror them as</span>
+<span class="sd">    ``"hinge"``, ``"slide"``, ``"free_lin"``, ``"free_ang"`` and ``"ball_ang"``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">qpos_names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">qpos_kinds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">qvel_names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">qvel_kinds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">act_names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span></div>
+
 
 
 <span class="c1">#: Observation types the adapter can produce.</span>
@@ -728,6 +767,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        - Parses domain-task names (e.g., "cheetah-run" -&gt; domain="cheetah", task="run")</span>
 <span class="sd">        - Automatically handles special cases like "cup" -&gt; "ball_in_cup"</span>
 <span class="sd">        - Renders RGB images at configurable resolution</span>
+<span class="sd">        - Reports the true MuJoCo state (``qpos``, ``qvel``, ``act``) in</span>
+<span class="sd">          ``info["physics_state"]``; see :meth:`physics_state` and</span>
+<span class="sd">          :meth:`physics_state_spec`</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        name (str): Environment name in format "domain-task" (e.g., "cheetah-run").</span>
@@ -878,6 +920,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="s2">"action"</span><span class="p">:</span> <span class="n">clipped</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
                 <span class="s2">"executed_action"</span><span class="p">:</span> <span class="n">clipped</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
                 <span class="s2">"vector_observation"</span><span class="p">:</span> <span class="n">obs</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+                <span class="s2">"physics_state"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">physics_state</span><span class="p">(),</span>
             <span class="p">},</span>
             <span class="n">done</span><span class="o">=</span><span class="n">done</span><span class="p">,</span>
             <span class="n">terminated</span><span class="o">=</span><span class="n">terminated</span><span class="p">,</span>
@@ -894,6 +937,59 @@ window.runMermaid = runMermaid;</script>
             <span class="bp">self</span><span class="o">.</span><span class="n">_env</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_env</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_seed</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_seed_spaces</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_seed</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_observation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_env</span><span class="o">.</span><span class="n">reset</span><span class="p">())</span></div>
+
+
+<div class="viewcode-block" id="DeepMindControlEnv.physics_state">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.DeepMindControlEnv.physics_state">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">physics_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The simulator's current state as float32 copies.</span>
+
+<span class="sd">        ``qpos`` holds generalized positions, ``qvel`` velocities and ``act``</span>
+<span class="sd">        actuator activations (empty for most suite domains). Unlike the task</span>
+<span class="sd">        observations, these are the quantities the dynamics evolve, so they are</span>
+<span class="sd">        the ground truth for probing what a world model's latent recovers.</span>
+<span class="sd">        :meth:`step` returns the same dict in ``info["physics_state"]``; call</span>
+<span class="sd">        this after :meth:`reset` for the initial state.</span>
+<span class="sd">        """</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_env</span><span class="o">.</span><span class="n">physics</span><span class="o">.</span><span class="n">data</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="n">key</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">key</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"qpos"</span><span class="p">,</span> <span class="s2">"qvel"</span><span class="p">,</span> <span class="s2">"act"</span><span class="p">)</span>
+        <span class="p">}</span></div>
+
+
+<div class="viewcode-block" id="DeepMindControlEnv.physics_state_spec">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.DeepMindControlEnv.physics_state_spec">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">physics_state_spec</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PhysicsStateSpec</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Name and kind of every dimension of :meth:`physics_state`."""</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_env</span><span class="o">.</span><span class="n">physics</span><span class="o">.</span><span class="n">model</span>
+        <span class="n">qpos</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">qvel</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">joint</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">njnt</span><span class="p">)):</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">id2name</span><span class="p">(</span><span class="n">joint</span><span class="p">,</span> <span class="s2">"joint"</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"joint</span><span class="si">{</span><span class="n">joint</span><span class="si">}</span><span class="s2">"</span>
+            <span class="n">kind</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">jnt_type</span><span class="p">[</span><span class="n">joint</span><span class="p">])</span>
+            <span class="k">for</span> <span class="n">layout</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">out</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="p">(</span><span class="n">_QPOS_PARTS</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">jnt_qposadr</span><span class="p">[</span><span class="n">joint</span><span class="p">]),</span> <span class="n">qpos</span><span class="p">),</span>
+                <span class="p">(</span><span class="n">_QVEL_PARTS</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">jnt_dofadr</span><span class="p">[</span><span class="n">joint</span><span class="p">]),</span> <span class="n">qvel</span><span class="p">),</span>
+            <span class="p">):</span>
+                <span class="k">for</span> <span class="n">offset</span><span class="p">,</span> <span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">layout</span><span class="p">[</span><span class="n">kind</span><span class="p">]):</span>
+                    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                        <span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">offset</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">part</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">part</span> <span class="k">else</span> <span class="n">name</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+                    <span class="p">)</span>
+        <span class="n">qpos</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+        <span class="n">qvel</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+        <span class="n">act</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">actuator_actadr</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="n">model</span><span class="o">.</span><span class="n">id2name</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s2">"actuator"</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"act</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">nu</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">actuator_actadr</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">PhysicsStateSpec</span><span class="p">(</span>
+            <span class="n">qpos_names</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">qpos</span><span class="p">),</span>
+            <span class="n">qpos_kinds</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">kind</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">qpos</span><span class="p">),</span>
+            <span class="n">qvel_names</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">qvel</span><span class="p">),</span>
+            <span class="n">qvel_kinds</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">kind</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">qvel</span><span class="p">),</span>
+            <span class="n">act_names</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">name</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">act</span><span class="p">),</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="DeepMindControlEnv.render">

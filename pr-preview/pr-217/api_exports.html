@@ -307,12 +307,13 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="public_api.html">Public API Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trainer_guide.html">One Trainer for Every Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes and LeRobot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes, LeRobot and Games</a></li>
 <li class="toctree-l1"><a class="reference internal" href="training_guide.html">Training Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inference_guide.html">Inference Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="world_model_protocol.html">One interface for every world model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment_guide.html">Efficient Inference and Deployment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="evaluation_guide.html">Evaluation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing latents for the true state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="memory_guide.html">Memory &amp; Replay Buffers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments_guide.html">Environments Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments/index.html">Environment Backends</a></li>
@@ -327,18 +328,18 @@
 <li class="toctree-l1"><a class="reference internal" href="datasets_guide.html">Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="losses_guide.html">Loss Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugin_registry.html">Plugin Registry</a></li>
-<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models Deep Dive (Ha &amp; Schmidhuber, 2018)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models deep dive</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Algorithms</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer: Model-Based RL with Latent Dynamics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="planet.html">PlaNet</a></li>
-<li class="toctree-l1"><a class="reference internal" href="jepa.html">JEPA: Joint Embedding Predictive Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS: Transformers for Sample-Efficient World Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT: Diffusion Transformer and Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jepa.html">I-JEPA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diamond.html">DIAMOND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie: Generative Interactive Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="current nav bd-sidenav">
@@ -435,14 +436,15 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 <li><p><a class="reference internal" href="#inference-and-deployment" id="id15">Inference and deployment</a></p></li>
 <li><p><a class="reference internal" href="#world-model-protocol" id="id16">World model protocol</a></p></li>
 <li><p><a class="reference internal" href="#training" id="id17">Training</a></p></li>
-<li><p><a class="reference internal" href="#data" id="id18">Data</a></p></li>
-<li><p><a class="reference internal" href="#agents" id="id19">Agents</a></p></li>
-<li><p><a class="reference internal" href="#reward-and-value-models" id="id20">Reward and value models</a></p></li>
-<li><p><a class="reference internal" href="#transformer-blocks" id="id21">Transformer blocks</a></p></li>
-<li><p><a class="reference internal" href="#plugin-registry" id="id22">Plugin registry</a></p></li>
-<li><p><a class="reference internal" href="#deprecation-utilities" id="id23">Deprecation utilities</a></p></li>
-<li><p><a class="reference internal" href="#general-utilities" id="id24">General utilities</a></p></li>
-<li><p><a class="reference internal" href="#version" id="id25">Version</a></p></li>
+<li><p><a class="reference internal" href="#probing" id="id18">Probing</a></p></li>
+<li><p><a class="reference internal" href="#data" id="id19">Data</a></p></li>
+<li><p><a class="reference internal" href="#agents" id="id20">Agents</a></p></li>
+<li><p><a class="reference internal" href="#reward-and-value-models" id="id21">Reward and value models</a></p></li>
+<li><p><a class="reference internal" href="#transformer-blocks" id="id22">Transformer blocks</a></p></li>
+<li><p><a class="reference internal" href="#plugin-registry" id="id23">Plugin registry</a></p></li>
+<li><p><a class="reference internal" href="#deprecation-utilities" id="id24">Deprecation utilities</a></p></li>
+<li><p><a class="reference internal" href="#general-utilities" id="id25">General utilities</a></p></li>
+<li><p><a class="reference internal" href="#version" id="id26">Version</a></p></li>
 </ul>
 </li>
 </ul>
@@ -923,147 +925,151 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.dmc_env</span></code></p></td>
 <td><p>DeepMind Control Suite adapter.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DMLabEnv</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PhysicsStateSpec</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs</span></code></p></td>
+<td><p>Names and kinds of each dimension of <code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.physics_state()</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DMLabEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.dmlab_env</span></code></p></td>
 <td><p>DeepMind Lab adapter.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_dmlab_env</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_dmlab_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.dmlab_env</span></code></p></td>
 <td><p>Factory for DeepMind Lab.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DMLAB_LEVELS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DMLAB_LEVELS</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.dmlab_env</span></code></p></td>
 <td><p>Available DMLab level names.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GymImageEnv</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GymImageEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.gym_env</span></code></p></td>
 <td><p>Gymnasium image adapter.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_gym_env</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_gym_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.gym_env</span></code></p></td>
 <td><p>Factory for GymImageEnv.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MuJoCoImageEnv</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MuJoCoImageEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.mujoco_env</span></code></p></td>
 <td><p>MuJoCo image adapter.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_mujoco_env</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_mujoco_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.mujoco_env</span></code></p></td>
 <td><p>Factory for MuJoCo environments.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MujocoEnv</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MujocoEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.mujoco_env</span></code></p></td>
 <td><p>Alias of <code class="docutils literal notranslate"><span class="pre">MuJoCoImageEnv</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BraxImageEnv</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BraxImageEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.brax_env</span></code></p></td>
 <td><p>Brax image adapter.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_brax_env</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_brax_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.brax_env</span></code></p></td>
 <td><p>Factory for BraxImageEnv.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BSuiteImageEnv</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BSuiteImageEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.bsuite_env</span></code></p></td>
 <td><p>BSuite image adapter.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_bsuite_env</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_bsuite_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.bsuite_env</span></code></p></td>
 <td><p>Factory for BSuiteImageEnv.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list_available_bsuite_ids</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list_available_bsuite_ids</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.bsuite_env</span></code></p></td>
 <td><p>List BSuite environment IDs.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_atari_env</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_atari_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.atari_env</span></code></p></td>
 <td><p>Factory for Atari ALE environments.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list_available_atari_envs</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list_available_atari_envs</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.atari_env</span></code></p></td>
 <td><p>List available Atari game IDs.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_atari_vector_env</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_atari_vector_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.atari_env</span></code></p></td>
 <td><p>Factory for vectorized Atari.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_diamond_atari_env</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_diamond_atari_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.diamond_atari</span></code></p></td>
 <td><p>DIAMOND-style Atari preprocessing.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_procgen_env</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_procgen_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.procgen_env</span></code></p></td>
 <td><p>Factory for Procgen environments.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_robotics_env</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_robotics_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.robotics_env</span></code></p></td>
 <td><p>Factory for Gymnasium Robotics.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">register_gymnasium_robotics_envs</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">register_gymnasium_robotics_envs</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.robotics_env</span></code></p></td>
 <td><p>Register Robotics envs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list_gymnasium_robotics_envs</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list_gymnasium_robotics_envs</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.robotics_env</span></code></p></td>
 <td><p>List installed Robotics envs.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">UnityMLAgentsEnv</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">UnityMLAgentsEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.unity_env</span></code></p></td>
 <td><p>Unity ML-Agents adapter.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_unity_mlagents_env</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_unity_mlagents_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.unity_env</span></code></p></td>
 <td><p>Factory for UnityMLAgentsEnv.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.dream</span></code></p></td>
 <td><p>Any <code class="docutils literal notranslate"><span class="pre">WorldModel</span></code> as a Gymnasium environment, to train agents inside it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DreamVectorEnv</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DreamVectorEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.dream</span></code></p></td>
 <td><p>Many dreams in one batched model call, as a Gymnasium vector environment.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WorldModelEnv</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">WorldModelEnv</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.world_model_env</span></code></p></td>
 <td><p>Environment inside a learned world model.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">make_world_model_env</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">make_world_model_env</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.world_model_env</span></code></p></td>
 <td><p>Factory for WorldModelEnv.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TimeLimit</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TimeLimit</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Episode time limit wrapper.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ActionRepeat</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ActionRepeat</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Action repeat wrapper.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NormalizeActions</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NormalizeActions</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Action normalization to [-1, 1].</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObsDict</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObsDict</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Observation-to-dict conversion.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OneHotAction</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OneHotAction</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Discrete to one-hot action conversion.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RewardObs</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RewardObs</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Reward observation injection.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ResizeImage</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ResizeImage</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Image resizing wrapper.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RenderImage</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RenderImage</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Render-based image observation.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SelectAction</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SelectAction</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.envs.wrappers</span></code></p></td>
 <td><p>Action selection wrapper.</p></td>
 </tr>
@@ -1253,9 +1259,112 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 </table>
 </div>
 </section>
+<section id="probing">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">Probing</a><a class="headerlink" href="#probing" title="Link to this heading">#</a></h2>
+<p>See <a class="reference internal" href="probing.html"><span class="doc">Probing latents for the true state</span></a>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Source</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">collect_probe_episodes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Record DeepMind Control episodes labelled with MuJoCo’s true state.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ProbeDataset</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Probe episodes of one task: save, load, split by episode, and build regression targets.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">StateTargets</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Regression targets per frame, with each row’s episode and step.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unobservable_dims</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">qpos</span></code> dimensions a tracking camera cannot show.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">extract_latents</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>A world model’s state for every frame of a probe dataset, as named feature arrays.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Latents</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Latent features per frame, with <code class="docutils literal notranslate"><span class="pre">match()</span></code> to line up the targets.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">latent_features</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>One world-model state as named <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">D)</span></code> features.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pixel_features</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Downsampled frames, the no-model baseline.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reinitialized</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>A copy of a model with fresh weights, the untrained baseline.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">score_latents</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Linear and MLP probes, DCI and MIG for one latent, on train / val / test splits.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fit_linear_probe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Ridge probe with a per-target penalty chosen on validation data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fit_mlp_probe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Two-hidden-layer MLP probe with early stopping.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dci</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Disentanglement, completeness and informativeness from a linear probe.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mig</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Mutual information gap between latent dimensions and targets.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">r2_score</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>R² per target column.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">factor_groups</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Merge target columns of one variable (sin/cos, quaternion parts).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rollout_probe</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>R² of a probe on imagined states, per horizon, next to the encoded latents of the same frames.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RolloutScores</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>The result of <code class="docutils literal notranslate"><span class="pre">rollout_probe</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">probe_world_model</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Probe every latent of a world model, with baselines and imagined states, into a <code class="docutils literal notranslate"><span class="pre">ProbeReport</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ProbeReport</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>The scores of <code class="docutils literal notranslate"><span class="pre">probe_world_model</span></code>; saves as JSON, renders as Markdown.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ProbeRow</span></code>, <code class="docutils literal notranslate"><span class="pre">RolloutRow</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>One latent’s scores, and one latent’s scores on imagined states.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scorable</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.evals</span></code></p></td>
+<td><p>Which targets vary enough on the scored frames for R² to mean anything.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="data">
-<h2><a class="toc-backref" href="#id18" role="doc-backlink">Data</a><a class="headerlink" href="#data" title="Link to this heading">#</a></h2>
-<p>See <a class="reference internal" href="episodes_guide.html"><span class="doc">Your Own Data: Episodes and LeRobot</span></a>.</p>
+<h2><a class="toc-backref" href="#id19" role="doc-backlink">Data</a><a class="headerlink" href="#data" title="Link to this heading">#</a></h2>
+<p>See <a class="reference internal" href="episodes_guide.html"><span class="doc">Your Own Data: Episodes, LeRobot and Games</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1276,12 +1385,32 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 <td><p><code class="docutils literal notranslate"><span class="pre">simulusion.data</span></code></p></td>
 <td><p>Local LeRobot datasets (v2.x and v3.0) as episodes.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">record_retro</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.data</span></code></p></td>
+<td><p>Play a retro console game (stable-retro) and record it as episodes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">import_retro_movies</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.data</span></code></p></td>
+<td><p>Replay <code class="docutils literal notranslate"><span class="pre">.bk2</span></code> movies of human play into an episode folder.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">import_gameplay</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.data</span></code></p></td>
+<td><p>Gameplay videos with per-frame input logs (games without an emulator, such as Terraria) as episodes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FramePipeline</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.data</span></code></p></td>
+<td><p>Crop, resize, grayscale and frame skip for game frames.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GamePreset</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulusion.data</span></code></p></td>
+<td><p>A named game’s data source and default preprocessing.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="agents">
-<h2><a class="toc-backref" href="#id19" role="doc-backlink">Agents</a><a class="headerlink" href="#agents" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id20" role="doc-backlink">Agents</a><a class="headerlink" href="#agents" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1334,7 +1463,7 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 </div>
 </section>
 <section id="reward-and-value-models">
-<h2><a class="toc-backref" href="#id20" role="doc-backlink">Reward and value models</a><a class="headerlink" href="#reward-and-value-models" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id21" role="doc-backlink">Reward and value models</a><a class="headerlink" href="#reward-and-value-models" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1364,7 +1493,7 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 </div>
 </section>
 <section id="transformer-blocks">
-<h2><a class="toc-backref" href="#id21" role="doc-backlink">Transformer blocks</a><a class="headerlink" href="#transformer-blocks" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id22" role="doc-backlink">Transformer blocks</a><a class="headerlink" href="#transformer-blocks" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1398,7 +1527,7 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 </div>
 </section>
 <section id="plugin-registry">
-<h2><a class="toc-backref" href="#id22" role="doc-backlink">Plugin registry</a><a class="headerlink" href="#plugin-registry" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id23" role="doc-backlink">Plugin registry</a><a class="headerlink" href="#plugin-registry" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1440,7 +1569,7 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 </div>
 </section>
 <section id="deprecation-utilities">
-<h2><a class="toc-backref" href="#id23" role="doc-backlink">Deprecation utilities</a><a class="headerlink" href="#deprecation-utilities" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id24" role="doc-backlink">Deprecation utilities</a><a class="headerlink" href="#deprecation-utilities" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1466,7 +1595,7 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 </div>
 </section>
 <section id="general-utilities">
-<h2><a class="toc-backref" href="#id24" role="doc-backlink">General utilities</a><a class="headerlink" href="#general-utilities" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id25" role="doc-backlink">General utilities</a><a class="headerlink" href="#general-utilities" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1496,7 +1625,7 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 </div>
 </section>
 <section id="version">
-<h2><a class="toc-backref" href="#id25" role="doc-backlink">Version</a><a class="headerlink" href="#version" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id26" role="doc-backlink">Version</a><a class="headerlink" href="#version" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Name</p></th>
@@ -1576,6 +1705,7 @@ generated from source, see <a class="reference internal" href="api_reference.htm
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inference-and-deployment">Inference and deployment</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#world-model-protocol">World model protocol</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training">Training</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probing">Probing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data">Data</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#agents">Agents</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reward-and-value-models">Reward and value models</a></li>

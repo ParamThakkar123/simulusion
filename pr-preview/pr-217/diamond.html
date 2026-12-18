@@ -6,19 +6,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta property="og:title" content="DIAMOND" />
+<meta content="DIAMOND in PyTorch: a diffusion world model that generates future frames and trains an actor-critic inside them, with Simulusion." lang="en" name="description" xml:lang="en" />
+<meta property="og:title" content="DIAMOND in PyTorch: Diffusion World Models" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://paramthakkar123.github.io/simulusion/pr-preview/pr-217/diamond.html" />
 <meta property="og:site_name" content="Simulusion Documentation" />
-<meta property="og:description" content="DIAMOND ( DI ffusion A s a M odel O f e N vironment D reams) is Simulusion’s diffusion-based world-model agent for pixel-control reinforcement learning. It learns a conditional image generator that..." />
+<meta property="og:description" content="DIAMOND in PyTorch: a diffusion world model that generates future frames and trains an actor-critic inside them, with Simulusion." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="https://paramthakkar123.github.io/simulusion/pr-preview/pr-217/_images/social_previews/summary_diamond_ff5fed51.png" />
+<meta property="og:image" content="https://paramthakkar123.github.io/simulusion/pr-preview/pr-217/_images/social_previews/summary_diamond_11f7d7b7.png" />
 <meta property="og:image:alt" content="DIAMOND ( DI ffusion A s a M odel O f e N vironment D reams) is Simulusion’s diffusion-based world-model agent for pixel-control reinforcement learning. It learns a conditional image generator that..." />
-<meta name="description" content="DIAMOND ( DI ffusion A s a M odel O f e N vironment D reams) is Simulusion’s diffusion-based world-model agent for pixel-control reinforcement learning. It learns a conditional image generator that..." />
 <meta name="twitter:card" content="summary_large_image" />
 
-    <title>DIAMOND &#8212; Simulusion</title>
+    <title>DIAMOND in PyTorch: Diffusion World Models &#8212; Simulusion</title>
   
   
   
@@ -422,8 +422,8 @@ window.runMermaid = runMermaid;</script>
     <link rel="icon" href="_static/simulusion-favicon.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Genie: Generative Interactive Environment" href="genie.html" />
-    <link rel="prev" title="DiT: Diffusion Transformer and Diffusion Models" href="dit.html" />
+    <link rel="next" title="Genie in PyTorch: Generative Interactive Environments" href="genie.html" />
+    <link rel="prev" title="DiT in PyTorch: Diffusion Transformers and DDPM" href="dit.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -665,12 +665,13 @@ window.runMermaid = runMermaid;</script>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="public_api.html">Public API Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trainer_guide.html">One Trainer for Every Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes and LeRobot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes, LeRobot and Games</a></li>
 <li class="toctree-l1"><a class="reference internal" href="training_guide.html">Training Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inference_guide.html">Inference Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="world_model_protocol.html">One interface for every world model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment_guide.html">Efficient Inference and Deployment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="evaluation_guide.html">Evaluation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing latents for the true state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="memory_guide.html">Memory &amp; Replay Buffers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments_guide.html">Environments Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments/index.html">Environment Backends</a></li>
@@ -685,18 +686,18 @@ window.runMermaid = runMermaid;</script>
 <li class="toctree-l1"><a class="reference internal" href="datasets_guide.html">Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="losses_guide.html">Loss Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugin_registry.html">Plugin Registry</a></li>
-<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models Deep Dive (Ha &amp; Schmidhuber, 2018)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models deep dive</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Algorithms</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer: Model-Based RL with Latent Dynamics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="planet.html">PlaNet</a></li>
-<li class="toctree-l1"><a class="reference internal" href="jepa.html">JEPA: Joint Embedding Predictive Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS: Transformers for Sample-Efficient World Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT: Diffusion Transformer and Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jepa.html">I-JEPA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">DIAMOND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie: Generative Interactive Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="nav bd-sidenav">
@@ -750,7 +751,7 @@ window.runMermaid = runMermaid;</script>
         <i class="fa-solid fa-house"></i>
       </a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">DIAMOND</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">DIAMOND in PyTorch: Diffusion World Models</span></li>
   </ul>
 </nav>
 </div>
@@ -767,8 +768,8 @@ window.runMermaid = runMermaid;</script>
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="diamond">
-<h1><a class="toc-backref" href="#id1" role="doc-backlink">DIAMOND</a><a class="headerlink" href="#diamond" title="Link to this heading">#</a></h1>
+  <section id="diamond-in-pytorch-diffusion-world-models">
+<h1><a class="toc-backref" href="#id1" role="doc-backlink">DIAMOND in PyTorch: Diffusion World Models</a><a class="headerlink" href="#diamond-in-pytorch-diffusion-world-models" title="Link to this heading">#</a></h1>
 <p>DIAMOND (<strong>DI</strong>ffusion <strong>A</strong>s a <strong>M</strong>odel <strong>O</strong>f e<strong>N</strong>vironment <strong>D</strong>reams) is Simulusion’s diffusion-based world-model agent for pixel-control reinforcement learning. It learns a conditional image generator that predicts the next observation from recent frames and actions, then trains an actor-critic policy inside imagined rollouts from that learned simulator.</p>
 <p>Use DIAMOND when you want to study model-based RL with pixel-space generation rather than latent-state prediction. Dreamer learns compact latent dynamics; IRIS predicts discrete visual tokens; DIAMOND keeps the environment model in observation space and uses a denoising diffusion model to synthesize future frames.</p>
 <section id="see-it-in-action">
@@ -782,7 +783,7 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 <nav class="contents" id="contents">
 <p class="topic-title">Contents</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#diamond" id="id1">DIAMOND</a></p>
+<li><p><a class="reference internal" href="#diamond-in-pytorch-diffusion-world-models" id="id1">DIAMOND in PyTorch: Diffusion World Models</a></p>
 <ul>
 <li><p><a class="reference internal" href="#see-it-in-action" id="id2">See it in action</a></p></li>
 <li><p><a class="reference internal" href="#high-level-architecture" id="id3">High-level architecture</a></p></li>
@@ -1076,7 +1077,7 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">DiT: Diffusion Transformer and Diffusion Models</p>
+        <p class="prev-next-title">DiT in PyTorch: Diffusion Transformers and DDPM</p>
       </div>
     </a>
     <a class="right-next"
@@ -1084,7 +1085,7 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Genie: Generative Interactive Environment</p>
+        <p class="prev-next-title">Genie in PyTorch: Generative Interactive Environments</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

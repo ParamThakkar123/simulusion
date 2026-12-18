@@ -696,7 +696,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">  library runnable from Python or C++ without the model's Python code.</span>
 <span class="sd">* ``"onnx"`` - for ONNX Runtime / TensorRT / edge runtimes.</span>
 <span class="sd">* ``"tensorrt"`` - Torch-TensorRT, compiled through the dynamo IR by default.</span>
-<span class="sd">* ``"torchscript"`` - legacy; TorchScript is in maintenance mode upstream.</span>
+<span class="sd">* ``"torchscript"`` - legacy, and only on PyTorch &lt; 2.16: 2.16 took</span>
+<span class="sd">  ``torch.jit.script``, ``trace``, ``save`` and ``load`` out of its public API.</span>
 
 <span class="sd">:func:`load_exported` loads any of these back and :func:`verify_export` checks</span>
 <span class="sd">an artifact against its eager module.</span>
@@ -1240,6 +1241,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="k">elif</span> <span class="n">export_format</span> <span class="o">==</span> <span class="s2">"torchscript"</span><span class="p">:</span>
+                <span class="n">_require_torchscript</span><span class="p">(</span><span class="s2">"Exporting to TorchScript"</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">example_inputs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="n">exported</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">script</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
@@ -1272,6 +1274,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
                 <span class="p">)</span>
                 <span class="k">if</span> <span class="n">ir</span> <span class="o">==</span> <span class="s2">"ts"</span><span class="p">:</span>
+                    <span class="n">_require_torchscript</span><span class="p">(</span><span class="s1">'Saving a Torch-TensorRT ir="ts" module'</span><span class="p">)</span>
                     <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">export_path</span><span class="p">))</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">torch_tensorrt</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
@@ -1318,6 +1321,33 @@ window.runMermaid = runMermaid;</script>
         <span class="n">package_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">export_path</span><span class="p">),</span>
         <span class="n">inductor_configs</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"inductor_configs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
     <span class="p">)</span>
+
+
+<span class="c1">#: TorchScript's entry points, which PyTorch 2.16 removed from ``torch.jit``.</span>
+<span class="n">_TORCHSCRIPT_API</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"script"</span><span class="p">,</span> <span class="s2">"trace"</span><span class="p">,</span> <span class="s2">"save"</span><span class="p">,</span> <span class="s2">"load"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="torchscript_available">
+<a class="viewcode-back" href="../../api_reference.html#simulusion.torchscript_available">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">torchscript_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether this PyTorch still offers TorchScript export and loading.</span>
+
+<span class="sd">    PyTorch 2.16 removed ``torch.jit.script``, ``trace``, ``save`` and ``load``</span>
+<span class="sd">    from its public API. They survive in private modules, which Simulusion does</span>
+<span class="sd">    not use, so the ``"torchscript"`` format needs PyTorch &lt; 2.16.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_TORCHSCRIPT_API</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_require_torchscript</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">torchscript_available</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2"> needs TorchScript, which PyTorch </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2"> no "</span>
+            <span class="s2">"longer provides: PyTorch 2.16 removed torch.jit.script, trace, save "</span>
+            <span class="s1">'and load from its public API. Use format="exported_program" (a '</span>
+            <span class="s2">".pt2 file) instead, or install torch&lt;2.16 to keep using TorchScript."</span>
+        <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_format_from_suffix</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ExportFormat</span><span class="p">:</span>
@@ -1369,6 +1399,7 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span><span class="o">.</span><span class="n">module</span><span class="p">()</span>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="k">pass</span>  <span class="c1"># a legacy ir="ts" artifact: fall through to TorchScript</span>
+    <span class="n">_require_torchscript</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">scripted</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">jit</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">map_location</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>  <span class="c1"># type: ignore[no-untyped-call]</span>
     <span class="k">return</span> <span class="n">scripted</span></div>
 
@@ -1456,6 +1487,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"export_any"</span><span class="p">,</span>
     <span class="s2">"export_model"</span><span class="p">,</span>
     <span class="s2">"load_exported"</span><span class="p">,</span>
+    <span class="s2">"torchscript_available"</span><span class="p">,</span>
     <span class="s2">"verify_export"</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>

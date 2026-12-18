@@ -67,7 +67,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Exported Names by Category" href="api_exports.html" />
-    <link rel="prev" title="Genie: Generative Interactive Environment" href="genie.html" />
+    <link rel="prev" title="Genie in PyTorch: Generative Interactive Environments" href="genie.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -309,12 +309,13 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="public_api.html">Public API Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trainer_guide.html">One Trainer for Every Model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes and LeRobot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="episodes_guide.html">Your Own Data: Episodes, LeRobot and Games</a></li>
 <li class="toctree-l1"><a class="reference internal" href="training_guide.html">Training Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inference_guide.html">Inference Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="world_model_protocol.html">One interface for every world model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment_guide.html">Efficient Inference and Deployment</a></li>
 <li class="toctree-l1"><a class="reference internal" href="evaluation_guide.html">Evaluation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="probing.html">Probing latents for the true state</a></li>
 <li class="toctree-l1"><a class="reference internal" href="memory_guide.html">Memory &amp; Replay Buffers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments_guide.html">Environments Guide</a></li>
 <li class="toctree-l1"><a class="reference internal" href="environments/index.html">Environment Backends</a></li>
@@ -329,18 +330,18 @@
 <li class="toctree-l1"><a class="reference internal" href="datasets_guide.html">Datasets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="losses_guide.html">Loss Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="plugin_registry.html">Plugin Registry</a></li>
-<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models Deep Dive (Ha &amp; Schmidhuber, 2018)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="world_models_deep_dive.html">World Models deep dive</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Algorithms</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer: Model-Based RL with Latent Dynamics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3: Mastering Diverse Domains with Fixed Hyperparameters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer.html">Dreamer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dreamer_v3.html">DreamerV3</a></li>
 <li class="toctree-l1"><a class="reference internal" href="planet.html">PlaNet</a></li>
-<li class="toctree-l1"><a class="reference internal" href="jepa.html">JEPA: Joint Embedding Predictive Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS: Transformers for Sample-Efficient World Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT: Diffusion Transformer and Diffusion Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jepa.html">I-JEPA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="iris.html">IRIS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dit.html">DiT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="diamond.html">DIAMOND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie: Generative Interactive Environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="genie.html">Genie</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="current nav bd-sidenav">
@@ -13078,6 +13079,9 @@ reported as a termination.</p>
 <li><p>Parses domain-task names (e.g., “cheetah-run” -&gt; domain=”cheetah”, task=”run”)</p></li>
 <li><p>Automatically handles special cases like “cup” -&gt; “ball_in_cup”</p></li>
 <li><p>Renders RGB images at configurable resolution</p></li>
+<li><p>Reports the true MuJoCo state (<code class="docutils literal notranslate"><span class="pre">qpos</span></code>, <code class="docutils literal notranslate"><span class="pre">qvel</span></code>, <code class="docutils literal notranslate"><span class="pre">act</span></code>) in
+<code class="docutils literal notranslate"><span class="pre">info[&quot;physics_state&quot;]</span></code>; see <code class="xref py py-meth docutils literal notranslate"><span class="pre">physics_state()</span></code> and
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">physics_state_spec()</span></code></p></li>
 </ul>
 </dd>
 </dl>
@@ -13146,6 +13150,34 @@ domains, 2 for quadruped.</p></li>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">physics_state</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dmc.html#DeepMindControlEnv.physics_state"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The simulator’s current state as float32 copies.</p>
+<p><code class="docutils literal notranslate"><span class="pre">qpos</span></code> holds generalized positions, <code class="docutils literal notranslate"><span class="pre">qvel</span></code> velocities and <code class="docutils literal notranslate"><span class="pre">act</span></code>
+actuator activations (empty for most suite domains). Unlike the task
+observations, these are the quantities the dynamics evolve, so they are
+the ground truth for probing what a world model’s latent recovers.
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code> returns the same dict in <code class="docutils literal notranslate"><span class="pre">info[&quot;physics_state&quot;]</span></code>; call
+this after <code class="xref py py-meth docutils literal notranslate"><span class="pre">reset()</span></code> for the initial state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>ndarray</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">physics_state_spec</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dmc.html#DeepMindControlEnv.physics_state_spec"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Name and kind of every dimension of <code class="xref py py-meth docutils literal notranslate"><span class="pre">physics_state()</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#simulusion.envs.dmc.PhysicsStateSpec" title="simulusion.envs.dmc.PhysicsStateSpec"><em>PhysicsStateSpec</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -16269,6 +16301,288 @@ list of keys. <code class="docutils literal notranslate"><span class="pre">()</s
 
 <dl class="py class">
 <dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">FramePipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">crop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grayscale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame_skip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_reduce</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'first'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/preprocess.html#FramePipeline"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>How raw game frames become training frames.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>crop</strong> (<em>Tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>] </em><em>| </em><em>None</em>) – Pixels to cut from the <code class="docutils literal notranslate"><span class="pre">(top,</span> <span class="pre">bottom,</span> <span class="pre">left,</span> <span class="pre">right)</span></code> edges
+before resizing (a score bar, letterboxing); <code class="docutils literal notranslate"><span class="pre">None</span></code> keeps all.</p></li>
+<li><p><strong>size</strong> (<em>Tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>] </em><em>| </em><em>None</em>) – Resize to <code class="docutils literal notranslate"><span class="pre">(height,</span> <span class="pre">width)</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> keeps the cropped size.</p></li>
+<li><p><strong>grayscale</strong> (<em>bool</em>) – Store one luminance channel instead of RGB.</p></li>
+<li><p><strong>frame_skip</strong> (<em>int</em>) – Keep every <code class="docutils literal notranslate"><span class="pre">frame_skip</span></code>-th frame.</p></li>
+<li><p><strong>action_reduce</strong> (<em>str</em>) – How the actions of merged transitions combine:
+<code class="docutils literal notranslate"><span class="pre">&quot;first&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;any&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> (see the module docstring).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>crop</strong> (<em>Tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>size</strong> (<em>Tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>grayscale</strong> (<em>bool</em>)</p></li>
+<li><p><strong>frame_skip</strong> (<em>int</em>)</p></li>
+<li><p><strong>action_reduce</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">crop</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">grayscale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">frame_skip</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">action_reduce</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'first'</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_identity</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/preprocess.html#FramePipeline.frame"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>One <code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code> uint8 frame, cropped, resized and converted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>frame</strong> (<em>ndarray</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/preprocess.html#FramePipeline.frames"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code> uint8 frames, cropped, resized and converted
+(frame skip is not applied here; see <code class="xref py py-meth docutils literal notranslate"><span class="pre">apply()</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>frames</strong> (<em>ndarray</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">apply</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">episode</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/preprocess.html#FramePipeline.apply"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The episode with every frame processed and <code class="docutils literal notranslate"><span class="pre">frame_skip</span></code> applied.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>episode</strong> (<a class="reference internal" href="#simulusion.data.episode.Episode" title="simulusion.data.episode.Episode"><em>Episode</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.data.episode.Episode" title="simulusion.data.episode.Episode"><em>Episode</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">to_json</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/preprocess.html#FramePipeline.to_json"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Dict</em>[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/preprocess.html#FramePipeline.from_json"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>values</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>FramePipeline</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">GamePreset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retro_game</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retro_state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/games.html#GamePreset"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>One game’s data source and preprocessing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>) – Short name used by the CLI and the importers.</p></li>
+<li><p><strong>title</strong> (<em>str</em>) – The game’s full title.</p></li>
+<li><p><strong>source</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;retro&quot;</span></code> (emulated in stable-retro) or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>
+(captured gameplay).</p></li>
+<li><p><strong>pipeline</strong> (<em>simulusion.data.preprocess.FramePipeline</em>) – Default preprocessing of its frames.</p></li>
+<li><p><strong>retro_game</strong> (<em>str</em><em> | </em><em>None</em>) – The stable-retro integration, for <code class="docutils literal notranslate"><span class="pre">source=&quot;retro&quot;</span></code>.</p></li>
+<li><p><strong>retro_state</strong> (<em>str</em><em> | </em><em>None</em>) – Save state to start from; the integration’s default
+when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>fps</strong> (<em>float</em><em> | </em><em>None</em>) – Native frame rate, recorded in <code class="docutils literal notranslate"><span class="pre">meta.json</span></code>.</p></li>
+<li><p><strong>notes</strong> (<em>str</em>) – Anything worth knowing when collecting the data.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>)</p></li>
+<li><p><strong>title</strong> (<em>str</em>)</p></li>
+<li><p><strong>source</strong> (<em>str</em>)</p></li>
+<li><p><strong>pipeline</strong> (<em>FramePipeline</em>)</p></li>
+<li><p><strong>retro_game</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>retro_state</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>fps</strong> (<em>float</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>notes</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">title</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">source</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">pipeline</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">FramePipeline</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">retro_game</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">retro_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">fps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">notes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">record_retro</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">game</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'buttons'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/retro.html#record_retro"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Play a retro game and write each episode to <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>game</strong> (<em>str</em>) – A preset name (<code class="docutils literal notranslate"><span class="pre">&quot;street-fighter-2&quot;</span></code>) or a stable-retro
+integration (<code class="docutils literal notranslate"><span class="pre">&quot;StreetFighterIISpecialChampionEdition-Genesis&quot;</span></code>).</p></li>
+<li><p><strong>out_dir</strong> (<em>str</em><em> | </em><em>Path</em>) – Episode folder to write (appended to if it exists).</p></li>
+<li><p><strong>episodes</strong> (<em>int</em>) – Episodes to record.</p></li>
+<li><p><strong>max_steps</strong> (<em>int</em>) – Steps per episode before it is cut off (<code class="docutils literal notranslate"><span class="pre">truncated</span></code>);
+each step is <code class="docutils literal notranslate"><span class="pre">pipeline.frame_skip</span></code> emulator frames.</p></li>
+<li><p><strong>state</strong> (<em>str</em><em> | </em><em>None</em>) – Save state to start from; the preset’s, else the game’s default.</p></li>
+<li><p><strong>policy</strong> (<em>Callable</em><em>[</em><em>[</em><em>ndarray</em><em>]</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>) – Maps the current raw frame to an action; random when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>actions</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;buttons&quot;</span></code> (a <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">1</span></code> vector per step) or
+<code class="docutils literal notranslate"><span class="pre">&quot;discrete&quot;</span></code> (an index into the valid button combinations).</p></li>
+<li><p><strong>pipeline</strong> (<em>FramePipeline</em><em> | </em><em>None</em>) – Preprocessing; the preset’s when <code class="docutils literal notranslate"><span class="pre">None</span></code>. Its
+<code class="docutils literal notranslate"><span class="pre">frame_skip</span></code> is used as action repeat, the way Atari agents
+act: each action is held for that many frames, their rewards
+summed, and only the last frame kept.</p></li>
+<li><p><strong>seed</strong> (<em>int</em>) – Seeds the random policy.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">import_retro_movies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">game</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">players</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/retro.html#import_retro_movies"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Replay <code class="docutils literal notranslate"><span class="pre">.bk2</span></code> movies (a file, or a folder searched recursively) into
+an episode folder; returns <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em>) – A <code class="docutils literal notranslate"><span class="pre">.bk2</span></code> file or a folder of them.</p></li>
+<li><p><strong>out_dir</strong> (<em>str</em><em> | </em><em>Path</em>) – Episode folder to write.</p></li>
+<li><p><strong>game</strong> (<em>str</em><em> | </em><em>None</em>) – A preset whose pipeline to use; the movies name their own game.</p></li>
+<li><p><strong>pipeline</strong> (<em>FramePipeline</em><em> | </em><em>None</em>) – Preprocessing; overrides the preset’s. Movies are human
+play, so the preset pipeline’s actions combine with <code class="docutils literal notranslate"><span class="pre">&quot;any&quot;</span></code>.</p></li>
+<li><p><strong>players</strong> (<em>int</em><em> | </em><em>None</em>) – Players whose buttons to keep; all when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">import_gameplay</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">game</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pipeline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clip_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/gameplay.html#import_gameplay"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Convert gameplay videos (and their input logs) into an episode folder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em>) – A video file, or a folder searched recursively for videos.</p></li>
+<li><p><strong>out_dir</strong> (<em>str</em><em> | </em><em>Path</em>) – Episode folder to write (appended to if it exists).</p></li>
+<li><p><strong>game</strong> (<em>str</em><em> | </em><em>None</em>) – A preset (<code class="docutils literal notranslate"><span class="pre">&quot;terraria&quot;</span></code>) whose pipeline and frame rate to use.</p></li>
+<li><p><strong>pipeline</strong> (<em>FramePipeline</em><em> | </em><em>None</em>) – Preprocessing; overrides the preset’s.</p></li>
+<li><p><strong>clip_length</strong> (<em>int</em><em> | </em><em>None</em>) – Cut each video into episodes of at most this many
+frames (counted after frame skip); a whole video per episode
+when <code class="docutils literal notranslate"><span class="pre">None</span></code>. A clip shorter than two frames is dropped.</p></li>
+<li><p><strong>inputs</strong> (<em>bool</em>) – Read input logs next to the videos. Either every video has
+one or none does.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">CEMPlanner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">candidates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discount</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.99</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#CEMPlanner"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Cross-entropy-method planning over a world model’s imagined returns.</p>
@@ -16678,7 +16992,8 @@ to AOTInductor, ExecuTorch and TensorRT.</p></li>
 library runnable from Python or C++ without the model’s Python code.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;onnx&quot;</span></code> - for ONNX Runtime / TensorRT / edge runtimes.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&quot;tensorrt&quot;</span></code> - Torch-TensorRT, compiled through the dynamo IR by default.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> - legacy; TorchScript is in maintenance mode upstream.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> - legacy, and only on PyTorch &lt; 2.16: 2.16 took
+<code class="docutils literal notranslate"><span class="pre">torch.jit.script</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>, <code class="docutils literal notranslate"><span class="pre">save</span></code> and <code class="docutils literal notranslate"><span class="pre">load</span></code> out of its public API.</p></li>
 </ul>
 <p><a class="reference internal" href="#simulusion.export.load_exported" title="simulusion.export.load_exported"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_exported()</span></code></a> loads any of these back and <a class="reference internal" href="#simulusion.export.verify_export" title="simulusion.export.verify_export"><code class="xref py py-func docutils literal notranslate"><span class="pre">verify_export()</span></code></a> checks
 an artifact against its eager module.</p>
@@ -16838,6 +17153,20 @@ AOTInductor packages, which share the suffix.</p></li>
 </dl>
 <p>ONNX artifacts run through ONNX Runtime (optional dependency); the returned
 callable takes and returns tensors like the other formats.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="simulusion.export.torchscript_available">
+<span class="sig-prename descclassname"><span class="pre">simulusion.export.</span></span><span class="sig-name descname"><span class="pre">torchscript_available</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/export.html#torchscript_available"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.export.torchscript_available" title="Link to this definition">#</a></dt>
+<dd><p>Whether this PyTorch still offers TorchScript export and loading.</p>
+<p>PyTorch 2.16 removed <code class="docutils literal notranslate"><span class="pre">torch.jit.script</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>, <code class="docutils literal notranslate"><span class="pre">save</span></code> and <code class="docutils literal notranslate"><span class="pre">load</span></code>
+from its public API. They survive in private modules, which Simulusion does
+not use, so the <code class="docutils literal notranslate"><span class="pre">&quot;torchscript&quot;</span></code> format needs PyTorch &lt; 2.16.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -18291,6 +18620,32 @@ normalisation, autograd, <a class="reference internal" href="#simulusion.world_m
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="simulusion.world_model.WorldModelBase.encode_steps">
+<span class="sig-name descname"><span class="pre">encode_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">256</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model/protocol.html#WorldModelBase.encode_steps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.WorldModelBase.encode_steps" title="Link to this definition">#</a></dt>
+<dd><p>The state after every frame, as <a class="reference internal" href="#simulusion.world_model.WorldModelBase.encode" title="simulusion.world_model.WorldModelBase.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code></a> would give it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">states[t]</span></code> is <code class="docutils literal notranslate"><span class="pre">encode(frames[:,</span> <span class="pre">:t</span> <span class="pre">+</span> <span class="pre">1],</span> <span class="pre">actions[:,</span> <span class="pre">:t])</span></code>, or with
+<code class="docutils literal notranslate"><span class="pre">context</span></code> only the last <code class="docutils literal notranslate"><span class="pre">context</span></code> of those frames. The first
+<code class="docutils literal notranslate"><span class="pre">context_frames</span> <span class="pre">-</span> <span class="pre">1</span></code> entries are <code class="docutils literal notranslate"><span class="pre">None</span></code>: the model cannot encode
+that little context. Recurrent families (Dreamer, PlaNet, World Models)
+filter the whole sequence in one pass; the others encode a window per
+frame, batched <code class="docutils literal notranslate"><span class="pre">chunk</span></code> windows at a time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frames</strong> (<em>Any</em>) – <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code>, as for <a class="reference internal" href="#simulusion.world_model.WorldModelBase.encode" title="simulusion.world_model.WorldModelBase.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code></a>.</p></li>
+<li><p><strong>actions</strong> (<em>Any</em>) – The <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">-</span> <span class="pre">1</span></code> actions between them, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>context</strong> (<em>int</em><em> | </em><em>None</em>) – Frames of history per state; <code class="docutils literal notranslate"><span class="pre">None</span></code> means all of them,
+capped at <a class="reference internal" href="#simulusion.world_model.WorldModelSpec.max_context" title="simulusion.world_model.WorldModelSpec.max_context"><code class="xref py py-attr docutils literal notranslate"><span class="pre">WorldModelSpec.max_context</span></code></a>.</p></li>
+<li><p><strong>chunk</strong> (<em>int</em>) – Windows encoded per batch.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[<em>Dict</em>[str, <em>Tensor</em>] | None]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="simulusion.world_model.WorldModelBase.step">
 <span class="sig-name descname"><span class="pre">step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model/protocol.html#WorldModelBase.step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.WorldModelBase.step" title="Link to this definition">#</a></dt>
 <dd><dl class="field-list simple">
@@ -18899,6 +19254,32 @@ normalisation, autograd, <a class="reference internal" href="#simulusion.world_m
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>Dict</em>[str, <em>Tensor</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.world_model.protocol.WorldModelBase.encode_steps">
+<span class="sig-name descname"><span class="pre">encode_steps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">256</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model/protocol.html#WorldModelBase.encode_steps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.protocol.WorldModelBase.encode_steps" title="Link to this definition">#</a></dt>
+<dd><p>The state after every frame, as <a class="reference internal" href="#simulusion.world_model.protocol.WorldModelBase.encode" title="simulusion.world_model.protocol.WorldModelBase.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code></a> would give it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">states[t]</span></code> is <code class="docutils literal notranslate"><span class="pre">encode(frames[:,</span> <span class="pre">:t</span> <span class="pre">+</span> <span class="pre">1],</span> <span class="pre">actions[:,</span> <span class="pre">:t])</span></code>, or with
+<code class="docutils literal notranslate"><span class="pre">context</span></code> only the last <code class="docutils literal notranslate"><span class="pre">context</span></code> of those frames. The first
+<code class="docutils literal notranslate"><span class="pre">context_frames</span> <span class="pre">-</span> <span class="pre">1</span></code> entries are <code class="docutils literal notranslate"><span class="pre">None</span></code>: the model cannot encode
+that little context. Recurrent families (Dreamer, PlaNet, World Models)
+filter the whole sequence in one pass; the others encode a window per
+frame, batched <code class="docutils literal notranslate"><span class="pre">chunk</span></code> windows at a time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frames</strong> (<em>Any</em>) – <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code>, as for <a class="reference internal" href="#simulusion.world_model.protocol.WorldModelBase.encode" title="simulusion.world_model.protocol.WorldModelBase.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encode()</span></code></a>.</p></li>
+<li><p><strong>actions</strong> (<em>Any</em>) – The <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">-</span> <span class="pre">1</span></code> actions between them, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>context</strong> (<em>int</em><em> | </em><em>None</em>) – Frames of history per state; <code class="docutils literal notranslate"><span class="pre">None</span></code> means all of them,
+capped at <a class="reference internal" href="#simulusion.world_model.protocol.WorldModelSpec.max_context" title="simulusion.world_model.protocol.WorldModelSpec.max_context"><code class="xref py py-attr docutils literal notranslate"><span class="pre">WorldModelSpec.max_context</span></code></a>.</p></li>
+<li><p><strong>chunk</strong> (<em>int</em>) – Windows encoded per batch.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[<em>Dict</em>[str, <em>Tensor</em>] | None]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -38581,7 +38962,55 @@ family.</p>
 </dl>
 </dd></dl>
 
-<dl class="py data" id="module-simulusion.envs.dmc">
+<dl class="py class" id="module-simulusion.envs.dmc">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.PhysicsStateSpec">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.envs.dmc.</span></span><span class="sig-name descname"><span class="pre">PhysicsStateSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qpos_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qpos_kinds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qvel_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qvel_kinds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">act_names</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dmc.html#PhysicsStateSpec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.dmc.PhysicsStateSpec" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Names and kinds of each entry of <a class="reference internal" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state" title="simulusion.envs.dmc.DeepMindControlEnv.physics_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DeepMindControlEnv.physics_state()</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">*_names</span></code> label every dimension (<code class="docutils literal notranslate"><span class="pre">&quot;rootx&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;root/qw&quot;</span></code>); <code class="docutils literal notranslate"><span class="pre">*_kinds</span></code>
+say how to treat it: <code class="docutils literal notranslate"><span class="pre">&quot;hinge&quot;</span></code> is an angle in radians, <code class="docutils literal notranslate"><span class="pre">&quot;slide&quot;</span></code> a
+linear position, <code class="docutils literal notranslate"><span class="pre">&quot;free_pos&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;free_quat&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;ball_quat&quot;</span></code> the parts
+of free and ball joints, and the <code class="docutils literal notranslate"><span class="pre">qvel</span></code> kinds mirror them as
+<code class="docutils literal notranslate"><span class="pre">&quot;hinge&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;slide&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;free_lin&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;free_ang&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;ball_ang&quot;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>qpos_names</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>qpos_kinds</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>qvel_names</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>qvel_kinds</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>act_names</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.PhysicsStateSpec.qpos_names">
+<span class="sig-name descname"><span class="pre">qpos_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.envs.dmc.PhysicsStateSpec.qpos_names" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.PhysicsStateSpec.qpos_kinds">
+<span class="sig-name descname"><span class="pre">qpos_kinds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.envs.dmc.PhysicsStateSpec.qpos_kinds" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.PhysicsStateSpec.qvel_names">
+<span class="sig-name descname"><span class="pre">qvel_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.envs.dmc.PhysicsStateSpec.qvel_names" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.PhysicsStateSpec.qvel_kinds">
+<span class="sig-name descname"><span class="pre">qvel_kinds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.envs.dmc.PhysicsStateSpec.qvel_kinds" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.PhysicsStateSpec.act_names">
+<span class="sig-name descname"><span class="pre">act_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.envs.dmc.PhysicsStateSpec.act_names" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="simulusion.envs.dmc.OBS_TYPES">
 <span class="sig-prename descclassname"><span class="pre">simulusion.envs.dmc.</span></span><span class="sig-name descname"><span class="pre">OBS_TYPES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('pixels',</span> <span class="pre">'state')</span></span><a class="headerlink" href="#simulusion.envs.dmc.OBS_TYPES" title="Link to this definition">#</a></dt>
 <dd><p>Observation types the adapter can produce.</p>
@@ -38613,6 +39042,9 @@ reported as a termination.</p>
 <li><p>Parses domain-task names (e.g., “cheetah-run” -&gt; domain=”cheetah”, task=”run”)</p></li>
 <li><p>Automatically handles special cases like “cup” -&gt; “ball_in_cup”</p></li>
 <li><p>Renders RGB images at configurable resolution</p></li>
+<li><p>Reports the true MuJoCo state (<code class="docutils literal notranslate"><span class="pre">qpos</span></code>, <code class="docutils literal notranslate"><span class="pre">qvel</span></code>, <code class="docutils literal notranslate"><span class="pre">act</span></code>) in
+<code class="docutils literal notranslate"><span class="pre">info[&quot;physics_state&quot;]</span></code>; see <a class="reference internal" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state" title="simulusion.envs.dmc.DeepMindControlEnv.physics_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">physics_state()</span></code></a> and
+<a class="reference internal" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state_spec" title="simulusion.envs.dmc.DeepMindControlEnv.physics_state_spec"><code class="xref py py-meth docutils literal notranslate"><span class="pre">physics_state_spec()</span></code></a></p></li>
 </ul>
 </dd>
 </dl>
@@ -38681,6 +39113,34 @@ domains, 2 for quadruped.</p></li>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.DeepMindControlEnv.physics_state">
+<span class="sig-name descname"><span class="pre">physics_state</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dmc.html#DeepMindControlEnv.physics_state"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state" title="Link to this definition">#</a></dt>
+<dd><p>The simulator’s current state as float32 copies.</p>
+<p><code class="docutils literal notranslate"><span class="pre">qpos</span></code> holds generalized positions, <code class="docutils literal notranslate"><span class="pre">qvel</span></code> velocities and <code class="docutils literal notranslate"><span class="pre">act</span></code>
+actuator activations (empty for most suite domains). Unlike the task
+observations, these are the quantities the dynamics evolve, so they are
+the ground truth for probing what a world model’s latent recovers.
+<a class="reference internal" href="#simulusion.envs.dmc.DeepMindControlEnv.step" title="simulusion.envs.dmc.DeepMindControlEnv.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code></a> returns the same dict in <code class="docutils literal notranslate"><span class="pre">info[&quot;physics_state&quot;]</span></code>; call
+this after <a class="reference internal" href="#simulusion.envs.dmc.DeepMindControlEnv.reset" title="simulusion.envs.dmc.DeepMindControlEnv.reset"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reset()</span></code></a> for the initial state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>ndarray</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.envs.dmc.DeepMindControlEnv.physics_state_spec">
+<span class="sig-name descname"><span class="pre">physics_state_spec</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dmc.html#DeepMindControlEnv.physics_state_spec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state_spec" title="Link to this definition">#</a></dt>
+<dd><p>Name and kind of every dimension of <a class="reference internal" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state" title="simulusion.envs.dmc.DeepMindControlEnv.physics_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">physics_state()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#simulusion.envs.dmc.PhysicsStateSpec" title="simulusion.envs.dmc.PhysicsStateSpec"><em>PhysicsStateSpec</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -44503,7 +44963,7 @@ along the batch dimension.</p>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Genie: Generative Interactive Environment</p>
+        <p class="prev-next-title">Genie in PyTorch: Generative Interactive Environments</p>
       </div>
     </a>
     <a class="right-next"
@@ -44573,6 +45033,7 @@ along the batch dimension.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.export_any"><code class="docutils literal notranslate"><span class="pre">export_any()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.export_model"><code class="docutils literal notranslate"><span class="pre">export_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.load_exported"><code class="docutils literal notranslate"><span class="pre">load_exported()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.torchscript_available"><code class="docutils literal notranslate"><span class="pre">torchscript_available()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.export.verify_export"><code class="docutils literal notranslate"><span class="pre">verify_export()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.inference.runtime.InferenceModel"><code class="docutils literal notranslate"><span class="pre">InferenceModel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.inference.runtime.InferenceModel.device"><code class="docutils literal notranslate"><span class="pre">InferenceModel.device</span></code></a></li>
@@ -44712,6 +45173,7 @@ along the batch dimension.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.WorldModelBase.spec"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.spec</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.WorldModelBase.device"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.device</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.WorldModelBase.encode"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.encode()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.WorldModelBase.encode_steps"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.encode_steps()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.WorldModelBase.step"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.step()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.WorldModelBase.decode"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.decode()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.WorldModelBase.rollout"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.rollout()</span></code></a></li>
@@ -44776,6 +45238,7 @@ along the batch dimension.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.protocol.WorldModelBase.spec"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.spec</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.protocol.WorldModelBase.device"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.device</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.protocol.WorldModelBase.encode"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.encode()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.protocol.WorldModelBase.encode_steps"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.encode_steps()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.protocol.WorldModelBase.step"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.step()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.protocol.WorldModelBase.decode"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.decode()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.world_model.protocol.WorldModelBase.rollout"><code class="docutils literal notranslate"><span class="pre">WorldModelBase.rollout()</span></code></a></li>
@@ -46369,6 +46832,14 @@ along the batch dimension.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#datasets-environments-and-transforms">Datasets, environments, and transforms</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#environment-adapters">Environment adapters</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.PhysicsStateSpec"><code class="docutils literal notranslate"><span class="pre">PhysicsStateSpec</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.PhysicsStateSpec.qpos_names"><code class="docutils literal notranslate"><span class="pre">PhysicsStateSpec.qpos_names</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.PhysicsStateSpec.qpos_kinds"><code class="docutils literal notranslate"><span class="pre">PhysicsStateSpec.qpos_kinds</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.PhysicsStateSpec.qvel_names"><code class="docutils literal notranslate"><span class="pre">PhysicsStateSpec.qvel_names</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.PhysicsStateSpec.qvel_kinds"><code class="docutils literal notranslate"><span class="pre">PhysicsStateSpec.qvel_kinds</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.PhysicsStateSpec.act_names"><code class="docutils literal notranslate"><span class="pre">PhysicsStateSpec.act_names</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.OBS_TYPES"><code class="docutils literal notranslate"><span class="pre">OBS_TYPES</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv.obs_type"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.obs_type</span></code></a></li>
@@ -46376,6 +46847,8 @@ along the batch dimension.</p>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv.action_space"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.action_space</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv.step"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.step()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv.reset"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.reset()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.physics_state()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv.physics_state_spec"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.physics_state_spec()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.dmc.DeepMindControlEnv.render"><code class="docutils literal notranslate"><span class="pre">DeepMindControlEnv.render()</span></code></a></li>
 </ul>
 </li>
