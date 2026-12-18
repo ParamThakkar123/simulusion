@@ -688,9 +688,11 @@ window.runMermaid = runMermaid;</script>
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api_reference.html#simulusion.agents.planning.PlanningAgent.act">act() (simulusion.agents.planning.PlanningAgent method)</a>
+      <li><a href="api_reference.html#simulusion.agents.planning.GoalPlanningAgent.act">act() (simulusion.agents.planning.GoalPlanningAgent method)</a>
 
       <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.PlanningAgent.act">(simulusion.agents.planning.PlanningAgent method)</a>
+</li>
         <li><a href="api_reference.html#simulusion.controller.iris_policy.IRISPolicy.act">(simulusion.controller.iris_policy.IRISPolicy method)</a>
 </li>
         <li><a href="api_reference.html#simulusion.inference.steppers.DreamerStepper.act">(simulusion.inference.steppers.DreamerStepper method)</a>
@@ -852,14 +854,14 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api_reference.html#simulusion.configs.iris_config.IRISConfig.actor_layers">actor_layers (simulusion.configs.iris_config.IRISConfig attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.configs.dreamer_config.DreamerConfig.actor_learning_rate">actor_learning_rate (simulusion.configs.dreamer_config.DreamerConfig attribute)</a>
 
       <ul>
         <li><a href="api_reference.html#simulusion.configs.iris_config.IRISConfig.actor_learning_rate">(simulusion.configs.iris_config.IRISConfig attribute)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.models.dreamer.Dreamer.actor_loss">actor_loss() (simulusion.models.dreamer.Dreamer method)</a>
 </li>
       <li><a href="api_reference.html#simulusion.configs.diamond_config.DiamondConfig.actor_lstm_dim">actor_lstm_dim (simulusion.configs.diamond_config.DiamondConfig attribute)</a>
@@ -1147,7 +1149,11 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li><a href="api_reference.html#simulusion.agents.planning.CEMPlanner.candidates">candidates (simulusion.agents.planning.CEMPlanner attribute)</a>
+
+      <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.GoalCEMPlanner.candidates">(simulusion.agents.planning.GoalCEMPlanner attribute)</a>
 </li>
+      </ul></li>
       <li><a href="api_reference.html#simulusion.configs.dit_config.canonical_dit_key">canonical_dit_key() (in module simulusion.configs.dit_config)</a>
 </li>
       <li><a href="api_reference.html#simulusion.models.iris_transformer.CausalSelfAttention">CausalSelfAttention (class in simulusion.models.iris_transformer)</a>
@@ -1749,7 +1755,11 @@ window.runMermaid = runMermaid;</script>
       <li><a href="api_reference.html#simulusion.datasets.nuplan.NuPlanSample.ego_past">ego_past (simulusion.datasets.nuplan.NuPlanSample attribute)</a>
 </li>
       <li><a href="api_reference.html#simulusion.agents.planning.CEMPlanner.elites">elites (simulusion.agents.planning.CEMPlanner attribute)</a>
+
+      <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.GoalCEMPlanner.elites">(simulusion.agents.planning.GoalCEMPlanner attribute)</a>
 </li>
+      </ul></li>
       <li><a href="api_reference.html#simulusion.configs.dit_config.DiTConfig.EMA">EMA (simulusion.configs.dit_config.DiTConfig attribute)</a>
 </li>
       <li><a href="api_reference.html#simulusion.configs.jepa_config.JEPAConfig.ema">ema (simulusion.configs.jepa_config.JEPAConfig attribute)</a>
@@ -2402,8 +2412,6 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api_reference.html#simulusion.models.diffusion.actor_critic.ActorCriticNetwork.get_hidden_size">get_hidden_size() (simulusion.models.diffusion.actor_critic.ActorCriticNetwork method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.datasets.tinyworlds.TinyWorldsDataset.get_info">get_info() (simulusion.datasets.tinyworlds.TinyWorldsDataset method)</a>
 </li>
       <li><a href="api_reference.html#simulusion.models.mdrnn.MDRNN.get_init_hidden">get_init_hidden() (simulusion.models.mdrnn.MDRNN method)</a>
@@ -2412,6 +2420,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api_reference.html#simulusion.models.mdrnn.MDRNNCell.get_init_hidden">(simulusion.models.mdrnn.MDRNNCell method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.models.rssm.RecurrentStateSpaceModel.get_init_state">get_init_state() (simulusion.models.rssm.RecurrentStateSpaceModel method)</a>
 </li>
       <li><a href="api_reference.html#simulusion.models.vit.VisionTransformer.get_intermediate_layers">get_intermediate_layers() (simulusion.models.vit.VisionTransformer method)</a>
@@ -2447,6 +2457,12 @@ window.runMermaid = runMermaid;</script>
       <li><a href="api_reference.html#simulusion.configs.wm_config.WMMDNRNNConfig.gmm_components">gmm_components (simulusion.configs.wm_config.WMMDNRNNConfig attribute)</a>
 </li>
       <li><a href="api_reference.html#simulusion.losses.gmm_loss.gmm_loss">gmm_loss() (in module simulusion.losses.gmm_loss)</a>
+</li>
+      <li><a href="api_reference.html#simulusion.agents.planning.GoalPlanningAgent.goal">goal (simulusion.agents.planning.GoalPlanningAgent attribute)</a>
+</li>
+      <li><a href="api_reference.html#simulusion.agents.planning.GoalCEMPlanner">GoalCEMPlanner (class in simulusion.agents.planning)</a>
+</li>
+      <li><a href="api_reference.html#simulusion.agents.planning.GoalPlanningAgent">GoalPlanningAgent (class in simulusion.agents.planning)</a>
 </li>
       <li><a href="api_reference.html#simulusion.models.iris_transformer.IRISTransformer.gpt_blocks">gpt_blocks() (simulusion.models.iris_transformer.IRISTransformer method)</a>
 </li>
@@ -2504,10 +2520,10 @@ window.runMermaid = runMermaid;</script>
       </ul></li>
       <li><a href="api_reference.html#simulusion.datasets.video_datasets.HDF5Dataset">HDF5Dataset (class in simulusion.datasets.video_datasets)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.configs.dit_config.DiTConfig.HEADS">HEADS (simulusion.configs.dit_config.DiTConfig attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.configs.wm_config.WMVAEConfig.height">height (simulusion.configs.wm_config.WMVAEConfig attribute)</a>
 </li>
       <li><a href="api_reference.html#simulusion.configs.wm_config.WMControllerConfig.hidden_size">hidden_size (simulusion.configs.wm_config.WMControllerConfig attribute)</a>
@@ -2523,7 +2539,11 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li><a href="api_reference.html#simulusion.agents.planning.CEMPlanner.horizon">horizon (simulusion.agents.planning.CEMPlanner attribute)</a>
+
+      <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.GoalCEMPlanner.horizon">(simulusion.agents.planning.GoalCEMPlanner attribute)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -2685,7 +2705,11 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li><a href="api_reference.html#simulusion.agents.planning.CEMPlanner.init_std">init_std (simulusion.agents.planning.CEMPlanner attribute)</a>
+
+      <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.GoalCEMPlanner.init_std">(simulusion.agents.planning.GoalCEMPlanner attribute)</a>
 </li>
+      </ul></li>
       <li><a href="api_reference.html#simulusion.inference.quantize.Int8WeightOnlyLinear">Int8WeightOnlyLinear (class in simulusion.inference.quantize)</a>
 </li>
       <li><a href="api_reference.html#simulusion.models.vit.VisionTransformer.interpolate_pos_encoding">interpolate_pos_encoding() (simulusion.models.vit.VisionTransformer method)</a>
@@ -2735,6 +2759,8 @@ window.runMermaid = runMermaid;</script>
       <li><a href="api_reference.html#simulusion.agents.planning.CEMPlanner.iterations">iterations (simulusion.agents.planning.CEMPlanner attribute)</a>
 
       <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.GoalCEMPlanner.iterations">(simulusion.agents.planning.GoalCEMPlanner attribute)</a>
+</li>
         <li><a href="api_reference.html#simulusion.inference.benchmark.LatencyReport.iterations">(simulusion.inference.benchmark.LatencyReport attribute)</a>
 </li>
         <li><a href="api_reference.html#simulusion.training.trainer.TrainResult.iterations">(simulusion.training.trainer.TrainResult attribute)</a>
@@ -3857,10 +3883,10 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api_reference.html#simulusion.envs.dmc.DeepMindControlEnv.physics_state_spec">physics_state_spec() (simulusion.envs.dmc.DeepMindControlEnv method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.envs.dmc.PhysicsStateSpec">PhysicsStateSpec (class in simulusion.envs.dmc)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api_reference.html#simulusion.configs.jepa_config.JEPAConfig.pin_mem">pin_mem (simulusion.configs.jepa_config.JEPAConfig attribute)</a>
 </li>
       <li><a href="api_reference.html#simulusion.configs.diamond_config.DiamondConfig.pin_memory">pin_memory (simulusion.configs.diamond_config.DiamondConfig attribute)</a>
@@ -3870,7 +3896,11 @@ window.runMermaid = runMermaid;</script>
 </li>
       </ul></li>
       <li><a href="api_reference.html#simulusion.agents.planning.CEMPlanner.plan">plan() (simulusion.agents.planning.CEMPlanner method)</a>
+
+      <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.GoalCEMPlanner.plan">(simulusion.agents.planning.GoalCEMPlanner method)</a>
 </li>
+      </ul></li>
       <li><a href="api_reference.html#simulusion.models.planet.Planet">Planet (class in simulusion.models.planet)</a>
 </li>
       <li><a href="api_reference.html#simulusion.world_model.planet.PlanetWorldModel">PlanetWorldModel (class in simulusion.world_model.planet)</a>
@@ -4047,9 +4077,11 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="api_reference.html#simulusion.models.diffusion.diamond_diffusion.ResBlock">ResBlock (class in simulusion.models.diffusion.diamond_diffusion)</a>
 </li>
-      <li><a href="api_reference.html#simulusion.agents.planning.PlanningAgent.reset">reset() (simulusion.agents.planning.PlanningAgent method)</a>
+      <li><a href="api_reference.html#simulusion.agents.planning.GoalPlanningAgent.reset">reset() (simulusion.agents.planning.GoalPlanningAgent method)</a>
 
       <ul>
+        <li><a href="api_reference.html#simulusion.agents.planning.PlanningAgent.reset">(simulusion.agents.planning.PlanningAgent method)</a>
+</li>
         <li><a href="api_reference.html#simulusion.controller.rssm_policy.RSSMPolicy.reset">(simulusion.controller.rssm_policy.RSSMPolicy method)</a>
 </li>
         <li><a href="api_reference.html#simulusion.envs.diamond_atari.DiamondAtariWrapper.reset">(simulusion.envs.diamond_atari.DiamondAtariWrapper method)</a>
@@ -4247,6 +4279,8 @@ window.runMermaid = runMermaid;</script>
       </ul></li>
       <li><a href="api_reference.html#simulusion.agents.planning.run_episode">run_episode() (in module simulusion.agents.planning)</a>
 </li>
+      <li><a href="api_reference.html#simulusion.agents.planning.run_goal_episode">run_goal_episode() (in module simulusion.agents.planning)</a>
+</li>
       <li><a href="api_reference.html#simulusion.training.trainer.TrainerConfig.run_name">run_name (simulusion.training.trainer.TrainerConfig attribute)</a>
 </li>
       <li><a href="api_reference.html#simulusion.training.run.run_training">run_training() (in module simulusion.training.run)</a>
@@ -4419,6 +4453,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="api_reference.html#simulusion.datasets.wm_dataset.SequenceDataset">(class in simulusion.datasets.wm_dataset)</a>
 </li>
       </ul></li>
+      <li><a href="api_reference.html#simulusion.agents.planning.GoalPlanningAgent.set_goal">set_goal() (simulusion.agents.planning.GoalPlanningAgent method)</a>
+</li>
       <li><a href="api_reference.html#simulusion.models.dreamer.Dreamer.set_precision">set_precision() (simulusion.models.dreamer.Dreamer method)</a>
 
       <ul>

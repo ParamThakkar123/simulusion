@@ -811,6 +811,13 @@ window.runMermaid = runMermaid;</script>
         <span class="n">description</span><span class="o">=</span><span class="s2">"Diffusion Transformer (DiT) image denoising model."</span><span class="p">,</span>
         <span class="n">aliases</span><span class="o">=</span><span class="p">(</span><span class="s2">"diffusion-transformer"</span><span class="p">,</span> <span class="s2">"diffusion_transformer"</span><span class="p">),</span>
     <span class="p">),</span>
+    <span class="s2">"lewm"</span><span class="p">:</span> <span class="n">ModelSpec</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"lewm"</span><span class="p">,</span>
+        <span class="n">import_path</span><span class="o">=</span><span class="s2">"simulusion.models.lewm:LeWM"</span><span class="p">,</span>
+        <span class="n">config_path</span><span class="o">=</span><span class="s2">"simulusion.configs.lewm_config:LeWMConfig"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"LeWorldModel: JEPA world model trained end to end from pixels with SIGReg."</span><span class="p">,</span>
+        <span class="n">aliases</span><span class="o">=</span><span class="p">(</span><span class="s2">"leworldmodel"</span><span class="p">,</span> <span class="s2">"le-wm"</span><span class="p">),</span>
+    <span class="p">),</span>
     <span class="s2">"modular-rssm"</span><span class="p">:</span> <span class="n">ModelSpec</span><span class="p">(</span>
         <span class="n">name</span><span class="o">=</span><span class="s2">"modular-rssm"</span><span class="p">,</span>
         <span class="n">import_path</span><span class="o">=</span><span class="s2">"simulusion.models.modular_rssm:create_modular_rssm"</span><span class="p">,</span>

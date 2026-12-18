@@ -710,11 +710,14 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">``diamond``               :class:`DiamondWorldModel`</span>
 <span class="sd">``genie``                 :class:`GenieWorldModel` (latent actions)</span>
 <span class="sd">``world-models``          :class:`MDRNNWorldModel` (ConvVAE + MDN-RNN)</span>
+<span class="sd">``lewm``                  :class:`LeWMWorldModel` (JEPA latents, no decoder)</span>
 <span class="sd">========================  =================================================</span>
 
-<span class="sd">JEPA and DiT are not world models in this sense: I-JEPA learns image</span>
+<span class="sd">I-JEPA and DiT are not world models in this sense: I-JEPA learns image</span>
 <span class="sd">representations without actions, and DiT generates images from a class</span>
 <span class="sd">label, so neither predicts what an action does. They have no adapter.</span>
+<span class="sd">LeWM is a JEPA too, but an action-conditioned one: it predicts the next</span>
+<span class="sd">frame's embedding from the action, so it is a world model (``lewm``).</span>
 
 <span class="sd">The protocol covers the model, not the agent: policies, planners and</span>
 <span class="sd">trainers stay with each family. Steppers</span>
@@ -746,6 +749,7 @@ window.runMermaid = runMermaid;</script>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.genie</span><span class="w"> </span><span class="kn">import</span> <span class="n">GenieWorldModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.iris</span><span class="w"> </span><span class="kn">import</span> <span class="n">IRISTokenWorldModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.planet</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlanetWorldModel</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.lewm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LeWMWorldModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.vae_mdrnn</span><span class="w"> </span><span class="kn">import</span> <span class="n">MDRNNWorldModel</span>
 
 <span class="n">_FAMILIES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
@@ -755,6 +759,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"diamond"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.diamond"</span><span class="p">,</span> <span class="s2">"DiamondWorldModel"</span><span class="p">),</span>
     <span class="s2">"genie"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.genie"</span><span class="p">,</span> <span class="s2">"GenieWorldModel"</span><span class="p">),</span>
     <span class="s2">"world-models"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.vae_mdrnn"</span><span class="p">,</span> <span class="s2">"MDRNNWorldModel"</span><span class="p">),</span>
+    <span class="s2">"lewm"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.lewm"</span><span class="p">,</span> <span class="s2">"LeWMWorldModel"</span><span class="p">),</span>
 <span class="p">}</span>
 
 <span class="c1">#: Accepted spellings of each family name.</span>
@@ -764,6 +769,8 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"dreamer-v2"</span><span class="p">:</span> <span class="s2">"dreamer"</span><span class="p">,</span>
     <span class="s2">"dreamerv2"</span><span class="p">:</span> <span class="s2">"dreamer"</span><span class="p">,</span>
     <span class="s2">"worldmodels"</span><span class="p">:</span> <span class="s2">"world-models"</span><span class="p">,</span>
+    <span class="s2">"leworldmodel"</span><span class="p">:</span> <span class="s2">"lewm"</span><span class="p">,</span>
+    <span class="s2">"le-wm"</span><span class="p">:</span> <span class="s2">"lewm"</span><span class="p">,</span>
     <span class="s2">"vae-mdrnn"</span><span class="p">:</span> <span class="s2">"world-models"</span><span class="p">,</span>
     <span class="s2">"mdrnn"</span><span class="p">:</span> <span class="s2">"world-models"</span><span class="p">,</span>
 <span class="p">}</span>
@@ -867,6 +874,8 @@ window.runMermaid = runMermaid;</script>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no world model adapter: </span><span class="si">{</span><span class="n">_NOT_WORLD_MODELS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s2">, so "</span>
             <span class="s2">"it does not predict what an action does."</span>
         <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"sigreg"</span><span class="p">,</span> <span class="s2">"predictor"</span><span class="p">,</span> <span class="s2">"action_encoder"</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="s2">"lewm"</span>
     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"video_tokenizer"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"dynamics_model"</span><span class="p">):</span>
         <span class="k">return</span> <span class="s2">"genie"</span>
     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"diffusion_model"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"sampler"</span><span class="p">):</span>
@@ -902,6 +911,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"DreamerWorldModel"</span><span class="p">,</span>
     <span class="s2">"GenieWorldModel"</span><span class="p">,</span>
     <span class="s2">"IRISTokenWorldModel"</span><span class="p">,</span>
+    <span class="s2">"LeWMWorldModel"</span><span class="p">,</span>
     <span class="s2">"MDRNNWorldModel"</span><span class="p">,</span>
     <span class="s2">"PlanetWorldModel"</span><span class="p">,</span>
     <span class="s2">"Rollout"</span><span class="p">,</span>
