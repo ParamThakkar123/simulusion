@@ -705,6 +705,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">========================  =================================================</span>
 <span class="sd">``dreamer``               :class:`DreamerWorldModel` (Dreamer V1 and V2)</span>
+<span class="sd">``dreamer-v3``            :class:`DreamerV3WorldModel`</span>
 <span class="sd">``planet``                :class:`PlanetWorldModel`</span>
 <span class="sd">``iris``                  :class:`IRISTokenWorldModel`</span>
 <span class="sd">``diamond``               :class:`DiamondWorldModel`</span>
@@ -746,6 +747,7 @@ window.runMermaid = runMermaid;</script>
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.diamond</span><span class="w"> </span><span class="kn">import</span> <span class="n">DiamondWorldModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.dreamer</span><span class="w"> </span><span class="kn">import</span> <span class="n">DreamerWorldModel</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.dreamer_v3</span><span class="w"> </span><span class="kn">import</span> <span class="n">DreamerV3WorldModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.genie</span><span class="w"> </span><span class="kn">import</span> <span class="n">GenieWorldModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.iris</span><span class="w"> </span><span class="kn">import</span> <span class="n">IRISTokenWorldModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.planet</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlanetWorldModel</span>
@@ -754,6 +756,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">_FAMILIES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"dreamer"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.dreamer"</span><span class="p">,</span> <span class="s2">"DreamerWorldModel"</span><span class="p">),</span>
+    <span class="s2">"dreamer-v3"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.dreamer_v3"</span><span class="p">,</span> <span class="s2">"DreamerV3WorldModel"</span><span class="p">),</span>
     <span class="s2">"planet"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.planet"</span><span class="p">,</span> <span class="s2">"PlanetWorldModel"</span><span class="p">),</span>
     <span class="s2">"iris"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.iris"</span><span class="p">,</span> <span class="s2">"IRISTokenWorldModel"</span><span class="p">),</span>
     <span class="s2">"diamond"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simulusion.world_model.diamond"</span><span class="p">,</span> <span class="s2">"DiamondWorldModel"</span><span class="p">),</span>
@@ -768,6 +771,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"dreamerv1"</span><span class="p">:</span> <span class="s2">"dreamer"</span><span class="p">,</span>
     <span class="s2">"dreamer-v2"</span><span class="p">:</span> <span class="s2">"dreamer"</span><span class="p">,</span>
     <span class="s2">"dreamerv2"</span><span class="p">:</span> <span class="s2">"dreamer"</span><span class="p">,</span>
+    <span class="s2">"dreamerv3"</span><span class="p">:</span> <span class="s2">"dreamer-v3"</span><span class="p">,</span>
     <span class="s2">"worldmodels"</span><span class="p">:</span> <span class="s2">"world-models"</span><span class="p">,</span>
     <span class="s2">"leworldmodel"</span><span class="p">:</span> <span class="s2">"lewm"</span><span class="p">,</span>
     <span class="s2">"le-wm"</span><span class="p">:</span> <span class="s2">"lewm"</span><span class="p">,</span>
@@ -816,6 +820,7 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Wrap a trained model of any supported family as a :class:`WorldModel`.</span>
 
 <span class="sd">    Accepts the agent or the bare model: a ``Dreamer``/``DreamerAgent``,</span>
+<span class="sd">    ``DreamerV3``/``DreamerV3Agent``,</span>
 <span class="sd">    ``Planet`` or its RSSM, ``IRISAgent``, ``DiamondAgent``, ``Genie``, or a</span>
 <span class="sd">    ``(ConvVAE, MDRNN)`` pair. Something that already implements</span>
 <span class="sd">    :class:`WorldModel` is returned as is. Extra arguments go to the family's</span>
@@ -883,6 +888,9 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"transformer"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"forward_actor_critic"</span><span class="p">):</span>
         <span class="k">return</span> <span class="s2">"iris"</span>
     <span class="n">inner</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"dreamer"</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+    <span class="c1"># Before V1/V2: a DreamerV3 has their attributes too.</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">inner</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rssm"</span><span class="p">,</span> <span class="s2">"continue_model"</span><span class="p">,</span> <span class="s2">"obs_space"</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="s2">"dreamer-v3"</span>
     <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">inner</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"rssm"</span><span class="p">,</span> <span class="s2">"obs_encoder"</span><span class="p">,</span> <span class="s2">"actor"</span><span class="p">)):</span>
         <span class="k">return</span> <span class="s2">"dreamer"</span>
     <span class="n">rssm</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"rssm"</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
@@ -908,6 +916,7 @@ window.runMermaid = runMermaid;</script>
 <span class="n">__all__</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"ActionSpec"</span><span class="p">,</span>
     <span class="s2">"DiamondWorldModel"</span><span class="p">,</span>
+    <span class="s2">"DreamerV3WorldModel"</span><span class="p">,</span>
     <span class="s2">"DreamerWorldModel"</span><span class="p">,</span>
     <span class="s2">"GenieWorldModel"</span><span class="p">,</span>
     <span class="s2">"IRISTokenWorldModel"</span><span class="p">,</span>

@@ -6436,6 +6436,21 @@ already ends an episode.</p>
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">observation_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/memory/dreamer_v3_memory.html#DreamerV3ReplayBuffer.observation_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The stored observations of one input, <code class="docutils literal notranslate"><span class="pre">(size,</span> <span class="pre">*shape)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>key</strong> (<em>str</em><em> | </em><em>None</em>) – The input to return, as in <code class="docutils literal notranslate"><span class="pre">obs_shape</span></code>. May be omitted when
+the buffer stores a single input.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">can_sample</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span></dt>
@@ -16044,6 +16059,7 @@ same state differ unless the RNG is reseeded.</p></li>
 <span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">as_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#as_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Wrap a trained model of any supported family as a <code class="xref py py-class docutils literal notranslate"><span class="pre">WorldModel</span></code>.</p>
 <p>Accepts the agent or the bare model: a <code class="docutils literal notranslate"><span class="pre">Dreamer</span></code>/<code class="docutils literal notranslate"><span class="pre">DreamerAgent</span></code>,
+<code class="docutils literal notranslate"><span class="pre">DreamerV3</span></code>/<code class="docutils literal notranslate"><span class="pre">DreamerV3Agent</span></code>,
 <code class="docutils literal notranslate"><span class="pre">Planet</span></code> or its RSSM, <code class="docutils literal notranslate"><span class="pre">IRISAgent</span></code>, <code class="docutils literal notranslate"><span class="pre">DiamondAgent</span></code>, <code class="docutils literal notranslate"><span class="pre">Genie</span></code>, or a
 <code class="docutils literal notranslate"><span class="pre">(ConvVAE,</span> <span class="pre">MDRNN)</span></code> pair. Something that already implements
 <code class="xref py py-class docutils literal notranslate"><span class="pre">WorldModel</span></code> is returned as is. Extra arguments go to the family’s
@@ -19209,22 +19225,25 @@ shared by every family. Supported families:</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dreamer</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">DreamerWorldModel</span></code> (Dreamer V1 and V2)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">planet</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dreamer-v3</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">DreamerV3WorldModel</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">planet</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">PlanetWorldModel</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iris</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iris</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">IRISTokenWorldModel</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">diamond</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">diamond</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">DiamondWorldModel</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">genie</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">genie</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">GenieWorldModel</span></code> (latent actions)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">world-models</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">world-models</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">MDRNNWorldModel</span></code> (ConvVAE + MDN-RNN)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lewm</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lewm</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">LeWMWorldModel</span></code> (JEPA latents, no decoder)</p></td>
 </tr>
 </tbody>
@@ -19772,6 +19791,7 @@ same state differ unless the RNG is reseeded.</p></li>
 <span class="sig-prename descclassname"><span class="pre">simulusion.world_model.</span></span><span class="sig-name descname"><span class="pre">as_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#as_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.as_world_model" title="Link to this definition">#</a></dt>
 <dd><p>Wrap a trained model of any supported family as a <a class="reference internal" href="#simulusion.world_model.WorldModel" title="simulusion.world_model.WorldModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorldModel</span></code></a>.</p>
 <p>Accepts the agent or the bare model: a <code class="docutils literal notranslate"><span class="pre">Dreamer</span></code>/<code class="docutils literal notranslate"><span class="pre">DreamerAgent</span></code>,
+<code class="docutils literal notranslate"><span class="pre">DreamerV3</span></code>/<code class="docutils literal notranslate"><span class="pre">DreamerV3Agent</span></code>,
 <code class="docutils literal notranslate"><span class="pre">Planet</span></code> or its RSSM, <code class="docutils literal notranslate"><span class="pre">IRISAgent</span></code>, <code class="docutils literal notranslate"><span class="pre">DiamondAgent</span></code>, <code class="docutils literal notranslate"><span class="pre">Genie</span></code>, or a
 <code class="docutils literal notranslate"><span class="pre">(ConvVAE,</span> <span class="pre">MDRNN)</span></code> pair. Something that already implements
 <a class="reference internal" href="#simulusion.world_model.WorldModel" title="simulusion.world_model.WorldModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorldModel</span></code></a> is returned as is. Extra arguments go to the family’s
@@ -21875,10 +21895,13 @@ length (its model’s context) when <code class="docutils literal notranslate"><
 
 <dl class="py function">
 <dt class="sig sig-object py" id="simulusion.training.tasks.common.replay_clips">
-<span class="sig-prename descclassname"><span class="pre">simulusion.training.tasks.common.</span></span><span class="sig-name descname"><span class="pre">replay_clips</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">reward_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/tasks/common.html#replay_clips"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.tasks.common.replay_clips" title="Link to this definition">#</a></dt>
-<dd><p>The newest clips of a Dreamer or IRIS replay buffer.</p>
-<p>Row <code class="docutils literal notranslate"><span class="pre">t</span></code> of these buffers holds a frame, the action taken there and the
-reward it earned.</p>
+<span class="sig-prename descclassname"><span class="pre">simulusion.training.tasks.common.</span></span><span class="sig-name descname"><span class="pre">replay_clips</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">reward_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/tasks/common.html#replay_clips"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.tasks.common.replay_clips" title="Link to this definition">#</a></dt>
+<dd><p>The newest clips of a Dreamer, DreamerV3 or IRIS replay buffer.</p>
+<p>Row <code class="docutils literal notranslate"><span class="pre">t</span></code> of the Dreamer and IRIS buffers holds a frame, the action taken
+there and the reward it earned. Row <code class="docutils literal notranslate"><span class="pre">t</span></code> of DreamerV3’s holds a frame with
+the action that led to it and the reward earned on the way, so its clips
+take those from the next row. <code class="docutils literal notranslate"><span class="pre">obs_key</span></code> names the input to cut frames
+from when a DreamerV3 buffer stores several.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -21886,6 +21909,7 @@ reward it earned.</p>
 <li><p><strong>count</strong> (<em>int</em>)</p></li>
 <li><p><strong>length</strong> (<em>int</em>)</p></li>
 <li><p><strong>reward_scale</strong> (<em>float</em>)</p></li>
+<li><p><strong>obs_key</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
