@@ -1871,6 +1871,736 @@ and delegates execution to the JEPA training entrypoint.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">LeWM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#simulusion.export.ExportableAgentMixin" title="simulusion.export.ExportableAgentMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportableAgentMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>LeWorldModel: encoder, projector, action embedder, predictor, SIGReg.</p>
+<p>Frames are float in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>; they are resized to <code class="docutils literal notranslate"><span class="pre">config.img_size</span></code>
+and normalized with ImageNet statistics here. Actions are raw environment
+actions, frame-skipped into blocks of <code class="docutils literal notranslate"><span class="pre">config.frameskip</span></code> (so one step’s
+action has <code class="docutils literal notranslate"><span class="pre">frameskip</span> <span class="pre">*</span> <span class="pre">action_dim</span></code> values) and z-scored with
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">action_mean</span></code> / <code class="xref py py-attr docutils literal notranslate"><span class="pre">action_std</span></code>, which training fills from the
+dataset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<em>Any</em>) – A <code class="xref py py-class docutils literal notranslate"><span class="pre">LeWMConfig</span></code>.</p></li>
+<li><p><strong>action_dim</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Dimensions of one raw environment action.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">pixel_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">pixel_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">action_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">action_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">action_block_dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">frameskip</span> <span class="pre">*</span> <span class="pre">action_dim</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Values in one step’s action</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">set_action_stats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.set_action_stats"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Set the z-score statistics of one raw action, <code class="docutils literal notranslate"><span class="pre">(action_dim,)</span></code> each.</p>
+<p>They are tiled over the frame-skip block.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mean</strong> (<em>Tensor</em>)</p></li>
+<li><p><strong>std</strong> (<em>Tensor</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">normalize_actions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.normalize_actions"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Raw action blocks -&gt; z-scored; NaN (episode padding) becomes 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>actions</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">denormalize_actions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.denormalize_actions"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>actions</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">preprocess</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.preprocess"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> frames in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> -&gt; resized and normalized.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>frames</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.encode"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> frames in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code> embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>frames</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">embed_actions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.embed_actions"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Raw <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">frameskip</span> <span class="pre">*</span> <span class="pre">action_dim)</span></code> action blocks -&gt; <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>actions</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">embeddings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.predict"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code> embeddings and raw action blocks -&gt; next embeddings <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>embeddings</strong> (<em>Tensor</em>)</p></li>
+<li><p><strong>actions</strong> (<em>Tensor</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.loss"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The LeWM objective on frame-skipped windows (Algorithm 1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frames</strong> (<em>Tensor</em>) – <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">history</span> <span class="pre">+</span> <span class="pre">num_preds,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>.</p></li>
+<li><p><strong>actions</strong> (<em>Tensor</em>) – <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">&gt;=</span> <span class="pre">history,</span> <span class="pre">frameskip</span> <span class="pre">*</span> <span class="pre">action_dim)</span></code> raw action
+blocks; <code class="docutils literal notranslate"><span class="pre">actions[:,</span> <span class="pre">t]</span></code> is taken at frame <code class="docutils literal notranslate"><span class="pre">t</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">loss</span></code>, <code class="docutils literal notranslate"><span class="pre">pred_loss</span></code> and <code class="docutils literal notranslate"><span class="pre">sigreg_loss</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>Tensor</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">rollout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">embeddings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">future_actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.rollout"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Predict ahead autoregressively, as the planner does.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>embeddings</strong> (<em>Tensor</em>) – <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code> context embeddings.</p></li>
+<li><p><strong>actions</strong> (<em>Tensor</em>) – <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">A)</span></code> raw action blocks taken at the context
+frames (the last one leads to the first prediction).</p></li>
+<li><p><strong>future_actions</strong> (<em>Tensor</em>) – <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">H,</span> <span class="pre">A)</span></code>: the actions after that.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the context, then one predicted embedding per
+action in <code class="docutils literal notranslate"><span class="pre">actions[:,</span> <span class="pre">-1]</span></code> and <code class="docutils literal notranslate"><span class="pre">future_actions</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T</span> <span class="pre">+</span> <span class="pre">H</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">D)</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">LeWMConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">224</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">14</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoder_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">192</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoder_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoder_heads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embed_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">192</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">projector_hidden_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2048</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frameskip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_smoothed_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_mlp_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">history_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_preds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predictor_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predictor_heads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">16</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predictor_dim_head</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predictor_mlp_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2048</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predictor_dropout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predictor_emb_dropout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigreg_weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigreg_num_proj</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigreg_knots</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">17</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigreg_t_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5e-05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_decay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warmup_fraction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_clip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">128</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epochs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_stats_episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plan_horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plan_samples</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plan_iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plan_elites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plan_init_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/configs/lewm_config.html#LeWMConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">SerializableConfigMixin</span></code></p>
+<p>Architecture, objective, optimization and planning of LeWM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>img_size</strong> (<em>int</em>) – Frames are resized to this square size (224).</p></li>
+<li><p><strong>in_channels</strong> (<em>int</em>) – Frame channels.</p></li>
+<li><p><strong>patch_size</strong> (<em>int</em>) – ViT patch size (14).</p></li>
+<li><p><strong>encoder_dim</strong> (<em>int</em>) – ViT width (192, ViT-tiny).</p></li>
+<li><p><strong>encoder_depth</strong> (<em>int</em>) – ViT layers (12).</p></li>
+<li><p><strong>encoder_heads</strong> (<em>int</em>) – ViT heads (3).</p></li>
+<li><p><strong>embed_dim</strong> (<em>int</em>) – Width of the latent embedding (192, the [CLS] width).</p></li>
+<li><p><strong>projector_hidden_dim</strong> (<em>int</em>) – Hidden width of the BatchNorm projectors (2048).</p></li>
+<li><p><strong>action_dim</strong> (<em>int</em>) – Size of one raw environment action; set from the data.</p></li>
+<li><p><strong>frameskip</strong> (<em>int</em>) – Raw steps per model step; each step’s action is the
+<code class="docutils literal notranslate"><span class="pre">frameskip</span></code> raw actions concatenated (5, App. D).</p></li>
+<li><p><strong>action_smoothed_dim</strong> (<em>int</em>) – Channels of the action embedder’s 1x1 conv (10).</p></li>
+<li><p><strong>action_mlp_scale</strong> (<em>int</em>) – Hidden width of the action MLP, in units of
+<code class="docutils literal notranslate"><span class="pre">embed_dim</span></code> (4).</p></li>
+<li><p><strong>history_size</strong> (<em>int</em>) – Frames of context the predictor attends to (3; 1 for
+TwoRoom, App. D).</p></li>
+<li><p><strong>num_preds</strong> (<em>int</em>) – Steps ahead the training target lies (1).</p></li>
+<li><p><strong>predictor_depth</strong> (<em>int</em>) – Predictor blocks (6).</p></li>
+<li><p><strong>predictor_heads</strong> (<em>int</em>) – Predictor heads (16).</p></li>
+<li><p><strong>predictor_dim_head</strong> (<em>int</em>) – Width per predictor head (64).</p></li>
+<li><p><strong>predictor_mlp_dim</strong> (<em>int</em>) – Predictor MLP width (2048).</p></li>
+<li><p><strong>predictor_dropout</strong> (<em>float</em>) – Dropout inside the predictor (0.1, Table 9).</p></li>
+<li><p><strong>predictor_emb_dropout</strong> (<em>float</em>) – Dropout on the predictor’s inputs (0).</p></li>
+<li><p><strong>sigreg_weight</strong> (<em>float</em>) – lambda in Eq. 3: 0.1, the paper’s stated default
+(Sec. 3.1, Algorithm 1). Fig. 16 peaks near 0.09, the value the
+authors’ code ships; anything in [0.01, 0.2] stays above 80% on
+Push-T.</p></li>
+<li><p><strong>sigreg_num_proj</strong> (<em>int</em>) – Random projections M (1024).</p></li>
+<li><p><strong>sigreg_knots</strong> (<em>int</em>) – Quadrature points of the Epps-Pulley integral (17).</p></li>
+<li><p><strong>sigreg_t_max</strong> (<em>float</em>) – Integration range <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">t_max]</span></code> (3, as the code).</p></li>
+<li><p><strong>lr</strong> (<em>float</em>) – AdamW learning rate (5e-5).</p></li>
+<li><p><strong>weight_decay</strong> (<em>float</em>) – AdamW weight decay (1e-3).</p></li>
+<li><p><strong>warmup_fraction</strong> (<em>float</em>) – Linear warmup from 0 over this fraction of the
+optimizer steps, then cosine decay to 0 (0.01).</p></li>
+<li><p><strong>grad_clip</strong> (<em>float</em>) – Gradient-norm clip (1.0).</p></li>
+<li><p><strong>batch_size</strong> (<em>int</em>) – Windows per batch (128).</p></li>
+<li><p><strong>epochs</strong> (<em>int</em>) – Passes over the dataset (10 in the paper’s experiments, App. E).</p></li>
+<li><p><strong>action_stats_episodes</strong> (<em>int</em>) – Episodes read to estimate the action z-score
+statistics; <code class="docutils literal notranslate"><span class="pre">0</span></code> reads all of them.</p></li>
+<li><p><strong>plan_horizon</strong> (<em>int</em>) – Planning horizon in model steps (5, i.e. 25 raw steps).</p></li>
+<li><p><strong>plan_samples</strong> (<em>int</em>) – CEM candidates per iteration (300).</p></li>
+<li><p><strong>plan_iterations</strong> (<em>int</em>) – CEM iterations (30 for PushT, 10 elsewhere).</p></li>
+<li><p><strong>plan_elites</strong> (<em>int</em>) – CEM elites (30).</p></li>
+<li><p><strong>plan_init_std</strong> (<em>float</em>) – Initial CEM standard deviation, in z-scored action
+units (1).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>img_size</strong> (<em>int</em>)</p></li>
+<li><p><strong>in_channels</strong> (<em>int</em>)</p></li>
+<li><p><strong>patch_size</strong> (<em>int</em>)</p></li>
+<li><p><strong>encoder_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>encoder_depth</strong> (<em>int</em>)</p></li>
+<li><p><strong>encoder_heads</strong> (<em>int</em>)</p></li>
+<li><p><strong>embed_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>projector_hidden_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>action_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>frameskip</strong> (<em>int</em>)</p></li>
+<li><p><strong>action_smoothed_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>action_mlp_scale</strong> (<em>int</em>)</p></li>
+<li><p><strong>history_size</strong> (<em>int</em>)</p></li>
+<li><p><strong>num_preds</strong> (<em>int</em>)</p></li>
+<li><p><strong>predictor_depth</strong> (<em>int</em>)</p></li>
+<li><p><strong>predictor_heads</strong> (<em>int</em>)</p></li>
+<li><p><strong>predictor_dim_head</strong> (<em>int</em>)</p></li>
+<li><p><strong>predictor_mlp_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>predictor_dropout</strong> (<em>float</em>)</p></li>
+<li><p><strong>predictor_emb_dropout</strong> (<em>float</em>)</p></li>
+<li><p><strong>sigreg_weight</strong> (<em>float</em>)</p></li>
+<li><p><strong>sigreg_num_proj</strong> (<em>int</em>)</p></li>
+<li><p><strong>sigreg_knots</strong> (<em>int</em>)</p></li>
+<li><p><strong>sigreg_t_max</strong> (<em>float</em>)</p></li>
+<li><p><strong>lr</strong> (<em>float</em>)</p></li>
+<li><p><strong>weight_decay</strong> (<em>float</em>)</p></li>
+<li><p><strong>warmup_fraction</strong> (<em>float</em>)</p></li>
+<li><p><strong>grad_clip</strong> (<em>float</em>)</p></li>
+<li><p><strong>batch_size</strong> (<em>int</em>)</p></li>
+<li><p><strong>epochs</strong> (<em>int</em>)</p></li>
+<li><p><strong>action_stats_episodes</strong> (<em>int</em>)</p></li>
+<li><p><strong>plan_horizon</strong> (<em>int</em>)</p></li>
+<li><p><strong>plan_samples</strong> (<em>int</em>)</p></li>
+<li><p><strong>plan_iterations</strong> (<em>int</em>)</p></li>
+<li><p><strong>plan_elites</strong> (<em>int</em>)</p></li>
+<li><p><strong>plan_init_std</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">img_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">224</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">in_channels</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">patch_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">14</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">encoder_dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">192</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">encoder_depth</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">12</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">encoder_heads</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">embed_dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">192</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">projector_hidden_dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2048</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">action_dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">frameskip</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">action_smoothed_dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">action_mlp_scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">history_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">num_preds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">predictor_depth</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">predictor_heads</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">16</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">predictor_dim_head</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">predictor_mlp_dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2048</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">predictor_dropout</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">predictor_emb_dropout</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">sigreg_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">sigreg_num_proj</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1024</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">sigreg_knots</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">17</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">sigreg_t_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.0</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">lr</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5e-05</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">weight_decay</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">warmup_fraction</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">grad_clip</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">batch_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">128</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">epochs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">action_stats_episodes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">plan_horizon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">plan_samples</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">300</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">plan_iterations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">plan_elites</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">plan_init_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">window_frames</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span></dt>
+<dd><p>model steps x frame skip.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Raw frames one training window spans</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">LeWMEncoder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">224</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">14</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_chans</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embed_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">192</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_heads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mlp_ratio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layer_norm_eps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-12</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/vision/lewm_encoder.html#LeWMEncoder"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#simulusion.export.ExportableAgentMixin" title="simulusion.export.ExportableAgentMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportableAgentMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>ViT encoder whose [CLS] token is the frame’s representation.</p>
+<p>The architecture of Hugging Face’s <code class="docutils literal notranslate"><span class="pre">ViTModel</span></code> (pre-norm blocks with QKV
+biases, a learned [CLS] token and learned position embeddings, a final
+LayerNorm) at its “tiny” size by default: patch 14, 12 layers, 3 heads,
+width 192. Trained from scratch. Position embeddings are interpolated
+bicubically for frames of another size.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>img_size</strong> (<em>int</em>)</p></li>
+<li><p><strong>patch_size</strong> (<em>int</em>)</p></li>
+<li><p><strong>in_chans</strong> (<em>int</em>)</p></li>
+<li><p><strong>embed_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>depth</strong> (<em>int</em>)</p></li>
+<li><p><strong>num_heads</strong> (<em>int</em>)</p></li>
+<li><p><strong>mlp_ratio</strong> (<em>float</em>)</p></li>
+<li><p><strong>init_std</strong> (<em>float</em>)</p></li>
+<li><p><strong>layer_norm_eps</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/vision/lewm_encoder.html#LeWMEncoder.forward"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> normalized frames -&gt; <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">D)</span></code> [CLS] embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>frames</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">ARPredictor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_frames</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">192</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">16</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim_head</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mlp_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2048</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dropout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">emb_dropout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#ARPredictor"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#simulusion.export.ExportableAgentMixin" title="simulusion.export.ExportableAgentMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportableAgentMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>Autoregressive latent predictor: embeddings and actions -&gt; next embeddings.</p>
+<p>A causal transformer over the history of frame embeddings, with learned
+position embeddings and every block conditioned on that step’s action
+embedding (<code class="xref py py-class docutils literal notranslate"><span class="pre">AdaLNBlock</span></code>). Output <code class="docutils literal notranslate"><span class="pre">t</span></code> predicts the embedding of
+frame <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">+</span> <span class="pre">1</span></code> from frames <code class="docutils literal notranslate"><span class="pre">&lt;=</span> <span class="pre">t</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>num_frames</strong> (<em>int</em>) – Longest history (position embeddings).</p></li>
+<li><p><strong>dim</strong> (<em>int</em>) – Width of embeddings, actions and the transformer.</p></li>
+<li><p><strong>depth</strong> (<em>int</em>) – Blocks.</p></li>
+<li><p><strong>heads</strong> (<em>int</em>) – Attention heads.</p></li>
+<li><p><strong>dim_head</strong> (<em>int</em>) – Width per head.</p></li>
+<li><p><strong>mlp_dim</strong> (<em>int</em>) – Hidden width of each block’s MLP.</p></li>
+<li><p><strong>dropout</strong> (<em>float</em>) – Dropout inside the blocks.</p></li>
+<li><p><strong>emb_dropout</strong> (<em>float</em>) – Dropout on the input embeddings.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">embeddings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#ARPredictor.forward"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code> embeddings and <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code> action embeddings -&gt; <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>embeddings</strong> (<em>Tensor</em>)</p></li>
+<li><p><strong>actions</strong> (<em>Tensor</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">ActionEmbedder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_dim</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">192</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mlp_scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#ActionEmbedder"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#simulusion.export.ExportableAgentMixin" title="simulusion.export.ExportableAgentMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportableAgentMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>Embed each step’s (frame-skipped) action block.</p>
+<p>A 1x1 convolution to <code class="docutils literal notranslate"><span class="pre">smoothed_dim</span></code> channels, then a two-layer SiLU MLP
+to <code class="docutils literal notranslate"><span class="pre">dim</span></code>. With a frame skip of <code class="docutils literal notranslate"><span class="pre">k</span></code>, the input of each step is its
+<code class="docutils literal notranslate"><span class="pre">k</span></code> actions concatenated.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>smoothed_dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>mlp_scale</strong> (<em>int</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#ActionEmbedder.forward"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">input_dim)</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">dim)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>actions</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">BNProjector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">192</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hidden_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2048</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#BNProjector"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#simulusion.export.ExportableAgentMixin" title="simulusion.export.ExportableAgentMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportableAgentMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>Linear, BatchNorm, GELU, Linear: the projection after encoder and predictor.</p>
+<p>The encoder’s last LayerNorm keeps SIGReg from shaping its output
+directly; projecting through a BatchNorm MLP fixes that (Sec. 3.1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dim</strong> (<em>int</em>)</p></li>
+<li><p><strong>hidden_dim</strong> (<em>int</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#BNProjector.forward"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">SIGReg</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">knots</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">17</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_proj</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#SIGReg"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#simulusion.export.ExportableAgentMixin" title="simulusion.export.ExportableAgentMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportableAgentMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>Sketched Isotropic Gaussian Regularizer (Eq. 2 and Appendix A).</p>
+<p>Projects embeddings onto <code class="docutils literal notranslate"><span class="pre">num_proj</span></code> random unit directions, drawn afresh
+on every call, and averages the <code class="xref py py-func docutils literal notranslate"><span class="pre">epps_pulley()</span></code> statistic of each
+projection. By the Cramer-Wold theorem the embeddings match <code class="docutils literal notranslate"><span class="pre">N(0,</span> <span class="pre">I)</span></code>
+when every one-dimensional projection matches <code class="docutils literal notranslate"><span class="pre">N(0,</span> <span class="pre">1)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>knots</strong> (<em>int</em>) – Quadrature points of the Epps-Pulley integral (17).</p></li>
+<li><p><strong>num_proj</strong> (<em>int</em>) – Random projections per call (1024).</p></li>
+<li><p><strong>t_max</strong> (<em>float</em>) – Upper end of the integration range (3).</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">t</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">phi</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">weights</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">embeddings</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#SIGReg.forward"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">embeddings</span></code>: <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">B,</span> <span class="pre">D)</span></code>, one SIGReg per time step, averaged.</p>
+<p>A 2-D <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">D)</span></code> input is one time step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>embeddings</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">epps_pulley</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">projections</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">knots</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">17</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#epps_pulley"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Epps-Pulley statistic of each column of <code class="docutils literal notranslate"><span class="pre">projections</span></code> against N(0, 1).</p>
+<p>The weighted squared distance between the empirical characteristic
+function of the samples and the standard normal’s, <code class="docutils literal notranslate"><span class="pre">exp(-t^2</span> <span class="pre">/</span> <span class="pre">2)</span></code>
+(Appendix A, Eq. EP), with weight <code class="docutils literal notranslate"><span class="pre">w(t)</span> <span class="pre">=</span> <span class="pre">exp(-t^2</span> <span class="pre">/</span> <span class="pre">2)</span></code>. The integral
+over the real line is twice the one over <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">t_max]</span></code> (the integrand is
+even), taken with the trapezoid rule on <code class="docutils literal notranslate"><span class="pre">knots</span></code> points; the result is
+scaled by the sample count, as a test statistic is.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>projections</strong> (<em>Tensor</em>) – <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">N,</span> <span class="pre">M)</span></code>: <code class="docutils literal notranslate"><span class="pre">N</span></code> samples of <code class="docutils literal notranslate"><span class="pre">M</span></code> univariate
+projections; leading dimensions are kept.</p></li>
+<li><p><strong>knots</strong> (<em>int</em>) – Quadrature points.</p></li>
+<li><p><strong>t_max</strong> (<em>float</em>) – Upper end of the integration range.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">M)</span></code>, one statistic per projection.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">temporal_straightness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">embeddings</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#temporal_straightness"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Mean cosine similarity of consecutive latent velocities (Eq. 9).</p>
+<p><code class="docutils literal notranslate"><span class="pre">embeddings</span></code>: <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">D)</span></code> with <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">&gt;=</span> <span class="pre">3</span></code>. Near 1, trajectories are
+nearly straight lines in latent space.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>embeddings</strong> (<em>Tensor</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">IRISAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/iris_agent.html#IRISAgent"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <a class="reference internal" href="#simulusion.export.ExportableAgentMixin" title="simulusion.export.ExportableAgentMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportableAgentMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
 <p>Complete IRIS Agent with world model and policy.</p>
@@ -11863,7 +12593,7 @@ in the other room.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">PushTEnv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">224</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'absolute'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">control_hz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sim_hz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_damping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_pos_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_angle_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3490658503988659</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent_pos_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_episode_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terminate_on_success</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/pusht.html#PushTEnv"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">PushTEnv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">224</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'absolute'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">control_hz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sim_hz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_damping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_pos_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_angle_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3490658503988659</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent_pos_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_episode_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terminate_on_success</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(119,</span> <span class="pre">136,</span> <span class="pre">153)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/pusht.html#PushTEnv"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">GoalEnv</span></code></p>
 <p>Push a T-shaped block to a goal pose.</p>
 <dl class="field-list simple">
@@ -11888,6 +12618,9 @@ with the table).</p></li>
 <li><p><strong>max_episode_steps</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Steps per episode.</p></li>
 <li><p><strong>terminate_on_success</strong> (<em>bool</em>) – End the episode once the goal is reached.</p></li>
 <li><p><strong>seed</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Seed of the random start.</p></li>
+<li><p><strong>block_color</strong> (<em>tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>]</em>) – RGB of the block; it can be changed mid-episode
+(<code class="docutils literal notranslate"><span class="pre">env.block_color</span> <span class="pre">=</span> <span class="pre">...</span></code>), as LeWM’s violation-of-expectation
+test does.</p></li>
 </ul>
 </dd>
 </dl>
@@ -12646,6 +13379,177 @@ gym environment instance.</p></li>
 <dd class="field-odd"><p><a class="reference internal" href="#simulusion.envs.gym_env.GymImageEnv" title="simulusion.envs.gym_env.GymImageEnv">GymImageEnv</a></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">DreamEnv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">world_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starts</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_episode_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reward_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamEnv"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Env</span></code></p>
+<p>One dream: a world model as a <code class="docutils literal notranslate"><span class="pre">gymnasium.Env</span></code>.</p>
+<p>See the module docstring for where dreams start, what the agent observes,
+and where rewards come from.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>world_model</strong> (<em>Any</em>) – A <a class="reference internal" href="#simulusion.world_model.WorldModel" title="simulusion.world_model.WorldModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorldModel</span></code></a>, a trained
+model <a class="reference internal" href="#simulusion.world_model.as_world_model" title="simulusion.world_model.as_world_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">as_world_model()</span></code></a> accepts, or
+a path <a class="reference internal" href="#simulusion.world_model.load_world_model" title="simulusion.world_model.load_world_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_world_model()</span></code></a> reads.</p></li>
+<li><p><strong>starts</strong> (<em>Starts</em>) – Real episodes dreams start from: a folder in Simulusion’s
+episode format, an <code class="xref py py-class docutils literal notranslate"><span class="pre">EpisodeFolder</span></code>, or
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Episode</span></code> objects.</p></li>
+<li><p><strong>context</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Real frames each dream starts from (default: the model’s
+context window).</p></li>
+<li><p><strong>max_episode_steps</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Imagined steps before an episode is truncated.
+Without it, an episode only ends when the model predicts so,
+which a model without a termination head never does.</p></li>
+<li><p><strong>reward_fn</strong> (<em>Optional</em><em>[</em><em>RewardFn</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">reward_fn(frames,</span> <span class="pre">actions)</span> <span class="pre">-&gt;</span> <span class="pre">rewards</span></code> on the frames
+after a step, <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code> uint8 with <code class="docutils literal notranslate"><span class="pre">B</span> <span class="pre">=</span> <span class="pre">1</span></code> here. Replaces
+the model’s reward head; required for a model without one.</p></li>
+<li><p><strong>device</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>str</em><em>, </em><em>torch.device</em><em>]</em><em>]</em>) – Device to load <code class="docutils literal notranslate"><span class="pre">world_model</span></code> on, when it is a path.</p></li>
+<li><p><strong>render_mode</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;rgb_array&quot;</span></code> to render the current frame.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">metadata</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'render_fps':</span> <span class="pre">30,</span> <span class="pre">'render_modes':</span> <span class="pre">['rgb_array']}</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamEnv.reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seed</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>options</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>ndarray</em>, dict[str, <em>Any</em>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">action</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamEnv.step"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>action</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>ndarray</em>, float, bool, bool, dict[str, <em>Any</em>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">render</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamEnv.render"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>ndarray</em> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">snapshot</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamEnv.snapshot"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The dream so far, to <code class="xref py py-meth docutils literal notranslate"><span class="pre">restore()</span></code> and replay exactly from here.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">restore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">snapshot</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamEnv.restore"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Return to a <code class="xref py py-meth docutils literal notranslate"><span class="pre">snapshot()</span></code>; the dream continues as it did then.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>snapshot</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">DreamVectorEnv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">world_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_envs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_episode_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reward_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamVectorEnv"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">VectorEnv</span></code></p>
+<p>Many dreams stepped together: a world model as a <code class="docutils literal notranslate"><span class="pre">gymnasium.vector</span></code> env.</p>
+<p>Every step runs the model once on the whole batch, which is where the
+speed of training in imagination comes from. Episodes reset
+automatically in Gymnasium’s default <code class="docutils literal notranslate"><span class="pre">NEXT_STEP</span></code> mode: the step after a
+dream ends returns its new first frame (reward 0), and that step’s action
+for it is ignored.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>world_model</strong> (<em>Any</em>) – As for <code class="xref py py-class docutils literal notranslate"><span class="pre">DreamEnv</span></code>.</p></li>
+<li><p><strong>starts</strong> (<em>Starts</em>) – As for <code class="xref py py-class docutils literal notranslate"><span class="pre">DreamEnv</span></code>.</p></li>
+<li><p><strong>num_envs</strong> (<em>int</em>) – Dreams in the batch.</p></li>
+<li><p><strong>context</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – As for <code class="xref py py-class docutils literal notranslate"><span class="pre">DreamEnv</span></code>.</p></li>
+<li><p><strong>max_episode_steps</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – As for <code class="xref py py-class docutils literal notranslate"><span class="pre">DreamEnv</span></code>, per dream.</p></li>
+<li><p><strong>reward_fn</strong> (<em>Optional</em><em>[</em><em>RewardFn</em><em>]</em>) – As for <code class="xref py py-class docutils literal notranslate"><span class="pre">DreamEnv</span></code>, called on the dreams that
+stepped.</p></li>
+<li><p><strong>device</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>str</em><em>, </em><em>torch.device</em><em>]</em><em>]</em>) – As for <code class="xref py py-class docutils literal notranslate"><span class="pre">DreamEnv</span></code>.</p></li>
+<li><p><strong>render_mode</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;rgb_array&quot;</span></code> to render every dream’s current frame.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">metadata</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'autoreset_mode':</span> <span class="pre">AutoresetMode.NEXT_STEP,</span> <span class="pre">'render_fps':</span> <span class="pre">30,</span> <span class="pre">'render_modes':</span> <span class="pre">['rgb_array']}</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamVectorEnv.reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seed</strong> (<em>int</em><em> | </em><em>list</em><em>[</em><em>int</em><em> | </em><em>None</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>options</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>ndarray</em>, dict[str, <em>Any</em>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">actions</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamVectorEnv.step"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>actions</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>ndarray</em>, <em>ndarray</em>, <em>ndarray</em>, <em>ndarray</em>, dict[str, <em>Any</em>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">render</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/dream.html#DreamVectorEnv.render"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[<em>ndarray</em>, …] | None</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -15072,7 +15976,7 @@ module docstring for the conventions.</p>
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>family</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;dreamer&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;planet&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;iris&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;diamond&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;genie&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;world-models&quot;</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">&quot;genie&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;world-models&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;lewm&quot;</span></code>.</p></li>
 <li><p><strong>obs_shape</strong> (<em>tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> of the frames it reads and decodes.</p></li>
 <li><p><strong>action</strong> (<a class="reference internal" href="#simulusion.world_model.protocol.ActionSpec" title="simulusion.world_model.protocol.ActionSpec"><em>simulusion.world_model.protocol.ActionSpec</em></a>) – The actions <code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.step()</span></code> accepts.</p></li>
 <li><p><strong>context_frames</strong> (<em>int</em>) – The fewest frames <code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.encode()</span></code> needs.</p></li>
@@ -16522,6 +17426,191 @@ discrete ones.</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">GoalCEMPlanner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">candidates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalCEMPlanner"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Cross-entropy-method planning towards a goal in a world model’s latent space.</p>
+<p>For reward-free world models that expose <code class="docutils literal notranslate"><span class="pre">goal_cost(state,</span> <span class="pre">goal)</span></code>
+(LeWM): each of <code class="docutils literal notranslate"><span class="pre">iterations</span></code> rounds samples <code class="docutils literal notranslate"><span class="pre">candidates</span></code> action
+sequences of <code class="docutils literal notranslate"><span class="pre">horizon</span></code> steps, rolls them all out at once, scores each by
+the cost of its final state against the goal, and refits a Gaussian to the
+<code class="docutils literal notranslate"><span class="pre">elites</span></code> with the lowest cost (mean and population standard deviation,
+no floor or smoothing). The first candidate of every round is the current
+mean. The plan is the final mean.</p>
+<p>Sampling happens in z-scored action units when the model has
+<code class="docutils literal notranslate"><span class="pre">action_mean</span></code> / <code class="docutils literal notranslate"><span class="pre">action_std</span></code> (its training statistics), starting from
+mean 0 and standard deviation <code class="docutils literal notranslate"><span class="pre">init_std</span></code>, so the defaults fit any
+action scale. This is LeWM’s planner (Appendix B and D; the CEM solver of
+stable-worldmodel): 300 candidates, 30 elites, 30 iterations, horizon 5.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>horizon</strong> (<em>int</em>) – Model steps per plan.</p></li>
+<li><p><strong>candidates</strong> (<em>int</em>) – Sequences per round.</p></li>
+<li><p><strong>iterations</strong> (<em>int</em>) – Refitting rounds.</p></li>
+<li><p><strong>elites</strong> (<em>int</em>) – Lowest-cost sequences each refit uses.</p></li>
+<li><p><strong>init_std</strong> (<em>float</em>) – Initial standard deviation, in z-scored units.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>horizon</strong> (<em>int</em>)</p></li>
+<li><p><strong>candidates</strong> (<em>int</em>)</p></li>
+<li><p><strong>iterations</strong> (<em>int</em>)</p></li>
+<li><p><strong>elites</strong> (<em>int</em>)</p></li>
+<li><p><strong>init_std</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">horizon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">candidates</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">300</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">iterations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">elites</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">init_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalCEMPlanner.plan"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The best <code class="docutils literal notranslate"><span class="pre">(horizon,</span> <span class="pre">A)</span></code> action sequence from <code class="docutils literal notranslate"><span class="pre">state</span></code> towards <code class="docutils literal notranslate"><span class="pre">goal</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">state</span></code> is a batch of one; <code class="docutils literal notranslate"><span class="pre">goal</span></code> is a goal embedding <code class="docutils literal notranslate"><span class="pre">(D,)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">D)</span></code> (<code class="docutils literal notranslate"><span class="pre">model.encode_goal(goal_frame)</span></code>). Actions are in the
+model’s own (raw) units.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>Any</em>)</p></li>
+<li><p><strong>state</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Tensor</em><em>]</em>)</p></li>
+<li><p><strong>goal</strong> (<em>Tensor</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">GoalPlanningAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">frameskip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">execute</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">history</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Reach a goal frame with receding-horizon planning in a latent world model.</p>
+<p>Plans <code class="docutils literal notranslate"><span class="pre">planner.horizon</span></code> model steps and executes the first <code class="docutils literal notranslate"><span class="pre">execute</span></code>
+of them (all by default, as LeWM’s evaluation does) before planning
+again. One model step spans <code class="docutils literal notranslate"><span class="pre">frameskip</span></code> environment steps, so its action
+block is split into that many environment actions.</p>
+<p>The plan starts from a history of real frames: the frames seen at the
+last <code class="docutils literal notranslate"><span class="pre">history</span></code> model-step boundaries and the action blocks executed
+between them (LeWM uses 3 on Push-T and OGBench-Cube, 1 on Two-Room,
+App. D). Early in a trial there are fewer.</p>
+<p>It follows the goal-reaching protocol of
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">simulusion.benchmarks.goal_reaching</span></code>: <code class="docutils literal notranslate"><span class="pre">reset(goal)</span></code> starts a trial
+with a new goal frame and <code class="docutils literal notranslate"><span class="pre">act(observation)</span></code> returns the next action.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>Any</em>) – A latent world model with <code class="docutils literal notranslate"><span class="pre">goal_cost</span></code> and <code class="docutils literal notranslate"><span class="pre">encode_goal</span></code> (LeWM).</p></li>
+<li><p><strong>goal</strong> (<em>Any</em>) – The goal frame, <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> / <code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code> array or tensor, or
+<code class="docutils literal notranslate"><span class="pre">{&quot;image&quot;:</span> <span class="pre">...}</span></code>; it can also be given later to <code class="xref py py-meth docutils literal notranslate"><span class="pre">reset()</span></code>.</p></li>
+<li><p><strong>planner</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#simulusion.agents.planning.GoalCEMPlanner" title="simulusion.agents.planning.GoalCEMPlanner"><em>GoalCEMPlanner</em></a><em>]</em>) – A <code class="xref py py-class docutils literal notranslate"><span class="pre">GoalCEMPlanner</span></code>.</p></li>
+<li><p><strong>frameskip</strong> (<em>int</em>) – Environment steps per model step.</p></li>
+<li><p><strong>execute</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Model steps executed per plan.</p></li>
+<li><p><strong>history</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Real frames the plan starts from; the model’s longest
+context (<code class="docutils literal notranslate"><span class="pre">spec.max_context</span></code>) by default.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">goal</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">set_goal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">goal</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent.set_goal"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Plan towards <code class="docutils literal notranslate"><span class="pre">goal</span></code> (a frame, or <code class="docutils literal notranslate"><span class="pre">{&quot;image&quot;:</span> <span class="pre">...}</span></code>) from now on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>goal</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">goal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent.reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Start a new trial, towards <code class="docutils literal notranslate"><span class="pre">goal</span></code> if given (else the current one).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>goal</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">act</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">observation</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent.act"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The environment action to take now.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>observation</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">run_goal_episode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#run_goal_episode"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Run <code class="docutils literal notranslate"><span class="pre">agent</span></code> in a Gymnasium-style <code class="docutils literal notranslate"><span class="pre">env</span></code> for at most <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>.</p>
+<p>Stops when <code class="docutils literal notranslate"><span class="pre">success(info)</span></code> is true (or <code class="docutils literal notranslate"><span class="pre">info[&quot;success&quot;]</span></code> when no
+callable is given), or the episode ends. Returns <code class="docutils literal notranslate"><span class="pre">success</span></code> and <code class="docutils literal notranslate"><span class="pre">steps</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>env</strong> (<em>Any</em>)</p></li>
+<li><p><strong>agent</strong> (<a class="reference internal" href="#simulusion.agents.planning.GoalPlanningAgent" title="simulusion.agents.planning.GoalPlanningAgent"><em>GoalPlanningAgent</em></a>)</p></li>
+<li><p><strong>max_steps</strong> (<em>int</em>)</p></li>
+<li><p><strong>success</strong> (<em>Any</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py class">
@@ -18152,12 +19241,17 @@ shared by every family. Supported families:</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">world-models</span></code></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">MDRNNWorldModel</span></code> (ConvVAE + MDN-RNN)</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lewm</span></code></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">LeWMWorldModel</span></code> (JEPA latents, no decoder)</p></td>
+</tr>
 </tbody>
 </table>
 </div>
-<p>JEPA and DiT are not world models in this sense: I-JEPA learns image
+<p>I-JEPA and DiT are not world models in this sense: I-JEPA learns image
 representations without actions, and DiT generates images from a class
-label, so neither predicts what an action does. They have no adapter.</p>
+label, so neither predicts what an action does. They have no adapter.
+LeWM is a JEPA too, but an action-conditioned one: it predicts the next
+frame’s embedding from the action, so it is a world model (<code class="docutils literal notranslate"><span class="pre">lewm</span></code>).</p>
 <p>The protocol covers the model, not the agent: policies, planners and
 trainers stay with each family. Steppers
 (<a class="reference internal" href="#module-simulusion.inference.steppers" title="simulusion.inference.steppers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">simulusion.inference.steppers</span></code></a>) remain the acting interface.</p>
@@ -18612,7 +19706,7 @@ restored; keyword <code class="docutils literal notranslate"><span class="pre">o
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>family</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;dreamer&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;planet&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;iris&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;diamond&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;genie&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;world-models&quot;</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">&quot;genie&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;world-models&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;lewm&quot;</span></code>.</p></li>
 <li><p><strong>obs_shape</strong> (<em>tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> of the frames it reads and decodes.</p></li>
 <li><p><strong>action</strong> (<a class="reference internal" href="#simulusion.world_model.protocol.ActionSpec" title="simulusion.world_model.protocol.ActionSpec"><em>simulusion.world_model.protocol.ActionSpec</em></a>) – The actions <a class="reference internal" href="#simulusion.world_model.WorldModel.step" title="simulusion.world_model.WorldModel.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.step()</span></code></a> accepts.</p></li>
 <li><p><strong>context_frames</strong> (<em>int</em>) – The fewest frames <a class="reference internal" href="#simulusion.world_model.WorldModel.encode" title="simulusion.world_model.WorldModel.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.encode()</span></code></a> needs.</p></li>
@@ -19252,7 +20346,7 @@ restored; keyword <code class="docutils literal notranslate"><span class="pre">o
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>family</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;dreamer&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;planet&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;iris&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;diamond&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;genie&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;world-models&quot;</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">&quot;genie&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;world-models&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;lewm&quot;</span></code>.</p></li>
 <li><p><strong>obs_shape</strong> (<em>tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>, </em><em>int</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> of the frames it reads and decodes.</p></li>
 <li><p><strong>action</strong> (<a class="reference internal" href="#simulusion.world_model.protocol.ActionSpec" title="simulusion.world_model.protocol.ActionSpec"><em>simulusion.world_model.protocol.ActionSpec</em></a>) – The actions <a class="reference internal" href="#simulusion.world_model.protocol.WorldModel.step" title="simulusion.world_model.protocol.WorldModel.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.step()</span></code></a> accepts.</p></li>
 <li><p><strong>context_frames</strong> (<em>int</em>) – The fewest frames <a class="reference internal" href="#simulusion.world_model.protocol.WorldModel.encode" title="simulusion.world_model.protocol.WorldModel.encode"><code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.encode()</span></code></a> needs.</p></li>
@@ -21732,6 +22826,170 @@ discrete ones.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalCEMPlanner">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.agents.planning.</span></span><span class="sig-name descname"><span class="pre">GoalCEMPlanner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">candidates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elites</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_std</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalCEMPlanner"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.GoalCEMPlanner" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Cross-entropy-method planning towards a goal in a world model’s latent space.</p>
+<p>For reward-free world models that expose <code class="docutils literal notranslate"><span class="pre">goal_cost(state,</span> <span class="pre">goal)</span></code>
+(LeWM): each of <code class="docutils literal notranslate"><span class="pre">iterations</span></code> rounds samples <code class="docutils literal notranslate"><span class="pre">candidates</span></code> action
+sequences of <code class="docutils literal notranslate"><span class="pre">horizon</span></code> steps, rolls them all out at once, scores each by
+the cost of its final state against the goal, and refits a Gaussian to the
+<code class="docutils literal notranslate"><span class="pre">elites</span></code> with the lowest cost (mean and population standard deviation,
+no floor or smoothing). The first candidate of every round is the current
+mean. The plan is the final mean.</p>
+<p>Sampling happens in z-scored action units when the model has
+<code class="docutils literal notranslate"><span class="pre">action_mean</span></code> / <code class="docutils literal notranslate"><span class="pre">action_std</span></code> (its training statistics), starting from
+mean 0 and standard deviation <code class="docutils literal notranslate"><span class="pre">init_std</span></code>, so the defaults fit any
+action scale. This is LeWM’s planner (Appendix B and D; the CEM solver of
+stable-worldmodel): 300 candidates, 30 elites, 30 iterations, horizon 5.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>horizon</strong> (<em>int</em>) – Model steps per plan.</p></li>
+<li><p><strong>candidates</strong> (<em>int</em>) – Sequences per round.</p></li>
+<li><p><strong>iterations</strong> (<em>int</em>) – Refitting rounds.</p></li>
+<li><p><strong>elites</strong> (<em>int</em>) – Lowest-cost sequences each refit uses.</p></li>
+<li><p><strong>init_std</strong> (<em>float</em>) – Initial standard deviation, in z-scored units.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>horizon</strong> (<em>int</em>)</p></li>
+<li><p><strong>candidates</strong> (<em>int</em>)</p></li>
+<li><p><strong>iterations</strong> (<em>int</em>)</p></li>
+<li><p><strong>elites</strong> (<em>int</em>)</p></li>
+<li><p><strong>init_std</strong> (<em>float</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalCEMPlanner.horizon">
+<span class="sig-name descname"><span class="pre">horizon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span><a class="headerlink" href="#simulusion.agents.planning.GoalCEMPlanner.horizon" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalCEMPlanner.candidates">
+<span class="sig-name descname"><span class="pre">candidates</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">300</span></span><a class="headerlink" href="#simulusion.agents.planning.GoalCEMPlanner.candidates" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalCEMPlanner.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span><a class="headerlink" href="#simulusion.agents.planning.GoalCEMPlanner.iterations" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalCEMPlanner.elites">
+<span class="sig-name descname"><span class="pre">elites</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">30</span></span><a class="headerlink" href="#simulusion.agents.planning.GoalCEMPlanner.elites" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalCEMPlanner.init_std">
+<span class="sig-name descname"><span class="pre">init_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#simulusion.agents.planning.GoalCEMPlanner.init_std" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalCEMPlanner.plan">
+<span class="sig-name descname"><span class="pre">plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalCEMPlanner.plan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.GoalCEMPlanner.plan" title="Link to this definition">#</a></dt>
+<dd><p>The best <code class="docutils literal notranslate"><span class="pre">(horizon,</span> <span class="pre">A)</span></code> action sequence from <code class="docutils literal notranslate"><span class="pre">state</span></code> towards <code class="docutils literal notranslate"><span class="pre">goal</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">state</span></code> is a batch of one; <code class="docutils literal notranslate"><span class="pre">goal</span></code> is a goal embedding <code class="docutils literal notranslate"><span class="pre">(D,)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">D)</span></code> (<code class="docutils literal notranslate"><span class="pre">model.encode_goal(goal_frame)</span></code>). Actions are in the
+model’s own (raw) units.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>Any</em>)</p></li>
+<li><p><strong>state</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Tensor</em><em>]</em>)</p></li>
+<li><p><strong>goal</strong> (<em>Tensor</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Tensor</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalPlanningAgent">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.agents.planning.</span></span><span class="sig-name descname"><span class="pre">GoalPlanningAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">goal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">frameskip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">execute</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">history</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.GoalPlanningAgent" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Reach a goal frame with receding-horizon planning in a latent world model.</p>
+<p>Plans <code class="docutils literal notranslate"><span class="pre">planner.horizon</span></code> model steps and executes the first <code class="docutils literal notranslate"><span class="pre">execute</span></code>
+of them (all by default, as LeWM’s evaluation does) before planning
+again. One model step spans <code class="docutils literal notranslate"><span class="pre">frameskip</span></code> environment steps, so its action
+block is split into that many environment actions.</p>
+<p>The plan starts from a history of real frames: the frames seen at the
+last <code class="docutils literal notranslate"><span class="pre">history</span></code> model-step boundaries and the action blocks executed
+between them (LeWM uses 3 on Push-T and OGBench-Cube, 1 on Two-Room,
+App. D). Early in a trial there are fewer.</p>
+<p>It follows the goal-reaching protocol of
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">simulusion.benchmarks.goal_reaching</span></code>: <code class="docutils literal notranslate"><span class="pre">reset(goal)</span></code> starts a trial
+with a new goal frame and <code class="docutils literal notranslate"><span class="pre">act(observation)</span></code> returns the next action.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>Any</em>) – A latent world model with <code class="docutils literal notranslate"><span class="pre">goal_cost</span></code> and <code class="docutils literal notranslate"><span class="pre">encode_goal</span></code> (LeWM).</p></li>
+<li><p><strong>goal</strong> (<em>Tensor</em><em> | </em><em>None</em>) – The goal frame, <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">H,</span> <span class="pre">W)</span></code> / <code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code> array or tensor, or
+<code class="docutils literal notranslate"><span class="pre">{&quot;image&quot;:</span> <span class="pre">...}</span></code>; it can also be given later to <a class="reference internal" href="#simulusion.agents.planning.GoalPlanningAgent.reset" title="simulusion.agents.planning.GoalPlanningAgent.reset"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reset()</span></code></a>.</p></li>
+<li><p><strong>planner</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#simulusion.agents.planning.GoalCEMPlanner" title="simulusion.agents.planning.GoalCEMPlanner"><em>GoalCEMPlanner</em></a><em>]</em>) – A <a class="reference internal" href="#simulusion.agents.planning.GoalCEMPlanner" title="simulusion.agents.planning.GoalCEMPlanner"><code class="xref py py-class docutils literal notranslate"><span class="pre">GoalCEMPlanner</span></code></a>.</p></li>
+<li><p><strong>frameskip</strong> (<em>int</em>) – Environment steps per model step.</p></li>
+<li><p><strong>execute</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Model steps executed per plan.</p></li>
+<li><p><strong>history</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Real frames the plan starts from; the model’s longest
+context (<code class="docutils literal notranslate"><span class="pre">spec.max_context</span></code>) by default.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalPlanningAgent.goal">
+<span class="sig-name descname"><span class="pre">goal</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#simulusion.agents.planning.GoalPlanningAgent.goal" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalPlanningAgent.set_goal">
+<span class="sig-name descname"><span class="pre">set_goal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">goal</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent.set_goal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.GoalPlanningAgent.set_goal" title="Link to this definition">#</a></dt>
+<dd><p>Plan towards <code class="docutils literal notranslate"><span class="pre">goal</span></code> (a frame, or <code class="docutils literal notranslate"><span class="pre">{&quot;image&quot;:</span> <span class="pre">...}</span></code>) from now on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>goal</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalPlanningAgent.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">goal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent.reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.GoalPlanningAgent.reset" title="Link to this definition">#</a></dt>
+<dd><p>Start a new trial, towards <code class="docutils literal notranslate"><span class="pre">goal</span></code> if given (else the current one).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>goal</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.agents.planning.GoalPlanningAgent.act">
+<span class="sig-name descname"><span class="pre">act</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">observation</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#GoalPlanningAgent.act"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.GoalPlanningAgent.act" title="Link to this definition">#</a></dt>
+<dd><p>The environment action to take now.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>observation</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ndarray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="simulusion.agents.planning.PlanningAgent">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.agents.planning.</span></span><span class="sig-name descname"><span class="pre">PlanningAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#PlanningAgent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.PlanningAgent" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
@@ -21837,6 +23095,27 @@ Genie) see exactly what they were trained to see.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="simulusion.agents.planning.run_goal_episode">
+<span class="sig-prename descclassname"><span class="pre">simulusion.agents.planning.</span></span><span class="sig-name descname"><span class="pre">run_goal_episode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/agents/planning.html#run_goal_episode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.agents.planning.run_goal_episode" title="Link to this definition">#</a></dt>
+<dd><p>Run <code class="docutils literal notranslate"><span class="pre">agent</span></code> in a Gymnasium-style <code class="docutils literal notranslate"><span class="pre">env</span></code> for at most <code class="docutils literal notranslate"><span class="pre">max_steps</span></code>.</p>
+<p>Stops when <code class="docutils literal notranslate"><span class="pre">success(info)</span></code> is true (or <code class="docutils literal notranslate"><span class="pre">info[&quot;success&quot;]</span></code> when no
+callable is given), or the episode ends. Returns <code class="docutils literal notranslate"><span class="pre">success</span></code> and <code class="docutils literal notranslate"><span class="pre">steps</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>env</strong> (<em>Any</em>)</p></li>
+<li><p><strong>agent</strong> (<a class="reference internal" href="#simulusion.agents.planning.GoalPlanningAgent" title="simulusion.agents.planning.GoalPlanningAgent"><em>GoalPlanningAgent</em></a>)</p></li>
+<li><p><strong>max_steps</strong> (<em>int</em>)</p></li>
+<li><p><strong>success</strong> (<em>Any</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -45353,6 +46632,22 @@ along the batch dimension.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.CEMPlanner.plan"><code class="docutils literal notranslate"><span class="pre">CEMPlanner.plan()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalCEMPlanner"><code class="docutils literal notranslate"><span class="pre">GoalCEMPlanner</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalCEMPlanner.horizon"><code class="docutils literal notranslate"><span class="pre">GoalCEMPlanner.horizon</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalCEMPlanner.candidates"><code class="docutils literal notranslate"><span class="pre">GoalCEMPlanner.candidates</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalCEMPlanner.iterations"><code class="docutils literal notranslate"><span class="pre">GoalCEMPlanner.iterations</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalCEMPlanner.elites"><code class="docutils literal notranslate"><span class="pre">GoalCEMPlanner.elites</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalCEMPlanner.init_std"><code class="docutils literal notranslate"><span class="pre">GoalCEMPlanner.init_std</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalCEMPlanner.plan"><code class="docutils literal notranslate"><span class="pre">GoalCEMPlanner.plan()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalPlanningAgent"><code class="docutils literal notranslate"><span class="pre">GoalPlanningAgent</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalPlanningAgent.goal"><code class="docutils literal notranslate"><span class="pre">GoalPlanningAgent.goal</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalPlanningAgent.set_goal"><code class="docutils literal notranslate"><span class="pre">GoalPlanningAgent.set_goal()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalPlanningAgent.reset"><code class="docutils literal notranslate"><span class="pre">GoalPlanningAgent.reset()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.GoalPlanningAgent.act"><code class="docutils literal notranslate"><span class="pre">GoalPlanningAgent.act()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.PlanningAgent"><code class="docutils literal notranslate"><span class="pre">PlanningAgent</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.PlanningAgent.frames"><code class="docutils literal notranslate"><span class="pre">PlanningAgent.frames</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.PlanningAgent.actions"><code class="docutils literal notranslate"><span class="pre">PlanningAgent.actions</span></code></a></li>
@@ -45363,6 +46658,7 @@ along the batch dimension.</p>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.expand_state"><code class="docutils literal notranslate"><span class="pre">expand_state()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.run_episode"><code class="docutils literal notranslate"><span class="pre">run_episode()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.agents.planning.run_goal_episode"><code class="docutils literal notranslate"><span class="pre">run_goal_episode()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-catalog">Model catalog</a><ul class="nav section-nav flex-column">

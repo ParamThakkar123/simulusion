@@ -538,9 +538,9 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="world_model.html"><span class="std std-doc">World Model Env</span></a></p></td>
 <td><p>Model-based RL, policy optimization, and evaluation inside learned dynamics</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">WorldModelEnv</span></code>, <code class="docutils literal notranslate"><span class="pre">make_world_model_env</span></code>, <code class="docutils literal notranslate"><span class="pre">env_backend=&quot;world-model&quot;</span></code></p></td>
-<td><p>Adapter-defined Gymnasium space</p></td>
-<td><p>Adapter-defined Gymnasium space</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code>, <code class="docutils literal notranslate"><span class="pre">DreamVectorEnv</span></code> for Simulusion world models; <code class="docutils literal notranslate"><span class="pre">WorldModelEnv</span></code>, <code class="docutils literal notranslate"><span class="pre">make_world_model_env</span></code>, <code class="docutils literal notranslate"><span class="pre">env_backend=&quot;world-model&quot;</span></code> for other models</p></td>
+<td><p>Decoded frames, <code class="docutils literal notranslate"><span class="pre">uint8</span></code> <code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code> (<code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code>); adapter-defined otherwise</p></td>
+<td><p>The model’s <code class="docutils literal notranslate"><span class="pre">Discrete</span></code> or <code class="docutils literal notranslate"><span class="pre">Box</span></code> actions (<code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code>); adapter-defined otherwise</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="wrappers.html"><span class="std std-doc">Wrappers</span></a></p></td>
 <td><p>Shared preprocessing, action conversion, time limits, reward observations, and image transforms</p></td>

@@ -915,6 +915,226 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="GoalCEMPlanner">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.GoalCEMPlanner">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GoalCEMPlanner</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Cross-entropy-method planning towards a goal in a world model's latent space.</span>
+
+<span class="sd">    For reward-free world models that expose ``goal_cost(state, goal)``</span>
+<span class="sd">    (LeWM): each of ``iterations`` rounds samples ``candidates`` action</span>
+<span class="sd">    sequences of ``horizon`` steps, rolls them all out at once, scores each by</span>
+<span class="sd">    the cost of its final state against the goal, and refits a Gaussian to the</span>
+<span class="sd">    ``elites`` with the lowest cost (mean and population standard deviation,</span>
+<span class="sd">    no floor or smoothing). The first candidate of every round is the current</span>
+<span class="sd">    mean. The plan is the final mean.</span>
+
+<span class="sd">    Sampling happens in z-scored action units when the model has</span>
+<span class="sd">    ``action_mean`` / ``action_std`` (its training statistics), starting from</span>
+<span class="sd">    mean 0 and standard deviation ``init_std``, so the defaults fit any</span>
+<span class="sd">    action scale. This is LeWM's planner (Appendix B and D; the CEM solver of</span>
+<span class="sd">    stable-worldmodel): 300 candidates, 30 elites, 30 iterations, horizon 5.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        horizon: Model steps per plan.</span>
+<span class="sd">        candidates: Sequences per round.</span>
+<span class="sd">        iterations: Refitting rounds.</span>
+<span class="sd">        elites: Lowest-cost sequences each refit uses.</span>
+<span class="sd">        init_std: Initial standard deviation, in z-scored units.</span>
+<span class="sd">    """</span>
+
+    <span class="n">horizon</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">candidates</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">300</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span>
+    <span class="n">elites</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span>
+    <span class="n">init_std</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+
+<div class="viewcode-block" id="GoalCEMPlanner.plan">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.GoalCEMPlanner.plan">[docs]</a>
+    <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The best ``(horizon, A)`` action sequence from ``state`` towards ``goal``.</span>
+
+<span class="sd">        ``state`` is a batch of one; ``goal`` is a goal embedding ``(D,)`` or</span>
+<span class="sd">        ``(1, D)`` (``model.encode_goal(goal_frame)``). Actions are in the</span>
+<span class="sd">        model's own (raw) units.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"goal_cost"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> has no goal_cost; goal planning needs a "</span>
+                <span class="s2">"latent world model such as LeWM."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">action</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"continuous"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Goal CEM plans continuous actions."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">elites</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">candidates</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"elites cannot exceed candidates."</span><span class="p">)</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">device</span>
+        <span class="n">H</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">A</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">horizon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">candidates</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">action</span><span class="o">.</span><span class="n">n</span>
+        <span class="n">centre</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"action_mean"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"action_std"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">centre</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="k">if</span> <span class="n">centre</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">centre</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="k">if</span> <span class="n">scale</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">scale</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">batch</span> <span class="o">=</span> <span class="n">expand_state</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>
+        <span class="n">goal</span> <span class="o">=</span> <span class="n">goal</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">std</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">H</span><span class="p">,</span> <span class="n">A</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">init_std</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">iterations</span><span class="p">):</span>
+            <span class="n">z</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">std</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+            <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">mean</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">rollout</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">centre</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="n">decode</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">cost</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">goal_cost</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="n">goal</span><span class="p">)</span>
+            <span class="n">elite</span> <span class="o">=</span> <span class="n">z</span><span class="p">[</span><span class="n">cost</span><span class="o">.</span><span class="n">topk</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elites</span><span class="p">,</span> <span class="n">largest</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">indices</span><span class="p">]</span>
+            <span class="n">mean</span> <span class="o">=</span> <span class="n">elite</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">std</span> <span class="o">=</span> <span class="n">elite</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">correction</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">centre</span> <span class="o">+</span> <span class="n">mean</span> <span class="o">*</span> <span class="n">scale</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="GoalPlanningAgent">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.GoalPlanningAgent">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GoalPlanningAgent</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Reach a goal frame with receding-horizon planning in a latent world model.</span>
+
+<span class="sd">    Plans ``planner.horizon`` model steps and executes the first ``execute``</span>
+<span class="sd">    of them (all by default, as LeWM's evaluation does) before planning</span>
+<span class="sd">    again. One model step spans ``frameskip`` environment steps, so its action</span>
+<span class="sd">    block is split into that many environment actions.</span>
+
+<span class="sd">    The plan starts from a history of real frames: the frames seen at the</span>
+<span class="sd">    last ``history`` model-step boundaries and the action blocks executed</span>
+<span class="sd">    between them (LeWM uses 3 on Push-T and OGBench-Cube, 1 on Two-Room,</span>
+<span class="sd">    App. D). Early in a trial there are fewer.</span>
+
+<span class="sd">    It follows the goal-reaching protocol of</span>
+<span class="sd">    :mod:`simulusion.benchmarks.goal_reaching`: ``reset(goal)`` starts a trial</span>
+<span class="sd">    with a new goal frame and ``act(observation)`` returns the next action.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        model: A latent world model with ``goal_cost`` and ``encode_goal`` (LeWM).</span>
+<span class="sd">        goal: The goal frame, ``(C, H, W)`` / ``(H, W, C)`` array or tensor, or</span>
+<span class="sd">            ``{"image": ...}``; it can also be given later to :meth:`reset`.</span>
+<span class="sd">        planner: A :class:`GoalCEMPlanner`.</span>
+<span class="sd">        frameskip: Environment steps per model step.</span>
+<span class="sd">        execute: Model steps executed per plan.</span>
+<span class="sd">        history: Real frames the plan starts from; the model's longest</span>
+<span class="sd">            context (``spec.max_context``) by default.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">goal</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">planner</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">GoalCEMPlanner</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">frameskip</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">execute</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">history</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">planner</span> <span class="o">=</span> <span class="n">planner</span> <span class="k">if</span> <span class="n">planner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">GoalCEMPlanner</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">frameskip</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">frameskip</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">execute</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">execute</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">planner</span><span class="o">.</span><span class="n">horizon</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">action</span><span class="o">.</span><span class="n">n</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">frameskip</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"An action block of </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">action</span><span class="o">.</span><span class="n">n</span><span class="si">}</span><span class="s2"> values does not split "</span>
+                <span class="sa">f</span><span class="s2">"into </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">frameskip</span><span class="si">}</span><span class="s2"> environment actions."</span>
+            <span class="p">)</span>
+        <span class="n">limit</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">spec</span><span class="p">,</span> <span class="s2">"max_context"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">history</span> <span class="ow">or</span> <span class="n">limit</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span> <span class="o">&lt;=</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"history must be between 1 and the model's context, </span><span class="si">{</span><span class="n">limit</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">goal</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">goal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_goal</span><span class="p">(</span><span class="n">goal</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">:</span> <span class="n">Deque</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">:</span> <span class="n">Deque</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span><span class="p">:</span> <span class="n">Deque</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">(</span><span class="n">maxlen</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+<div class="viewcode-block" id="GoalPlanningAgent.set_goal">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.GoalPlanningAgent.set_goal">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_goal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Plan towards ``goal`` (a frame, or ``{"image": ...}``) from now on."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">goal</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">encode_goal</span><span class="p">(</span><span class="n">_frame</span><span class="p">(</span><span class="n">goal</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="GoalPlanningAgent.reset">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.GoalPlanningAgent.reset">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">goal</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Start a new trial, towards ``goal`` if given (else the current one)."""</span>
+        <span class="k">if</span> <span class="n">goal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_goal</span><span class="p">(</span><span class="n">goal</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block</span> <span class="o">=</span> <span class="p">[]</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_context</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="p">))</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">actions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span><span class="p">)[</span><span class="o">-</span><span class="n">n</span><span class="p">:])</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">actions</span><span class="p">[</span><span class="kc">None</span><span class="p">])</span>
+
+<div class="viewcode-block" id="GoalPlanningAgent.act">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.GoalPlanningAgent.act">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">act</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">observation</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The environment action to take now."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">goal</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"No goal: pass one to the agent or to reset(goal)."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_block</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_frame</span><span class="p">(</span><span class="n">observation</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="p">:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_context</span><span class="p">()</span>
+            <span class="n">plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">planner</span><span class="o">.</span><span class="n">plan</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">goal</span><span class="p">)</span>
+            <span class="n">per_step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">action</span><span class="o">.</span><span class="n">n</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">frameskip</span>
+            <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[:</span> <span class="bp">self</span><span class="o">.</span><span class="n">execute</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">frameskip</span><span class="p">,</span> <span class="n">per_step</span><span class="p">))</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_block</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_block</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">frameskip</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_block</span><span class="p">))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_block</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">return</span> <span class="n">action</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="run_goal_episode">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.run_goal_episode">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_goal_episode</span><span class="p">(</span>
+    <span class="n">env</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">agent</span><span class="p">:</span> <span class="n">GoalPlanningAgent</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">max_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span>
+    <span class="n">success</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Run ``agent`` in a Gymnasium-style ``env`` for at most ``max_steps``.</span>
+
+<span class="sd">    Stops when ``success(info)`` is true (or ``info["success"]`` when no</span>
+<span class="sd">    callable is given), or the episode ends. Returns ``success`` and ``steps``.</span>
+<span class="sd">    """</span>
+    <span class="n">observation</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="n">agent</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="n">reached</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">steps</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_steps</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">observation</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">agent</span><span class="o">.</span><span class="n">act</span><span class="p">(</span><span class="n">observation</span><span class="p">))</span>
+        <span class="n">reached</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span>
+            <span class="n">success</span><span class="p">(</span><span class="n">info</span><span class="p">)</span> <span class="k">if</span> <span class="n">success</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"success"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">reached</span> <span class="ow">or</span> <span class="n">terminated</span> <span class="ow">or</span> <span class="n">truncated</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"success"</span><span class="p">:</span> <span class="n">reached</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="n">steps</span><span class="p">}</span></div>
+
+
+
 <div class="viewcode-block" id="expand_state">
 <a class="viewcode-back" href="../../../api_reference.html#simulusion.expand_state">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">expand_state</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">State</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">State</span><span class="p">:</span>
@@ -946,7 +1166,15 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CEMPlanner"</span><span class="p">,</span> <span class="s2">"PlanningAgent"</span><span class="p">,</span> <span class="s2">"expand_state"</span><span class="p">,</span> <span class="s2">"run_episode"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"CEMPlanner"</span><span class="p">,</span>
+    <span class="s2">"GoalCEMPlanner"</span><span class="p">,</span>
+    <span class="s2">"GoalPlanningAgent"</span><span class="p">,</span>
+    <span class="s2">"PlanningAgent"</span><span class="p">,</span>
+    <span class="s2">"expand_state"</span><span class="p">,</span>
+    <span class="s2">"run_episode"</span><span class="p">,</span>
+    <span class="s2">"run_goal_episode"</span><span class="p">,</span>
+<span class="p">]</span>
 </pre></div>
 
                 </article>
