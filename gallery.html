@@ -466,8 +466,8 @@ observations are cut off and it predicts every later frame on its own
 (“imagined t+k”), given the same actions the agent takes in the real
 environment. Nothing on the right is copied from the left: wherever the two
 halves drift apart is exactly where the model is wrong.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-dreamer">
 <span id="dreamer"></span><h2>Dreamer<a class="headerlink" href="#gallery-dreamer" title="Link to this heading">#</a></h2>
 <p>Dreamer learns a recurrent state-space model of the environment from pixels,
@@ -511,8 +511,8 @@ python<span class="w"> </span>demos/dreamer_demo.py<span class="w"> </span>recor
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="dreamer.html"><span class="doc">Dreamer in PyTorch: DreamerV1 and DreamerV2 World Models</span></a> for the method and the full API.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-dreamer-v3">
 <span id="dreamerv3"></span><h2>DreamerV3<a class="headerlink" href="#gallery-dreamer-v3" title="Link to this heading">#</a></h2>
 <p>DreamerV3 trains with one set of hyperparameters across domains, and its
@@ -568,8 +568,8 @@ python<span class="w"> </span>demos/dreamer_v3_demo.py<span class="w"> </span>re
 </div>
 <p>Add <code class="docutils literal notranslate"><span class="pre">--resume</span></code> to continue an interrupted run. See <a class="reference internal" href="dreamer_v3.html"><span class="doc">DreamerV3 in PyTorch: Mastering Diverse Domains with Fixed Hyperparameters</span></a> for the
 method, the presets and the full API.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-planet">
 <span id="planet"></span><h2>PlaNet<a class="headerlink" href="#gallery-planet" title="Link to this heading">#</a></h2>
 <p>PlaNet has no policy network. At every step it searches over action sequences
@@ -595,8 +595,8 @@ python<span class="w"> </span>demos/planet_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="planet.html"><span class="doc">PlaNet in PyTorch: Latent Planning with an RSSM</span></a>.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-diamond">
 <span id="diamond"></span><h2>DIAMOND<a class="headerlink" href="#gallery-diamond" title="Link to this heading">#</a></h2>
 <p>DIAMOND’s world model is a diffusion model: it generates each next Atari frame
@@ -626,8 +626,8 @@ python<span class="w"> </span>demos/diamond_demo.py<span class="w"> </span>recor
 <p>To drive the model yourself with the keyboard, run
 <code class="docutils literal notranslate"><span class="pre">simulusion</span> <span class="pre">play</span> <span class="pre">--model</span> <span class="pre">diamond</span> <span class="pre">-c</span> <span class="pre">demos/runs/diamond/checkpoint_20.pt</span> <span class="pre">--game</span> <span class="pre">Breakout-v5</span></code>
 and press <code class="docutils literal notranslate"><span class="pre">TAB</span></code> to switch between the real game and the dream. See <a class="reference internal" href="diamond.html"><span class="doc">DIAMOND in PyTorch: Diffusion World Models</span></a>.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-iris">
 <span id="iris"></span><h2>IRIS<a class="headerlink" href="#gallery-iris" title="Link to this heading">#</a></h2>
 <p>IRIS compresses every frame into 16 discrete tokens with a VQ autoencoder,
@@ -669,8 +669,8 @@ until epoch 25, the policy from epoch 50). To fit a 4 GB GPU the policy takes
 50 updates per epoch instead of 200, because each one imagines 20 frames token
 by token. <code class="docutils literal notranslate"><span class="pre">--resume</span></code> continues an interrupted run and <code class="docutils literal notranslate"><span class="pre">--until-epoch</span></code> makes it
 stop at the same epoch however often it was restarted. See <a class="reference internal" href="iris.html"><span class="doc">IRIS in PyTorch: Transformer World Models</span></a>.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-genie">
 <span id="genie"></span><h2>Genie<a class="headerlink" href="#gallery-genie" title="Link to this heading">#</a></h2>
 <p>Genie learns from gameplay video alone, with no actions recorded. A latent
@@ -695,8 +695,8 @@ python<span class="w"> </span>demos/genie_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="genie.html"><span class="doc">Genie in PyTorch: Generative Interactive Environments</span></a>.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-dit">
 <span id="dit"></span><h2>DiT<a class="headerlink" href="#gallery-dit" title="Link to this heading">#</a></h2>
 <p>A Diffusion Transformer (DiT-S/4, 33M parameters) trained class-conditionally
@@ -716,8 +716,8 @@ python<span class="w"> </span>demos/dit_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="dit.html"><span class="doc">DiT in PyTorch: Diffusion Transformers and DDPM</span></a>.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-modular-rssm">
 <span id="modularrssm"></span><h2>ModularRSSM<a class="headerlink" href="#gallery-modular-rssm" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ModularRSSM</span></code> builds a world model from interchangeable parts: an encoder, a
@@ -736,8 +736,8 @@ python<span class="w"> </span>demos/modular_rssm_demo.py<span class="w"> </span>
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="modular_rssm_guide.html"><span class="doc">Modular RSSM</span></a>.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-i-jepa">
 <span id="i-jepa"></span><h2>I-JEPA<a class="headerlink" href="#gallery-i-jepa" title="Link to this heading">#</a></h2>
 <p>I-JEPA learns image features without reconstructing pixels and without labels:
@@ -754,8 +754,8 @@ python<span class="w"> </span>demos/jepa_demo.py<span class="w"> </span>record
 </pre></div>
 </div>
 <p>See <a class="reference internal" href="jepa.html"><span class="doc">I-JEPA in PyTorch: Joint-Embedding Predictive Architecture</span></a>.</p>
-<hr class="docutils" />
 </section>
+<hr class="docutils" />
 <section id="gallery-pretrained-checkpoints">
 <span id="pretrained-checkpoints"></span><h2>Pretrained checkpoints<a class="headerlink" href="#gallery-pretrained-checkpoints" title="Link to this heading">#</a></h2>
 <p>The checkpoints behind these clips are on the Hugging Face Hub, in the
