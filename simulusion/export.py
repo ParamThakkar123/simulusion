@@ -10,8 +10,10 @@ The public entry points are :func:`export_model` / :func:`export_any` and the
   library runnable from Python or C++ without the model's Python code.
 * ``"onnx"`` - for ONNX Runtime / TensorRT / edge runtimes.
 * ``"tensorrt"`` - Torch-TensorRT, compiled through the dynamo IR by default.
-* ``"torchscript"`` - legacy, and only on PyTorch < 2.16: 2.16 took
-  ``torch.jit.script``, ``trace``, ``save`` and ``load`` out of its public API.
+* ``"torchscript"`` - deprecated, and removed in Simulusion 2.0. PyTorch
+  deprecated TorchScript in 2.5 and took ``torch.jit.script``, ``trace``,
+  ``save`` and ``load`` out of its public API in 2.16, so it works only on
+  PyTorch < 2.16 and warns there. Use ``"exported_program"``.
 
 :func:`load_exported` loads any of these back and :func:`verify_export` checks
 an artifact against its eager module.
@@ -24,6 +26,7 @@ Simulusion's public models and agents get ``.export()`` from
 from __future__ import annotations
 
 import copy
+import warnings
 from importlib import import_module, util
 from pathlib import Path
 from typing import Any, Callable, Literal
@@ -532,7 +535,7 @@ def export_model(
                     **kwargs,
                 )
             elif export_format == "torchscript":
-                _require_torchscript("Exporting to TorchScript")
+                _use_torchscript("Exporting to TorchScript")
                 if example_inputs is None:
                     exported = _torch_jit().script(module, **kwargs)
                 else:
@@ -565,7 +568,7 @@ def export_model(
                     **kwargs,
                 )
                 if ir == "ts":
-                    _require_torchscript('Saving a Torch-TensorRT ir="ts" module')
+                    _use_torchscript('Saving a Torch-TensorRT ir="ts" module')
                     _torch_jit().save(compiled, str(export_path))
                 else:
                     torch_tensorrt.save(
@@ -637,7 +640,16 @@ def _torch_jit() -> Any:
     return torch.jit
 
 
-def _require_torchscript(action: str) -> None:
+#: The Simulusion release that removes the ``"torchscript"`` format.
+TORCHSCRIPT_REMOVED_IN = "2.0"
+
+
+def _use_torchscript(action: str) -> None:
+    """Refuse TorchScript where PyTorch lacks it; warn that it is going elsewhere.
+
+    ``stacklevel=3`` points the warning at the caller of the public function
+    that called this one.
+    """
     if not torchscript_available():
         raise RuntimeError(
             f"{action} needs TorchScript, which PyTorch {torch.__version__} no "
@@ -645,6 +657,17 @@ def _require_torchscript(action: str) -> None:
             'and load from its public API. Use format="exported_program" (a '
             ".pt2 file) instead, or install torch<2.16 to keep using TorchScript."
         )
+    # FutureWarning, not DeprecationWarning: Python hides the latter unless it
+    # is raised from __main__, and these calls come from notebooks and scripts
+    # through several library frames.
+    warnings.warn(
+        f'{action} uses the "torchscript" format, which is deprecated and will '
+        f"be removed in Simulusion {TORCHSCRIPT_REMOVED_IN}: PyTorch deprecated "
+        "TorchScript in 2.5 and removed it from torch.jit in 2.16. Use "
+        'format="exported_program" (a .pt2 file) instead.',
+        FutureWarning,
+        stacklevel=3,
+    )
 
 
 def _format_from_suffix(path: Path) -> ExportFormat:
@@ -694,7 +717,7 @@ def load_exported(
             return torch.export.load(str(path)).module()
         except Exception:
             pass  # a legacy ir="ts" artifact: fall through to TorchScript
-    _require_torchscript(f"Loading {path.name}")
+    _use_torchscript(f"Loading {path.name}")
     scripted: Callable[..., Any] = _torch_jit().load(str(path), map_location=device)
     return scripted
 
