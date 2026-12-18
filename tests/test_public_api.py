@@ -180,16 +180,52 @@ def test_export_model_torchscript_writes_file(tmp_path):
         def forward(self, x):
             return self.linear(x)
 
-    path = export_model(
-        TinyAgent(),
-        tmp_path / "tiny.pt",
-        format="torchscript",
-        example_inputs=torch.zeros(1, 2),
-    )
+    with pytest.warns(FutureWarning, match="removed in Simulusion 2.0") as caught:
+        path = export_model(
+            TinyAgent(),
+            tmp_path / "tiny.pt",
+            format="torchscript",
+            example_inputs=torch.zeros(1, 2),
+        )
+    # The warning points at the caller, not at Simulusion's internals.
+    assert caught[0].filename == __file__
 
     assert path.exists()
     loaded = torch.jit.load(str(path))
     assert loaded(torch.zeros(1, 2)).shape == (1, 1)
+
+
+def test_loading_torchscript_warns_it_is_deprecated(tmp_path):
+    import pytest
+
+    torch = pytest.importorskip("torch")
+    from simulusion.export import load_exported, torchscript_available
+
+    if not torchscript_available():
+        pytest.skip("PyTorch 2.16 removed TorchScript from torch.jit")
+    path = tmp_path / "tiny.pt"
+    torch.jit.save(torch.jit.script(torch.nn.Linear(2, 1)), str(path))
+    with pytest.warns(FutureWarning, match='format="exported_program"') as caught:
+        loaded = load_exported(path)
+    assert caught[0].filename == __file__
+    assert loaded(torch.zeros(1, 2)).shape == (1, 1)
+
+
+def test_torchscript_is_gone_by_its_removal_release():
+    # A reminder that cannot be missed: TorchScript was deprecated for removal
+    # in 2.0. When the version reaches it, delete the "torchscript" format, its
+    # aliases, the load fallback, torchscript_available, the inference bundle's
+    # ".ts.pt" suffix and these tests.
+    from simulusion import __version__
+    from simulusion.export import TORCHSCRIPT_REMOVED_IN
+
+    def major_minor(version):
+        return tuple(int(part) for part in version.split(".")[:2])
+
+    assert major_minor(__version__) < major_minor(TORCHSCRIPT_REMOVED_IN), (
+        f"Simulusion {__version__} still ships the deprecated TorchScript "
+        f"format, due for removal in {TORCHSCRIPT_REMOVED_IN}."
+    )
 
 
 def test_torchscript_without_torch_jit_api_raises_a_clear_error(tmp_path, monkeypatch):

@@ -84,6 +84,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   ahead in 50). Any agent with `reset(goal)` and `act(observation)` can be
   evaluated; `RandomGoalAgent` gives the chance level.
 
+### Deprecated
+- The `"torchscript"` export format (and its aliases `jit`, `ts`, `script`,
+  `pt`), loading TorchScript with `load_exported`, and saving Torch-TensorRT
+  `ir="ts"` modules. They warn with a `FutureWarning` and will be removed in
+  Simulusion 2.0. PyTorch deprecated TorchScript in 2.5 and removed it from
+  `torch.jit` in 2.16; use `format="exported_program"` (`.pt2`) instead.
+
 ### Fixed
 - `format="torchscript"` on PyTorch 2.16, which removed `torch.jit.script`,
   `trace`, `save` and `load` from its public API. Exporting or loading
