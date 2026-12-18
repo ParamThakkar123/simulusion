@@ -10,12 +10,12 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://paramthakkar123.github.io/simulusion/environments/world_model.html" />
 <meta property="og:site_name" content="Simulusion Documentation" />
-<meta property="og:description" content="WorldModelEnv wraps a trained or adapter-backed world model as a Gymnasium-compliant environment. It lets you run simulated rollouts with the same API shape expected by RL libraries such as Stable-..." />
+<meta property="og:description" content="Train agents inside a Simulusion world model: DreamEnv: DreamEnv turns any world model that implements the WorldModel protocol(Dreamer, PlaNet, IRIS, DIAMOND, Genie, the VAE + MDN-RNN World Models)..." />
 <meta property="og:image:width" content="1146" />
 <meta property="og:image:height" content="600" />
-<meta property="og:image" content="https://paramthakkar123.github.io/simulusion/_images/social_previews/summary_environments_world_model_b217b0d2.png" />
-<meta property="og:image:alt" content="WorldModelEnv wraps a trained or adapter-backed world model as a Gymnasium-compliant environment. It lets you run simulated rollouts with the same API shape expected by RL libraries such as Stable-..." />
-<meta name="description" content="WorldModelEnv wraps a trained or adapter-backed world model as a Gymnasium-compliant environment. It lets you run simulated rollouts with the same API shape expected by RL libraries such as Stable-..." />
+<meta property="og:image" content="https://paramthakkar123.github.io/simulusion/_images/social_previews/summary_environments_world_model_9c84fbcc.png" />
+<meta property="og:image:alt" content="Train agents inside a Simulusion world model: DreamEnv: DreamEnv turns any world model that implements the WorldModel protocol(Dreamer, PlaNet, IRIS, DIAMOND, Genie, the VAE + MDN-RNN World Models)..." />
+<meta name="description" content="Train agents inside a Simulusion world model: DreamEnv: DreamEnv turns any world model that implements the WorldModel protocol(Dreamer, PlaNet, IRIS, DIAMOND, Genie, the VAE + MDN-RNN World Models)..." />
 <meta name="twitter:card" content="summary_large_image" />
 
     <title>World Model Env &#8212; Simulusion</title>
@@ -435,6 +435,70 @@
                   
   <section id="world-model-env">
 <h1>World Model Env<a class="headerlink" href="#world-model-env" title="Link to this heading">#</a></h1>
+<section id="train-agents-inside-a-simulusion-world-model-dreamenv">
+<h2>Train agents inside a Simulusion world model: <code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code><a class="headerlink" href="#train-agents-inside-a-simulusion-world-model-dreamenv" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code> turns any world model that implements the
+<a class="reference internal" href="../world_model_protocol.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">WorldModel</span></code> protocol</span></a> (Dreamer, PlaNet, IRIS,
+DIAMOND, Genie, the VAE + MDN-RNN World Models) into a Gymnasium environment.
+<code class="docutils literal notranslate"><span class="pre">DreamVectorEnv</span></code> runs many of these environments together and steps them all
+in one batched model call. Any library that trains on Gymnasium environments
+then trains inside the model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.envs</span><span class="w"> </span><span class="kn">import</span> <span class="n">DreamEnv</span><span class="p">,</span> <span class="n">DreamVectorEnv</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">DreamEnv</span><span class="p">(</span>
+    <span class="s2">"runs/iris-wm_.../world_model"</span><span class="p">,</span>  <span class="c1"># a saved world model, or a WorldModel</span>
+    <span class="n">starts</span><span class="o">=</span><span class="s2">"data/pong"</span><span class="p">,</span>  <span class="c1"># real episodes that dreams start from</span>
+    <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">obs</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">obs</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">())</span>
+
+<span class="c1"># 64 dreams per model call, for on-policy libraries such as CleanRL's PPO.</span>
+<span class="n">envs</span> <span class="o">=</span> <span class="n">DreamVectorEnv</span><span class="p">(</span>
+    <span class="s2">"runs/iris-wm_.../world_model"</span><span class="p">,</span> <span class="s2">"data/pong"</span><span class="p">,</span> <span class="n">num_envs</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">max_episode_steps</span><span class="o">=</span><span class="mi">200</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Starts.</strong> Every dream starts from real frames. Each reset picks a random
+clip from <code class="docutils literal notranslate"><span class="pre">starts</span></code> and encodes it into a model state. <code class="docutils literal notranslate"><span class="pre">starts</span></code> can be a
+folder in Simulusion’s <a class="reference internal" href="../episodes_guide.html"><span class="std std-doc">episode format</span></a>, an
+<code class="docutils literal notranslate"><span class="pre">EpisodeFolder</span></code>, or <code class="docutils literal notranslate"><span class="pre">Episode</span></code> objects. By default the clip fills the model’s
+context window (<code class="docutils literal notranslate"><span class="pre">spec.max_context</span></code>, or <code class="docutils literal notranslate"><span class="pre">spec.context_frames</span></code> for recurrent
+models), and the actions taken between its frames come with it.</p></li>
+<li><p><strong>Observations</strong> are the model’s decoded frames: <code class="docutils literal notranslate"><span class="pre">uint8</span></code> arrays of shape
+<code class="docutils literal notranslate"><span class="pre">(H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code> at the model’s resolution, starting with the first frame. The
+agent only ever sees what the model imagines.</p></li>
+<li><p><strong>Actions.</strong> Discrete models give a <code class="docutils literal notranslate"><span class="pre">Discrete(n)</span></code> action space and continuous
+ones a <code class="docutils literal notranslate"><span class="pre">Box</span></code> with the model’s bounds. Genie’s actions are latent: what each
+one does is learned by the model.</p></li>
+<li><p><strong>Rewards and episode ends</strong> come from the model’s heads. A model without a
+reward head, such as Genie, needs <code class="docutils literal notranslate"><span class="pre">reward_fn(frames,</span> <span class="pre">actions)</span> <span class="pre">-&gt;</span> <span class="pre">rewards</span></code>,
+which takes the frames after the step as an array of shape <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">H,</span> <span class="pre">W,</span> <span class="pre">C)</span></code>.
+<code class="docutils literal notranslate"><span class="pre">reward_fn</span></code> also replaces the head of a model that has one, so the same dream
+can be used to train a different task. Episodes end when the model predicts
+it, or are truncated after <code class="docutils literal notranslate"><span class="pre">max_episode_steps</span></code>. Set it for models without a
+termination head, which otherwise never end an episode.</p></li>
+<li><p><strong>Seeding.</strong> <code class="docutils literal notranslate"><span class="pre">reset(seed=...)</span></code> makes a stochastic dream repeatable. Each
+environment keeps its own PyTorch random state and uses it only around its
+own model calls, so the training code’s global random state is left alone.</p></li>
+<li><p><strong>Branching.</strong> <code class="docutils literal notranslate"><span class="pre">DreamEnv.snapshot()</span></code> and <code class="docutils literal notranslate"><span class="pre">restore()</span></code> save a dream, including
+its random state, so it can be replayed exactly from that point.</p></li>
+<li><p><strong>Resets in a batch.</strong> <code class="docutils literal notranslate"><span class="pre">DreamVectorEnv</span></code> resets dreams automatically in
+Gymnasium’s default <code class="docutils literal notranslate"><span class="pre">NEXT_STEP</span></code> mode. On the step after a dream ends, it
+returns that dream’s new first frame with reward 0 and ignores the action
+given for it. IRIS and Genie keep a window of recent frames whose length
+grows until it fills the context window. Because a dream starts from a full
+window, every dream’s state has the same shape, which lets one dream reset
+while the others carry on. A shorter <code class="docutils literal notranslate"><span class="pre">context</span></code> breaks this, and so do starts
+without actions.</p></li>
+</ul>
+<p>Imagined rollouts drift from the real environment as they get longer. Keep
+episodes short (Dreamer and IRIS train on horizons of 10–20 steps), and
+evaluate the trained agent in the real environment.</p>
+</section>
+<section id="adapting-other-models-worldmodelenv">
+<h2>Adapting other models: <code class="docutils literal notranslate"><span class="pre">WorldModelEnv</span></code><a class="headerlink" href="#adapting-other-models-worldmodelenv" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">WorldModelEnv</span></code> wraps a trained or adapter-backed world model as a Gymnasium-compliant environment. It lets you run simulated rollouts with the same API shape expected by RL libraries such as Stable-Baselines3, TorchRL, and CleanRL:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">reset(seed=...,</span> <span class="pre">options=...)</span> <span class="pre">-&gt;</span> <span class="pre">(observation,</span> <span class="pre">info)</span></code></p></li>
@@ -443,7 +507,7 @@
 </ul>
 <p>The wrapper is model-agnostic. You can either expose common model methods (<code class="docutils literal notranslate"><span class="pre">env_step</span></code>, <code class="docutils literal notranslate"><span class="pre">step</span></code>, <code class="docutils literal notranslate"><span class="pre">predict_step</span></code>, <code class="docutils literal notranslate"><span class="pre">predict</span></code>, <code class="docutils literal notranslate"><span class="pre">imagine_step</span></code>, <code class="docutils literal notranslate"><span class="pre">transition</span></code>, or <code class="docutils literal notranslate"><span class="pre">__call__</span></code>) or provide explicit adapter callables. For end-to-end examples with Stable-Baselines3, TorchRL, and CleanRL, see the <a class="reference internal" href="../tutorials/world_model_env_rl_libraries.html"><span class="std std-doc">RL library integration tutorial</span></a>.</p>
 <section id="basic-usage">
-<h2>Basic usage<a class="headerlink" href="#basic-usage" title="Link to this heading">#</a></h2>
+<h3>Basic usage<a class="headerlink" href="#basic-usage" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -478,7 +542,7 @@
 </div>
 </section>
 <section id="action-adapters">
-<h2>Action adapters<a class="headerlink" href="#action-adapters" title="Link to this heading">#</a></h2>
+<h3>Action adapters<a class="headerlink" href="#action-adapters" title="Link to this heading">#</a></h3>
 <p>Use <code class="docutils literal notranslate"><span class="pre">action_transform_fn</span></code> when the RL library should optimize a different action representation than the world model consumes. For example, expose a <code class="docutils literal notranslate"><span class="pre">Discrete</span></code> action space to an RL library while converting each action into a learned one-hot or latent action vector before the model step:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">action_transform</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">action</span><span class="p">):</span>
     <span class="n">one_hot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">num_actions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
@@ -497,7 +561,7 @@
 </div>
 </section>
 <section id="factory-and-public-api">
-<h2>Factory and public API<a class="headerlink" href="#factory-and-public-api" title="Link to this heading">#</a></h2>
+<h3>Factory and public API<a class="headerlink" href="#factory-and-public-api" title="Link to this heading">#</a></h3>
 <p>The direct factory is <code class="docutils literal notranslate"><span class="pre">make_world_model_env</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">simulusion</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_world_model_env</span>
 
@@ -524,7 +588,7 @@
 <p>Aliases include <code class="docutils literal notranslate"><span class="pre">world_model</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code>, and <code class="docutils literal notranslate"><span class="pre">wm</span></code>.</p>
 </section>
 <section id="accepted-adapter-return-forms">
-<h2>Accepted adapter return forms<a class="headerlink" href="#accepted-adapter-return-forms" title="Link to this heading">#</a></h2>
+<h3>Accepted adapter return forms<a class="headerlink" href="#accepted-adapter-return-forms" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">reset_fn</span></code> may return:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -580,6 +644,7 @@
 <p>If a transition omits a reward or termination flag, pass <code class="docutils literal notranslate"><span class="pre">reward_fn</span></code> and <code class="docutils literal notranslate"><span class="pre">terminal_fn</span></code>. Missing rewards default to <code class="docutils literal notranslate"><span class="pre">0.0</span></code>; missing termination defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>. <code class="docutils literal notranslate"><span class="pre">max_episode_steps</span></code> sets <code class="docutils literal notranslate"><span class="pre">truncated=True</span></code> when the simulated rollout reaches the time limit.</p>
 </section>
 </section>
+</section>
 
 
                 </article>
@@ -628,10 +693,14 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#basic-usage">Basic usage</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#action-adapters">Action adapters</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#factory-and-public-api">Factory and public API</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accepted-adapter-return-forms">Accepted adapter return forms</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#train-agents-inside-a-simulusion-world-model-dreamenv">Train agents inside a Simulusion world model: <code class="docutils literal notranslate"><span class="pre">DreamEnv</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adapting-other-models-worldmodelenv">Adapting other models: <code class="docutils literal notranslate"><span class="pre">WorldModelEnv</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#basic-usage">Basic usage</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#action-adapters">Action adapters</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#factory-and-public-api">Factory and public API</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accepted-adapter-return-forms">Accepted adapter return forms</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
