@@ -336,3 +336,49 @@ class TestObservationDtypes:
         batch = buffer.sample()
         assert batch["observations"].dtype == np.float32
         assert np.any(batch["observations"] % 1.0 != 0.0)
+
+
+class TestReplayClips:
+    """Clips for the trainer's imagined rollouts, cut from the newest records."""
+
+    def test_actions_and_rewards_come_from_the_next_record(self):
+        from simulusion.training.tasks.common import replay_clips
+
+        buffer = make_buffer()
+        fill(buffer, 25, episode_length=10)
+        clips = replay_clips(buffer, count=2, length=4)
+        frames = clips["frames"].numpy()
+        rows = frames[:, :, 0, 0, 0].astype(int)  # record i holds value i
+        assert frames.shape[1:] == (4, *OBS)
+        # Row t of this buffer stores the action that led to frame t and the
+        # reward earned on the way; a clip's step t is frame t -> t + 1.
+        np.testing.assert_array_equal(clips["actions"][..., 0].numpy(), rows[:, 1:])
+        np.testing.assert_array_equal(clips["actions"][..., 1].numpy(), -rows[:, 1:])
+        np.testing.assert_array_equal(clips["rewards"].numpy(), rows[:, 1:])
+        assert rows[0, -1] == 24  # the newest clip ends at the newest record
+
+    def test_clips_do_not_cross_into_a_new_episode(self):
+        from simulusion.training.tasks.common import replay_clips
+
+        buffer = make_buffer()
+        fill(buffer, 25, episode_length=10)
+        clips = replay_clips(buffer, count=5, length=4)
+        rows = clips["frames"].numpy()[:, :, 0, 0, 0].astype(int)
+        for clip in rows:
+            assert not buffer.is_first[clip[1:]].any()
+
+    def test_none_before_a_clip_fits(self):
+        from simulusion.training.tasks.common import replay_clips
+
+        buffer = make_buffer()
+        fill(buffer, 3)
+        assert replay_clips(buffer, count=1, length=4) is None
+
+    def test_observation_array_of_one_input_among_several(self):
+        buffer = DreamerV3ReplayBuffer(
+            16, {"image": OBS, "state": (5,)}, 2, seq_len=2, batch_size=1
+        )
+        assert buffer.observation_array("image").shape == (16, *OBS)
+        assert buffer.observation_array("state").shape == (16, 5)
+        with pytest.raises(ValueError, match="name one"):
+            buffer.observation_array()

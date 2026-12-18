@@ -1228,3 +1228,21 @@ class TestTrainerCheckpoints:
                 param.zero_()
         task.load_checkpoint(tmp_path)
         assert any(p.abs().sum() > 0 for p in model.actor.parameters())
+
+
+@pytest.mark.parametrize("actor_dist", ["normal", "onehot"])
+def test_replay_clips_record_an_imagined_rollout(actor_dist, tmp_path):
+    # What the Trainer does at each evaluation of a DreamerV3 run.
+    from simulusion.training import rollouts
+    from simulusion.training.tasks.common import replay_clips
+    from simulusion.world_model import as_world_model
+
+    model = build(tiny_config(actor_dist=actor_dist))
+    fill(model, steps=40, episode_length=13)
+    clips = replay_clips(model.data_buffer, 2, 8, obs_key=model.image_keys[0])
+    assert clips is not None
+    metrics = rollouts.record_rollout(
+        as_world_model(model), clips, tmp_path, 1, unit="step", horizon=4
+    )
+    assert {"psnr", "psnr_copy", "reward_mae"} <= set(metrics)
+    assert any(tmp_path.rglob("rollout.json"))

@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **DreamerV3 behind the `WorldModel` protocol** (`DreamerV3WorldModel`,
+  family `dreamer-v3`, alias `dreamerv3`). `as_world_model` accepts a
+  `DreamerV3` or `DreamerV3Agent`, and `load_world_model(path, "dreamer-v3")`
+  reads its training checkpoints. `encode` filters frames through the
+  posterior, `step` samples the prior and reads the reward and continue heads
+  at the state the action leads to, as DreamerV3 trains them; `terminated` is
+  a continue probability below 0.5. Actions are indices for one-hot (Atari)
+  models and `[-1, 1]` vectors otherwise. The model must encode exactly one
+  image and no vectors. Previously `as_world_model` mistook a DreamerV3 for
+  Dreamer V1/V2 and failed with an `AttributeError`.
+- DreamerV3 runs record imagined rollouts: `replay_clips` now reads
+  DreamerV3's replay buffer, whose row `t` holds the action and reward that led
+  to frame `t`, and `DreamerV3ReplayBuffer.observation_array(key)` returns one
+  input's stored observations.
 - **LeWorldModel** (`create_model("lewm")`, aliases `leworldmodel` and `le-wm`;
   Maes et al., arXiv 2603.19312). A JEPA world model trained end to end from
   pixels with two losses: next-embedding prediction and SIGReg, which keeps the
@@ -59,8 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   score of repeating the last context frame) and `rollout/reward_mae`. Clips
   come from held-out episodes or the newest replay. Recording leaves the random
   state and train/eval modes as they were, so it does not change training.
-  Tasks can override `TrainingTask.rollout_clips`. DreamerV3 has no
-  `WorldModel` adapter yet and records none.
+  Tasks can override `TrainingTask.rollout_clips`.
 - Every `Trainer` run writes `status.json` (running, finished, interrupted or
   failed, with progress and any traceback) and `train.log`.
 - **Reproduction table** (`simulusion reproductions`,

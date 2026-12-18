@@ -202,16 +202,35 @@ def load_replay(buffer: Any, path: Path) -> None:
 
 
 def replay_clips(
-    buffer: Any, count: int, length: int, *, reward_scale: float = 1.0
+    buffer: Any,
+    count: int,
+    length: int,
+    *,
+    reward_scale: float = 1.0,
+    obs_key: Optional[str] = None,
 ) -> Optional[dict]:
-    """The newest clips of a Dreamer or IRIS replay buffer.
+    """The newest clips of a Dreamer, DreamerV3 or IRIS replay buffer.
 
-    Row ``t`` of these buffers holds a frame, the action taken there and the
-    reward it earned.
+    Row ``t`` of the Dreamer and IRIS buffers holds a frame, the action taken
+    there and the reward it earned. Row ``t`` of DreamerV3's holds a frame with
+    the action that led to it and the reward earned on the way, so its clips
+    take those from the next row. ``obs_key`` names the input to cut frames
+    from when a DreamerV3 buffer stores several.
     """
     from simulusion.training.rollouts import recent_windows
 
-    if not hasattr(buffer, "terminals"):  # DreamerV3's buffer has its own layout
+    if hasattr(buffer, "prev_actions"):  # DreamerV3
+        rows = recent_windows(buffer.is_last, buffer.idx, buffer.full, count, length)
+        if not len(rows):
+            return None
+        frames = buffer.observation_array(obs_key)
+        return {
+            "frames": torch.from_numpy(frames[rows]),
+            "actions": torch.from_numpy(buffer.prev_actions[rows[:, 1:]]),
+            "rewards": torch.from_numpy(buffer.rewards[rows[:, 1:]] * reward_scale),
+            "source": "replay",
+        }
+    if not hasattr(buffer, "terminals"):
         return None
     rows = recent_windows(buffer.terminals, buffer.idx, buffer.full, count, length)
     if not len(rows):

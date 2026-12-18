@@ -222,7 +222,15 @@ class DreamerTask(TrainingTask):
     def rollout_clips(self, count: int, length: int) -> Optional[Any]:
         # The reward head learns scaled rewards; compare it with the same.
         scale = float(getattr(self.config.model, "reward_scale", 1.0))
-        return replay_clips(self.dreamer.data_buffer, count, length, reward_scale=scale)
+        # DreamerV3 may encode several inputs; its world model reads the image.
+        image_keys = getattr(self.dreamer, "image_keys", None) or [None]
+        return replay_clips(
+            self.dreamer.data_buffer,
+            count,
+            length,
+            reward_scale=scale,
+            obs_key=image_keys[0],
+        )
 
     def world_model(self) -> Optional[Any]:
         from simulusion.world_model import as_world_model
