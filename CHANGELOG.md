@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Gymnasium is now a core dependency, so `DreamEnv`, `DreamVectorEnv` and
+  `WorldModelEnv` work after a plain `pip install simulusion` (in 1.3.0 they
+  needed `simulusion[gym]` and failed with `No module named 'gymnasium'`).
+  It adds only pure-Python packages. Box2D and its pygame renderer stay in
+  the `gym` extra.
+
 ## [1.3.0] — 2026-12-20
 
 ### Added
