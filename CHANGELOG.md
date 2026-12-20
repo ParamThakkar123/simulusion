@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-20
+
 ### Added
 - **DreamerV3 behind the `WorldModel` protocol** (`DreamerV3WorldModel`,
   family `dreamer-v3`, alias `dreamerv3`). `as_world_model` accepts a
@@ -129,6 +131,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   settings (Two-Room 100 ahead in 150 steps; Push-T, Cube and Reacher 25
   ahead in 50). Any agent with `reset(goal)` and `act(observation)` can be
   evaluated; `RandomGoalAgent` gives the chance level.
+- **`probe_world_model` and `simulusion probe`.** One call probes every latent
+  of a world model for the true DMC state. It also scores the same model with
+  one frame of context, untrained, and raw pixels, and probes imagined states.
+  The `ProbeReport` saves as JSON and renders as Markdown. `simulusion probe`
+  records (or reloads) the episodes at the model's input size and writes both
+  files. A target that barely varies in the test frames gets no R² rather than
+  a meaningless one (`scorable`).
+- **Probing imagined states.** `rollout_probe` encodes real frames, imagines
+  forward on the recorded actions, and reads each imagined state with a probe
+  fitted on encoded latents. It reports R² per horizon next to the encoded
+  latents' R² on the same frames, so the gap is what imagination costs.
+- **Probes and disentanglement scores.** `fit_linear_probe` (ridge, one SVD for
+  every penalty, chosen per target on a validation split) and `fit_mlp_probe`
+  give held-out R² for each true-state variable. `dci` and `mig` score
+  whether each variable lives in its own latent dimensions, grouping an
+  angle's sin and cos, and a quaternion's parts, into one factor.
+  `score_latents` runs them all on train / val / test splits. NumPy and
+  PyTorch only.
+- **Latents for every frame.** `WorldModelBase.encode_steps` returns the state
+  after each frame, equal to `encode` on every prefix. Dreamer, PlaNet and
+  World Models filter in one pass, and the other families batch one window per
+  frame. `extract_latents` turns those states into named features (`deter`,
+  `z`, codebook-embedded IRIS and Genie tokens, ...) aligned with a
+  `ProbeDataset`'s targets. `pixel_features` and `reinitialized` give the
+  pixel and untrained-network baselines.
+- **Probe datasets** (`simulusion.evals.probing`). `collect_probe_episodes`
+  records DeepMind Control episodes with MuJoCo's true state for every frame.
+  `ProbeDataset` saves them as an episode folder and splits them by whole
+  episodes. `ProbeDataset.targets()` turns the state into regression targets:
+  hinge angles become sine and cosine, quaternions get a fixed sign, and the
+  horizontal root position is left out under a camera that tracks the body
+  (`unobservable_dims`). This is the first step toward probing which
+  world-model latents recover the simulator's state. See `docs/source/probing.md`.
+- **True physics state from DeepMind Control.** `DeepMindControlEnv` reports
+  MuJoCo's `qpos`, `qvel` and `act` in `info["physics_state"]` on every step and
+  through `env.physics_state()` after a reset, without changing the
+  observation agents see. `env.physics_state_spec()` returns a
+  `PhysicsStateSpec` naming each dimension and its kind (hinge angle, slide,
+  free-joint position or quaternion, ...). This is the ground truth for probing
+  which world-model latents recover the simulator's state.
+- **Video game datasets** (#133). Retro console games through stable-retro
+  (`pip install "simulusion[retro]"`): `record_retro` plays a game and records
+  frames, button presses, rewards and episode ends; `import_retro_movies`
+  replays `.bk2` movies of human play. Games without an emulator, such as
+  Terraria, come in as gameplay video with optional per-frame input logs
+  (`import_gameplay`), decoded a frame at a time and cut into clips.
+  `FramePipeline` crops, resizes, converts to grayscale and skips frames
+  (merging rewards, episode ends and actions), and `GamePreset`s bundle a
+  game's source and pipeline: `street-fighter-2`, `super-mario-bros`,
+  `super-mario-world`, `sonic`, `airstriker` and `terraria`. On the command
+  line: `simulusion datasets record`, `datasets import video`,
+  `datasets import retro-movie` and `datasets games`.
 
 ### Changed
 - The PyPI development status is now `4 - Beta` instead of
@@ -149,6 +203,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `format="exported_program"` (`.pt2`) instead of an `AttributeError`, and
   `simulusion.export.torchscript_available()` says whether the installed
   PyTorch still has it. TorchScript keeps working on PyTorch < 2.16.
+- `gmm_loss` with a batch dimension of size 1, for example inputs shaped
+  `(5, 1, 4)`: it squeezed the batch axis along with the mixture axis, so
+  `reduce=False` returned a `(5, 5)` result and `(2, 3, 1, 4)` raised a
+  shape error (#232).
 
 ## [1.2.0] — 2026-11-23
 
@@ -428,58 +486,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   unchanged: they are state dicts read with `weights_only=True`.
 
 ### Added
-- **`probe_world_model` and `simulusion probe`.** One call probes every latent
-  of a world model for the true DMC state. It also scores the same model with
-  one frame of context, untrained, and raw pixels, and probes imagined states.
-  The `ProbeReport` saves as JSON and renders as Markdown. `simulusion probe`
-  records (or reloads) the episodes at the model's input size and writes both
-  files. A target that barely varies in the test frames gets no R² rather than
-  a meaningless one (`scorable`).
-- **Probing imagined states.** `rollout_probe` encodes real frames, imagines
-  forward on the recorded actions, and reads each imagined state with a probe
-  fitted on encoded latents. It reports R² per horizon next to the encoded
-  latents' R² on the same frames, so the gap is what imagination costs.
-- **Probes and disentanglement scores.** `fit_linear_probe` (ridge, one SVD for
-  every penalty, chosen per target on a validation split) and `fit_mlp_probe`
-  give held-out R² for each true-state variable. `dci` and `mig` score
-  whether each variable lives in its own latent dimensions, grouping an
-  angle's sin and cos, and a quaternion's parts, into one factor.
-  `score_latents` runs them all on train / val / test splits. NumPy and
-  PyTorch only.
-- **Latents for every frame.** `WorldModelBase.encode_steps` returns the state
-  after each frame, equal to `encode` on every prefix. Dreamer, PlaNet and
-  World Models filter in one pass, and the other families batch one window per
-  frame. `extract_latents` turns those states into named features (`deter`,
-  `z`, codebook-embedded IRIS and Genie tokens, ...) aligned with a
-  `ProbeDataset`'s targets. `pixel_features` and `reinitialized` give the
-  pixel and untrained-network baselines.
-- **Probe datasets** (`simulusion.evals.probing`). `collect_probe_episodes`
-  records DeepMind Control episodes with MuJoCo's true state for every frame.
-  `ProbeDataset` saves them as an episode folder and splits them by whole
-  episodes. `ProbeDataset.targets()` turns the state into regression targets:
-  hinge angles become sine and cosine, quaternions get a fixed sign, and the
-  horizontal root position is left out under a camera that tracks the body
-  (`unobservable_dims`). This is the first step toward probing which
-  world-model latents recover the simulator's state. See `docs/source/probing.md`.
-- **True physics state from DeepMind Control.** `DeepMindControlEnv` reports
-  MuJoCo's `qpos`, `qvel` and `act` in `info["physics_state"]` on every step and
-  through `env.physics_state()` after a reset, without changing the
-  observation agents see. `env.physics_state_spec()` returns a
-  `PhysicsStateSpec` naming each dimension and its kind (hinge angle, slide,
-  free-joint position or quaternion, ...). This is the ground truth for probing
-  which world-model latents recover the simulator's state.
-- **Video game datasets** (#133). Retro console games through stable-retro
-  (`pip install "simulusion[retro]"`): `record_retro` plays a game and records
-  frames, button presses, rewards and episode ends; `import_retro_movies`
-  replays `.bk2` movies of human play. Games without an emulator, such as
-  Terraria, come in as gameplay video with optional per-frame input logs
-  (`import_gameplay`), decoded a frame at a time and cut into clips.
-  `FramePipeline` crops, resizes, converts to grayscale and skips frames
-  (merging rewards, episode ends and actions), and `GamePreset`s bundle a
-  game's source and pipeline: `street-fighter-2`, `super-mario-bros`,
-  `super-mario-world`, `sonic`, `airstriker` and `terraria`. On the command
-  line: `simulusion datasets record`, `datasets import video`,
-  `datasets import retro-movie` and `datasets games`.
 - **One trainer for every family** (`simulusion.training.Trainer`). Any
   training task runs to a step budget on one device (CPU, a GPU or MPS) with
   one precision setting (`fp32` / `bf16` / `fp16` / `auto`), gradient
