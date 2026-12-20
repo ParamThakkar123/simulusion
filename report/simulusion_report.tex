@@ -138,7 +138,7 @@
 
 \vspace*{5mm}
 {\color{white}
-  {\footnotesize\displayfont\color{accent!35!white}TECHNICAL DESIGN \& PROGRESS REPORT \quad\textbullet\quad AUGUST 2026}\par
+  {\footnotesize\displayfont\color{accent!35!white}TECHNICAL DESIGN \& PROGRESS REPORT \quad\textbullet\quad DECEMBER 2026}\par
   \vspace{6mm}
   {\fontsize{40}{44}\selectfont\displayfont Simulusion}\par
   \vspace{3mm}
@@ -198,15 +198,19 @@ assumptions baked into a single research repository.
 \begin{callout}
   \subhead{Where the project actually stands today}
   {\footnotesize
-  Simulusion is early. It is a working library with a broad implemented surface and a single primary
-  maintainer, not an established piece of ecosystem infrastructure. It has no published benchmark
-  results, no measured adoption to report, and no external contributors beyond incidental patches.}
+  Simulusion is early. It is a working library (version 1.2.0 on PyPI) with a broad implemented
+  surface and a single primary maintainer, not yet an established piece of ecosystem infrastructure.
+  Its first reproductions match published scores: DreamerV3 on Atari Boxing (83.3; the paper reports
+  78) and on DMC cartpole swing-up from proprioception (866; the paper reports 850), each trained on a
+  4\,GB laptop GPU. These are single-seed demonstrations, not multi-seed benchmark results. Adoption
+  is early but measurable: 49 GitHub stars and about 200 PyPI installs a month (December 2026), with
+  a handful of outside contributors landing small patches.}
   \vspace{2.5mm}
 
   {\centering
   \begin{tabular}{@{}p{0.155\textwidth}p{0.155\textwidth}p{0.155\textwidth}p{0.155\textwidth}p{0.155\textwidth}p{0.145\textwidth}@{}}
-  {\Large\displayfont\color{ink}0.4.2} & {\Large\displayfont\color{ink}13} & {\Large\displayfont\color{ink}11} & {\Large\displayfont\color{ink}819} & {\Large\displayfont\color{ink}593} & {\Large\displayfont\color{ink}52}\\[0.6mm]
-  {\tiny\color{muted}latest PyPI release\newline (0.5.0 unreleased)} &
+  {\Large\displayfont\color{ink}1.2.0} & {\Large\displayfont\color{ink}14} & {\Large\displayfont\color{ink}15} & {\Large\displayfont\color{ink}1{,}894} & {\Large\displayfont\color{ink}804} & {\Large\displayfont\color{ink}75}\\[0.6mm]
+  {\tiny\color{muted}latest PyPI\newline release} &
   {\tiny\color{muted}registered model\newline families} &
   {\tiny\color{muted}environment\newline backends} &
   {\tiny\color{muted}tests collected\newline in \texttt{tests/}} &
@@ -463,7 +467,7 @@ inside a model should be an edit to a string or a constructor argument, not a fo
 \begin{minipage}[t]{0.485\textwidth}
   \subhead{\bimpl\ \ Working today}
   {\footnotesize The following runs against the current package. Construction is unified across all
-  13 registered model families; the shared step-budget \texttt{train()} currently covers the
+  14 registered model families; the shared step-budget \texttt{train()} currently covers the
   Dreamer family, which is discussed honestly on the next page.}
   \vspace{1.5mm}
 \begin{lstlisting}
@@ -589,52 +593,54 @@ report = evaluate(
 \pagetitle{Progress}{What exists, what does not}
 
 {\footnotesize
-The repository has been under continuous development since November 2025: 593 commits, roughly
-37{,}700 lines of library code across 158 modules, and 819 tests in \texttt{tests/} plus a separate
-benchmark test suite. Seven releases have been published to PyPI (latest 0.4.2; version 0.5.0 sits
-in the repository unreleased). The work is overwhelmingly by a single maintainer.}
+The repository has been under continuous development since November 2025: 804 commits, roughly
+69{,}600 lines of library code across 257 modules, and 1{,}894 tests collected in
+\texttt{tests/} plus a separate benchmark test suite. Version 1.2.0 is on PyPI as
+\texttt{simulusion}, after earlier releases under the project's previous names, TorchWM and Synora.
+The work is still overwhelmingly by a single maintainer; a few outside contributors have landed
+small patches.}
 
 \vspace{4mm}
 
 \begin{minipage}[t]{0.325\textwidth}
 \begin{tcolorbox}[enhanced,colback=greensoft!45,colframe=green!35,boxrule=0.6pt,arc=2pt,
-  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,height=97mm]
+  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,height=106mm]
 {\displayfont\color{green}\footnotesize IMPLEMENTED}\par\vspace{2mm}
 {\scriptsize
 \begin{itemize}[label=\textcolor{green}{\scriptsize$\bullet$},leftmargin=3.2mm]
-  \item Unified factory API: \texttt{create\_config} / \texttt{create\_model} / \texttt{make\_env}, with 13 registered model families
-  \item Dreamer v1/v2/v3, PlaNet, IRIS, JEPA, DIAMOND, DiT, Genie (3 sizes), ModularRSSM
-  \item 11 environment backends (Gym, ALE, DMC, MuJoCo, Robotics, Procgen, DMLab, Brax, bsuite, Unity, world-model)
+  \item Unified factory API: \texttt{create\_config} / \texttt{create\_model} / \texttt{make\_env}, with 14 registered model families
+  \item Dreamer v1/v2/v3, PlaNet, IRIS, JEPA, DIAMOND, DiT, Genie (3 sizes), ModularRSSM, LeWM
+  \item 15 environment backends (Gym, ALE, Atari100k, DMC, MuJoCo, Robotics, Procgen, DMLab, Brax, bsuite, Crafter, Craftax, Memory Maze, Unity, world-model)
   \item Normalised \texttt{step()} \texttt{info} contract with cross-backend contract tests
   \item \texttt{WorldModelEnv}: trained dynamics model exposed as a \texttt{gym.Env}
   \item Encoders/decoders, VQ layer, video tokeniser, RSSM, MDN-RNN, ViT, DDPM/DiT backbones
   \item Replay/memory modules, dataclass configs with YAML experiment files, serialisation
   \item Benchmark harness: adapters, multi-seed runner, IQM + bootstrap CI, JSON/CSV/Markdown reports; FID, FVD, LPIPS, PSNR
   \item Export to ONNX, TorchScript, TensorRT; plugin registry for third-party models and backends
-  \item CLI (\texttt{train\,/\,eval\,/\,benchmark\,/\,play}), Docker image, 52 documentation pages
+  \item CLI (\texttt{train\,/\,eval\,/\,benchmark\,/\,play}), Docker image, 75 documentation pages
   \item CI: tests, mypy, lint, CodeQL, docs, PyPI publish; PEP 561 typing stubs
 \end{itemize}}
 \end{tcolorbox}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.325\textwidth}
 \begin{tcolorbox}[enhanced,colback=ambersoft!55,colframe=amber!35,boxrule=0.6pt,arc=2pt,
-  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,height=97mm]
+  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,height=106mm]
 {\displayfont\color{amber}\footnotesize IN PROGRESS}\par\vspace{2mm}
 {\scriptsize
 \begin{itemize}[label=\textcolor{amber}{\scriptsize$\bullet$},leftmargin=3.2mm]
-  \item \textbf{Uniform training entry point.} Construction is unified across all 13 model families, but a shared step-budget \texttt{train()} currently covers the Dreamer family and a subset of others. Each remaining family still has its own trainer module.
+  \item \textbf{Uniform training entry point.} Construction is unified across all 14 model families, but a shared step-budget \texttt{train()} currently covers the Dreamer family and a subset of others. Each remaining family still has its own trainer module.
   \item \textbf{Uniform evaluation entry point.} \texttt{evaluate()} exists on some agents; the benchmark adapters paper over the rest.
   \item \textbf{Paper-alignment verification.} Test suites pinning implementations to their papers' appendices exist for IRIS, DiT, and Genie; other families are not yet covered.
   \item \textbf{Dataset abstraction.} Rollout, sequence, and video datasets exist, but there is no single dataset contract every trainer consumes.
   \item \textbf{Multimodal observations} beyond pixels + proprioceptive vectors.
   \item \textbf{Minecraft / open-world environment} adapter.
-  \item \textbf{Reference results.} The benchmark harness runs; no reproduced published numbers have been produced or validated yet.
+  \item \textbf{Reference results.} Single-seed runs match the published DreamerV3 scores on Atari Boxing (83.3 vs.\ 78) and DMC cartpole swing-up (866 vs.\ 850); multi-seed results with confidence intervals are not yet produced.
 \end{itemize}}
 \end{tcolorbox}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.325\textwidth}
 \begin{tcolorbox}[enhanced,colback=slatesoft!60,colframe=slate!25,boxrule=0.6pt,arc=2pt,
-  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,height=97mm]
+  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,height=106mm]
 {\displayfont\color{slate}\footnotesize PLANNED}\par\vspace{2mm}
 {\scriptsize
 \begin{itemize}[label=\textcolor{slate}{\scriptsize$\bullet$},leftmargin=3.2mm]
@@ -681,9 +687,10 @@ numbers.}
 
 \vspace{3mm}
 \begin{warncallout}
-{\footnotesize\textbf{Stated plainly:} Simulusion has no measured adoption, no published benchmark
-results, no external funding, and one primary maintainer. The case for it rests on the problem
-being real and the design being sound, not on traction that does not yet exist.}
+{\footnotesize\textbf{Stated plainly:} Simulusion has early, modest adoption (49 GitHub stars, about
+200 PyPI installs a month), two single-seed reproductions of published scores but no multi-seed
+benchmark results yet, no external funding, and one primary maintainer. The case for it still rests
+mostly on the problem being real and the design being sound, not on traction.}
 \end{warncallout}
 
 \newpage
