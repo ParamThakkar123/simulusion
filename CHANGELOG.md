@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.1] — 2026-12-23
+
 ### Changed
 - Gymnasium is now a core dependency, so `DreamEnv`, `DreamVectorEnv` and
   `WorldModelEnv` work after a plain `pip install simulusion` (in 1.3.0 they
