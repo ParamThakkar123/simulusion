@@ -58,11 +58,14 @@ def test_lockfile_keeps_click_in_core_simulusion_dependencies():
     assert "click" in _dependency_names(simulusion["dependencies"])
 
 
-def test_gymnasium_and_wandb_are_optional_not_core_dependencies():
+def test_gymnasium_is_core_but_box2d_and_wandb_are_optional():
     project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
 
     core = _dependency_names(project["dependencies"])
-    assert "gymnasium[box2d]" not in project["dependencies"]
+    # Plain Gymnasium is core, so DreamEnv works after `pip install simulusion`;
+    # Box2D (and its pygame renderer) stays in the `gym` extra.
+    assert "gymnasium" in core
+    assert not any("box2d" in dep for dep in project["dependencies"])
     assert "wandb" not in core
     assert "gymnasium[box2d]" in _dependency_names(
         project["optional-dependencies"]["gym"]
@@ -70,14 +73,16 @@ def test_gymnasium_and_wandb_are_optional_not_core_dependencies():
     assert "wandb" in _dependency_names(project["optional-dependencies"]["ml"])
 
 
-def test_lockfile_keeps_gymnasium_and_wandb_out_of_core_simulusion_dependencies():
+def test_lockfile_has_gymnasium_in_core_and_wandb_out_of_it():
     lock = tomllib.loads(Path("uv.lock").read_text())
     simulusion = next(
         package for package in lock["package"] if package["name"] == "simulusion"
     )
 
-    core = _dependency_names(simulusion["dependencies"])
-    assert "gymnasium" not in core
+    core = simulusion["dependencies"]
+    assert "gymnasium" in _dependency_names(core)
+    assert not any("box2d" in dep.get("extra", []) for dep in core)
+    core = _dependency_names(core)
     assert "wandb" not in core
     assert "gymnasium" in _dependency_names(simulusion["optional-dependencies"]["gym"])
     assert "wandb" in _dependency_names(simulusion["optional-dependencies"]["ml"])

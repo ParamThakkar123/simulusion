@@ -39,6 +39,9 @@ dependencies = [
     "einops>=0.8.2",
     "tqdm>=4.67.1",
     "pyyaml>=6.0.3",
+    # Plain Gymnasium (pure Python) so DreamEnv / WorldModelEnv work after
+    # `pip install simulusion`. Box2D and its renderer stay in the `gym` extra.
+    "gymnasium>=1.2.2",
 ]
 
 [project.urls]

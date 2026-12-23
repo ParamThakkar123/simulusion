@@ -3621,6 +3621,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyglet"
+version = "2.1.19"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/31/2a/683a5e2421287c7eaa8dd06866b19f56f372271bf820dcd342936c59b166/pyglet-2.1.19.tar.gz", hash = "sha256:77fae024df940c60917ba604bab9b7e26306d66734186634b698c708cdd9f4be", size = 3915885, upload-time = "2026-10-11T23:34:01.248Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/75/f7/e5c199eb9c5cb3aae817f9102ba6c64f0c82fd4eb69a5d13dc0b1bc98ec0/pyglet-2.1.19-py3-none-any.whl", hash = "sha256:5ba6e8cb0b5ac56a284e43ab411e2bbd504191c32a765abdbd6a6c4b7f1ca317", size = 1039437, upload-time = "2026-10-11T23:33:58.548Z" },
+]
+
+[[package]]
 name = "pygments"
 version = "2.21.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4502,6 +4511,7 @@ source = { editable = "." }
 dependencies = [
     { name = "click" },
     { name = "einops" },
+    { name = "gymnasium" },
     { name = "pyyaml" },
     { name = "torch" },
     { name = "torchvision" },
@@ -4677,6 +4687,9 @@ pusht = [
     { name = "pillow" },
     { name = "pymunk" },
 ]
+retro = [
+    { name = "stable-retro" },
+]
 robotics = [
     { name = "gymnasium-robotics" },
     { name = "mujoco" },
@@ -4713,6 +4726,7 @@ requires-dist = [
     { name = "dm-control", marker = "extra == 'dmc-uv'", specifier = ">=1.0.0" },
     { name = "einops", specifier = ">=0.8.2" },
     { name = "gitpython", marker = "extra == 'dev'", specifier = ">=3.2.1" },
+    { name = "gymnasium", specifier = ">=1.2.2" },
     { name = "gymnasium", marker = "extra == 'atari100k'", specifier = ">=1.2.2" },
     { name = "gymnasium", marker = "extra == 'craftax'", specifier = ">=1.2.2" },
     { name = "gymnasium", marker = "extra == 'crafter'", specifier = ">=1.2.2" },
@@ -4778,6 +4792,7 @@ requires-dist = [
     { name = "sphinxcontrib-bibtex", marker = "extra == 'docs'", specifier = ">=2.6.5" },
     { name = "sphinxcontrib-mermaid", marker = "extra == 'docs'", specifier = ">=0.9.0" },
     { name = "sphinxext-opengraph", marker = "extra == 'docs'", specifier = ">=0.13.0" },
+    { name = "stable-retro", marker = "extra == 'retro'", specifier = ">=0.9.2" },
     { name = "tensorboard", marker = "extra == 'ml'", specifier = ">=2.20.0" },
     { name = "tensorboardx", marker = "extra == 'ml'", specifier = ">=2.6.4" },
     { name = "torch", specifier = ">=2.1.0" },
@@ -4787,7 +4802,7 @@ requires-dist = [
     { name = "umap-learn", marker = "extra == 'viz'", specifier = ">=0.5.11" },
     { name = "wandb", marker = "extra == 'ml'", specifier = ">=0.16.0" },
 ]
-provides-extras = ["gym", "ml-agents", "dmc", "dmc-uv", "genie", "mujoco", "robotics", "brax", "bsuite", "crafter", "craftax", "memory-maze", "atari100k", "pusht", "ogbench", "viz", "worldmodels", "ml", "dev", "all", "docs", "lerobot"]
+provides-extras = ["gym", "ml-agents", "dmc", "dmc-uv", "genie", "mujoco", "robotics", "brax", "bsuite", "crafter", "craftax", "memory-maze", "atari100k", "pusht", "ogbench", "viz", "worldmodels", "ml", "dev", "all", "docs", "lerobot", "retro"]
 
 [[package]]
 name = "six"
@@ -5032,6 +5047,31 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f6/c0/eb6838e3bae624ce6c8b90b245d17e84252863150e95efdb88f92c8aa3fb/sphinxext_opengraph-0.13.0.tar.gz", hash = "sha256:103335d08567ad8468faf1425f575e3b698e9621f9323949a6c8b96d9793e80b", size = 1026875, upload-time = "2025-08-29T12:20:31.066Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/bf/a4/66c1fd4f8fab88faf71cee04a945f9806ba0fef753f2cfc8be6353f64508/sphinxext_opengraph-0.13.0-py3-none-any.whl", hash = "sha256:936c07828edc9ad9a7b07908b29596dc84ed0b3ceaa77acdf51282d232d4d80e", size = 1004152, upload-time = "2025-08-29T12:20:29.072Z" },
+]
+
+[[package]]
+name = "stable-retro"
+version = "1.0.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "farama-notifications" },
+    { name = "gymnasium" },
+    { name = "pyglet" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f3/1f/77cdce888ee6d62ef36e104c5350143887695abbc02399059b2a151b6e8e/stable_retro-1.0.2.tar.gz", hash = "sha256:9470a591173bd726e488935cf84e14671e66be8e8042f8b36a898290bdf5c467", size = 169904680, upload-time = "2026-11-29T11:29:31.016Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/05/50783f0932cc05fc7fc792250f6cd37845da30e44eeb502c26b5b74d1594/stable_retro-1.0.2-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:6a5c1621592a064ffd595f67e34d426a1a98deeb9fe2f8b319663a261365840a", size = 105604869, upload-time = "2026-11-29T10:01:30.727Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/e1/693a725411ed9554ede34e9d72cd056813d9b6181dc45f1b34a8a374caad/stable_retro-1.0.2-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6ebcd4bb13343b6eab82b6e109ff96e0a6eb968583e4b9a0bfe18c55533174e2", size = 116828701, upload-time = "2026-11-29T10:01:35.108Z" },
+    { url = "https://files.pythonhosted.org/packages/76/f6/3d6a697084c4777d8609318a43996662291b34f5306a27b3c320043f34cc/stable_retro-1.0.2-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:1a49a8a11b0b5c85a13c079cf037cfe662e4dd78bc3a4f010f25af4604fbdb5c", size = 140219110, upload-time = "2026-11-29T10:01:40.035Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/b1/2fb4c4e51839cc21c996a289dbe8800c4b5acb1185eabe8a88c97f485d86/stable_retro-1.0.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:7627bc64780c2607f4495cf03065a572c1e9333ea4f82c5ce5d5f4efbc1ed332", size = 105605046, upload-time = "2026-11-29T10:01:44.278Z" },
+    { url = "https://files.pythonhosted.org/packages/da/30/984d4fe2db46f3d9b6e8f3983c6a4a15569d026fa17c8b3fefd13773fd43/stable_retro-1.0.2-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6e7c210d1e28b6ae3dd6dd22e9a85a4a62600516045d025fa0286c5e76170844", size = 116812420, upload-time = "2026-11-29T10:01:49.15Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/ac/6a4bcd57ef429a08a55d7965a17fb6881a8e48fce8e59515d894e665b932/stable_retro-1.0.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e0f622e0e9c9c9d6328301b9edffa94a96ee54d547dac5d12d37e7ea62ccbcdb", size = 140198713, upload-time = "2026-11-29T10:01:55.505Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/fb/380b43f8c5aeec768205d96d7e07746bfc3ac900b417da8e0a99206a26a3/stable_retro-1.0.2-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:83fcc226442d4fe9c39a31a48fdf69f5bd8511fd931156a14c41317bad32d684", size = 105605109, upload-time = "2026-11-29T10:02:00.672Z" },
+    { url = "https://files.pythonhosted.org/packages/71/b0/5507c8ece6405e1ac1d82fff26b3220e6ce65f0a41a740af05024242df78/stable_retro-1.0.2-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:353d47ca1f268a453639e0472f5cbd781b163fa79d3aabddc6941f1545d51ca2", size = 116812775, upload-time = "2026-11-29T10:02:05.903Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/b8/f7b341904dfb1ea086606ce87bfc9f4f59141208b910b11962d9777da55a/stable_retro-1.0.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0740ec1e0586cb0072252cc06b791b09291acb0823d4127d453f5474a85c8287", size = 140198475, upload-time = "2026-11-29T10:02:11.178Z" },
+    { url = "https://files.pythonhosted.org/packages/98/2e/c39ab887ac7882f143814b69e648ed211db5b5a6c19d49de07a0fd122e2f/stable_retro-1.0.2-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:e145c5d0730a47c8c0e28d7d97316619cea0a5523fbc0fb820a15e154a581db5", size = 105605664, upload-time = "2026-11-29T11:29:15.222Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/06/8143197feeb4fdaed2439a3eb8aadb15bdd4a9d3842ddb561091530fdf8d/stable_retro-1.0.2-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a030589817ba1fc8f3f616a9f8689f8f2dc22f539203f563ef2e469c10319a65", size = 116810386, upload-time = "2026-11-29T11:29:20.046Z" },
+    { url = "https://files.pythonhosted.org/packages/05/0c/00e187cbeaca529d445ef676c34f32a98c83d89538eb90b2ff6edd96d67e/stable_retro-1.0.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7eb5fc78d76d6113681b694558f869e7ac63e6cc8e5a2b80418da568f31725ac", size = 140195574, upload-time = "2026-11-29T11:29:25.138Z" },
 ]
 
 [[package]]
