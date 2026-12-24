@@ -18,11 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `python -m simulusion.inference.infer_diamond` plays real episodes with a
   trained DIAMOND agent and prints each return and the mean, without a display.
   `DiamondAgent.evaluate_episodes` returns them from Python (#184).
+- The DIAMOND page documents resuming, the checkpoint format, evaluation and
+  the paper's scores (#186).
 
 ### Fixed
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
   waited forever, as it did when a worker process died. Both now raise
   `WorkerError`, with the worker's traceback (#98).
+- The DIAMOND page's `train_diamond --game ... --preset ...` command, which the
+  entrypoint rejects.
 
 ## [1.3.1] — 2026-12-23
 
