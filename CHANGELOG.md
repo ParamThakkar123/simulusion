@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `scripts/benchmark_vector_env_speed.py` compares `TorchVectorizedEnv`'s
+  throughput with a single environment's (#99).
+
 ## [1.3.1] — 2026-12-23
 
 ### Changed
