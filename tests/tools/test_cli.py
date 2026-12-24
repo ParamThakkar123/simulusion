@@ -173,8 +173,8 @@ def test_dmlab_backend_specs_are_public_api():
     assert "dmlab" in simulusion.ENV_BACKEND_SPECS
 
 
-def test_play_supports_dreamer_as_well_as_diamond():
-    assert set(cli.PLAY_MODULES) == {"diamond", "dreamer"}
+def test_play_supports_diamond_dreamer_and_iris():
+    assert set(cli.PLAY_MODULES) == {"diamond", "dreamer", "iris"}
     assert cli.PLAY_MODULES["dreamer"] == "simulusion.inference.play_dreamer"
     assert set(cli.PLAY_DEFAULT_GAMES) == set(cli.PLAY_MODULES)
 

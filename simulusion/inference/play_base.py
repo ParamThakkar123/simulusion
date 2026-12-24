@@ -3,6 +3,7 @@
 Provides:
   - resolve_checkpoint_path() — resolve checkpoint paths with fallback directories
   - KEY_TO_ACTION / get_action_from_key() — Atari keyboard mapping
+  - ACTION_NAMES — names of the full Atari action set
   - ActionControl — enum for HUMAN vs AGENT control display
   - DreamBuffer — the last N dream steps, saved on demand
 """
@@ -34,6 +35,29 @@ KEY_TO_ACTION: dict[int, int] = {
     _ARROW_DOWN: 5,
     _ARROW_LEFT: 4,
     _ARROW_RIGHT: 3,
+}
+
+
+# The full Atari action set, which KEY_TO_ACTION indexes.
+ACTION_NAMES: dict[int, str] = {
+    0: "NOOP",
+    1: "FIRE",
+    2: "UP",
+    3: "RIGHT",
+    4: "LEFT",
+    5: "DOWN",
+    6: "UPRIGHT",
+    7: "UPLEFT",
+    8: "DOWNRIGHT",
+    9: "DOWNLEFT",
+    10: "UPFIRE",
+    11: "RIGHTFIRE",
+    12: "LEFTFIRE",
+    13: "DOWNFIRE",
+    14: "UPRIGHTFIRE",
+    15: "UPLEFTFIRE",
+    16: "DOWNRIGHTFIRE",
+    17: "DOWNLEFTFIRE",
 }
 
 

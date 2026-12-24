@@ -36,6 +36,7 @@ import torch
 
 from simulusion.configs.diamond_config import DiamondConfig
 from simulusion.inference.play_base import (
+    ACTION_NAMES,
     DreamBuffer,
     get_action_from_key,
     init_video_recorder,
@@ -43,27 +44,6 @@ from simulusion.inference.play_base import (
 )
 from simulusion.training.train_diamond import DiamondAgent, _normalize_frame
 from simulusion.utils.device import default_device_name
-
-ACTION_NAMES = {
-    0: "NOOP",
-    1: "FIRE",
-    2: "UP",
-    3: "RIGHT",
-    4: "LEFT",
-    5: "DOWN",
-    6: "UPRIGHT",
-    7: "UPLEFT",
-    8: "DOWNRIGHT",
-    9: "DOWNLEFT",
-    10: "UPFIRE",
-    11: "RIGHTFIRE",
-    12: "LEFTFIRE",
-    13: "DOWNFIRE",
-    14: "UPRIGHTFIRE",
-    15: "UPLEFTFIRE",
-    16: "DOWNRIGHTFIRE",
-    17: "DOWNLEFTFIRE",
-}
 
 NOTICE_SECONDS = 2.0
 

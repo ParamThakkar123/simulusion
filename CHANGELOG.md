@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   throughput with a single environment's (#99).
 - `MetricsLogger(enable_mlflow=True)` logs scalars and videos to MLflow, with
   the new `mlflow` extra (#68).
+- `simulusion play --model iris` plays inside a trained IRIS agent: the real
+  game, or a dream that continues from its last frames (#183).
 
 ### Fixed
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent

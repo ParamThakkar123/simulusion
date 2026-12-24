@@ -94,12 +94,13 @@ Commands
 - `play --model <NAME> --checkpoint <PATH> [options]` - Interactively play
   inside a trained world model. Two modes toggled by `TAB`: **REAL** (env
   stepping) and **DREAM** (model imagination). Press arrow keys / WASD to
-  override the agent's actions. With `diamond`, press `S` in DREAM mode to
+  override the agent's actions. With `iris`, a dream continues from the last
+  real frames. With `diamond`, press `S` in DREAM mode to
   save the last dream frames as `dream_<timestamp>.mp4` in the current
   directory, with the actions and predicted rewards in `dream_<timestamp>.json`.
 
   Key options:
-  - `--model`, `-m` — model type (currently `diamond`)
+  - `--model`, `-m` — `diamond`, `dreamer` or `iris`
   - `--checkpoint`, `-c` — path to checkpoint
   - `--game`, `-g` — environment name
   - `--deterministic` / `--stochastic` — action selection (default deterministic)

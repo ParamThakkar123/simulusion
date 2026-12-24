@@ -64,13 +64,15 @@ EVAL_MODEL_OPTIONS = {
 PLAY_MODULES = {
     "diamond": "simulusion.inference.play_diamond",
     "dreamer": "simulusion.inference.play_dreamer",
+    "iris": "simulusion.inference.play_iris",
 }
 
-# `--game` means an Atari ROM for DIAMOND and a control task for Dreamer, so
+# `--game` means an Atari ROM for DIAMOND and IRIS and a control task for Dreamer, so
 # the default has to follow the model rather than the flag.
 PLAY_DEFAULT_GAMES = {
     "diamond": "Breakout-v5",
     "dreamer": "walker-walk",
+    "iris": "ALE/Pong-v5",
 }
 
 BENCHMARK_AGENT_NAMES = ("diamond", "iris", "dreamerv1", "dreamerv2")
@@ -1421,7 +1423,8 @@ PLAY_MODEL_NAMES = tuple(sorted(PLAY_MODULES))
     "--game",
     "-g",
     default=None,
-    help="Environment/game name (default: Breakout-v5 for diamond, walker-walk for dreamer)",
+    help="Environment/game name (default: Breakout-v5 for diamond, "
+    "walker-walk for dreamer, ALE/Pong-v5 for iris)",
 )
 @click.option(
     "--device", default=None, help="Device to run on (default: cuda if available)"
