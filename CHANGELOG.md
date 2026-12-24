@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the new `mlflow` extra (#68).
 - `simulusion play --model iris` plays inside a trained IRIS agent: the real
   game, or a dream that continues from its last frames (#183).
+- `python -m simulusion.inference.infer_diamond` plays real episodes with a
+  trained DIAMOND agent and prints each return and the mean, without a display.
+  `DiamondAgent.evaluate_episodes` returns them from Python (#184).
 
 ### Fixed
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
