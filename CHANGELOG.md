@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `MetricsLogger(enable_mlflow=True)` logs scalars and videos to MLflow, with
+  the new `mlflow` extra (#68).
+
 ## [1.3.1] — 2026-12-23
 
 ### Changed

@@ -139,6 +139,11 @@ runs/genie_20261020-120000/
     model/                 # tasks that are not world models (dit, jepa, vae) export here
 ```
 
+To send metrics to MLflow from your own loop, install `simulusion[mlflow]` and
+use `simulusion.utils.logging_utils.MetricsLogger(log_dir, enable_mlflow=True,
+mlflow_tracking_uri=..., mlflow_experiment=...)`: it logs scalars as metrics and
+videos as artifacts. `Trainer` runs do not have a setting for it yet.
+
 Checkpoints are written to a staging directory and renamed when complete, so
 an interrupted write never looks like a checkpoint. They hold the task's
 weights, optimizer and loss-scaler states, the loop position and RNG states

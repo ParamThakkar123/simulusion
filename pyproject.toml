@@ -236,6 +236,11 @@ ml = [
     "nvidia-ml-py>=12.535.77",
     "tensorboardx>=2.6.4",
 ]
+# MetricsLogger(enable_mlflow=True). Not `mlflow-skinny`: MLflow 3 tracks to a
+# local SQLite file by default, which the skinny package cannot open.
+mlflow = [
+    "mlflow>=2.10.0",
+]
 dev = [
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",

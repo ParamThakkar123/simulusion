@@ -29,6 +29,7 @@ pip install simulusion[gym,ml-agents,dev]
 | `gym` | Additional Gym environment dependencies (Box2D and classic-control rendering, ALE, huggingface-hub, autorom) |
 | `ml-agents` | Unity ML-Agents support |
 | `ml` | TensorBoard, Weights & Biases, and logging tools |
+| `mlflow` | MLflow metric logging (`MetricsLogger(enable_mlflow=True)`) |
 | `viz` | Latent-space visualization (opencv-python, umap-learn, scikit-learn, plotly) |
 | `docs` | Sphinx and documentation building tools |
 | `dev` | pytest, mypy, pre-commit for development |
