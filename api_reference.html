@@ -50,7 +50,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=1f29e9d3"></script>
+    <script src="_static/documentation_options.js?v=bb516dca"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41221,7 +41221,14 @@ in observations when the Unity behavior exposes non-image sensors.</p></li>
 
 </dd></dl>
 
-<dl class="py class" id="module-simulusion.envs.vector_env">
+<dl class="py exception" id="module-simulusion.envs.vector_env">
+<dt class="sig sig-object py" id="simulusion.envs.vector_env.WorkerError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.envs.vector_env.</span></span><span class="sig-name descname"><span class="pre">WorkerError</span></span><a class="reference internal" href="_modules/simulusion/envs/vector_env.html#WorkerError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.vector_env.WorkerError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></p>
+<p>An environment worker raised an exception or its process died.</p>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="simulusion.envs.vector_env.SimWorker">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.envs.vector_env.</span></span><span class="sig-name descname"><span class="pre">SimWorker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">worker_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env_factory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_envs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">command_queue</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result_queue</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/vector_env.html#SimWorker"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.vector_env.SimWorker" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Process</span></code></p>
@@ -41243,6 +41250,8 @@ Handles batched stepping for parallel rollouts.</p>
 <dt class="sig sig-object py" id="simulusion.envs.vector_env.SimWorker.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/vector_env.html#SimWorker.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.vector_env.SimWorker.run" title="Link to this definition">#</a></dt>
 <dd><p>Main worker loop.</p>
+<p>An exception ends the worker after it reports a <code class="docutils literal notranslate"><span class="pre">worker_error</span></code> with
+the traceback: the environments’ state is unknown from then on.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>None</p>
@@ -41254,17 +41263,24 @@ Handles batched stepping for parallel rollouts.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="simulusion.envs.vector_env.VectorizedEnv">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.envs.vector_env.</span></span><span class="sig-name descname"><span class="pre">VectorizedEnv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env_factory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">envs_per_worker</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/vector_env.html#VectorizedEnv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.vector_env.VectorizedEnv" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.envs.vector_env.</span></span><span class="sig-name descname"><span class="pre">VectorizedEnv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env_factory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">envs_per_worker</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_restarts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/vector_env.html#VectorizedEnv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.envs.vector_env.VectorizedEnv" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></p>
 <p>Abstract base class for vectorized environments.
 Manages multiple worker processes for parallel simulation.</p>
+<p>When a worker’s environment raises, or its process dies, the call waiting
+for it raises <a class="reference internal" href="#simulusion.envs.vector_env.WorkerError" title="simulusion.envs.vector_env.WorkerError"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkerError</span></code></a> with the worker’s traceback. With
+restarts left the worker has been replaced by then, with fresh environments
+on the same seeds: call <a class="reference internal" href="#simulusion.envs.vector_env.VectorizedEnv.reset_batch" title="simulusion.envs.vector_env.VectorizedEnv.reset_batch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reset_batch()</span></code></a> and carry on.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>env_factory</strong> (<em>Callable</em>)</p></li>
-<li><p><strong>num_workers</strong> (<em>int</em>)</p></li>
-<li><p><strong>envs_per_worker</strong> (<em>int</em>)</p></li>
-<li><p><strong>seed</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>)</p></li>
+<li><p><strong>env_factory</strong> (<em>Callable</em>) – Picklable callable that creates one environment.</p></li>
+<li><p><strong>num_workers</strong> (<em>int</em>) – Worker processes.</p></li>
+<li><p><strong>envs_per_worker</strong> (<em>int</em>) – Environments in each worker.</p></li>
+<li><p><strong>seed</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Base seed; every environment gets its own offset from it.</p></li>
+<li><p><strong>max_restarts</strong> (<em>int</em>) – Times each worker may be replaced after an error. With
+the default 0 a failed worker stays down and every later call
+raises.</p></li>
 </ul>
 </dd>
 </dl>
@@ -48075,6 +48091,7 @@ along the batch dimension.</p>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.unity_env.UnityMLAgentsEnv.close"><code class="docutils literal notranslate"><span class="pre">UnityMLAgentsEnv.close()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.vector_env.WorkerError"><code class="docutils literal notranslate"><span class="pre">WorkerError</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.vector_env.SimWorker"><code class="docutils literal notranslate"><span class="pre">SimWorker</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.envs.vector_env.SimWorker.run"><code class="docutils literal notranslate"><span class="pre">SimWorker.run()</span></code></a></li>
 </ul>

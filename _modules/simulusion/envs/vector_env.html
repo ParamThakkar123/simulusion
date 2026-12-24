@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=1f29e9d3"></script>
+    <script src="../../../_static/documentation_options.js?v=bb516dca"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -690,11 +690,20 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Queue</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+
+<div class="viewcode-block" id="WorkerError">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.envs.vector_env.WorkerError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WorkerError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""An environment worker raised an exception or its process died."""</span></div>
+
 
 
 <div class="viewcode-block" id="SimWorker">
@@ -729,8 +738,46 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="SimWorker.run">
 <a class="viewcode-back" href="../../../api_reference.html#simulusion.envs.vector_env.SimWorker.run">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Main worker loop."""</span>
-        <span class="c1"># Initialize environments</span>
+<span class="w">        </span><span class="sd">"""Main worker loop.</span>
+
+<span class="sd">        An exception ends the worker after it reports a ``worker_error`` with</span>
+<span class="sd">        the traceback: the environments' state is unknown from then on.</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_make_envs</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_report_error</span><span class="p">(</span><span class="s2">"init"</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">running</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">command</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">command_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">command</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># Shutdown signal</span>
+                <span class="k">break</span>
+
+            <span class="n">cmd_type</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="n">command</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"step"</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"step_result"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_batch</span><span class="p">(</span><span class="n">data</span><span class="p">)))</span>
+                <span class="k">elif</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"reset"</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"reset_result"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reset_batch</span><span class="p">()))</span>
+                <span class="k">elif</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"render"</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"render_result"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render_batch</span><span class="p">()))</span>
+                <span class="k">elif</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"close"</span><span class="p">:</span>
+                    <span class="k">break</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown worker command: </span><span class="si">{</span><span class="n">cmd_type</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_report_error</span><span class="p">(</span><span class="n">cmd_type</span><span class="p">)</span>
+                <span class="k">break</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_close_batch</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_envs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create this worker's environments, each with its own seed."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">envs</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">last_obs</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_envs</span><span class="p">):</span>
@@ -746,32 +793,12 @@ window.runMermaid = runMermaid;</script>
             <span class="c1"># Initial obs will be set in reset</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">last_obs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 
-        <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">running</span><span class="p">:</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">command</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">command_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">command</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># Shutdown signal</span>
-                    <span class="k">break</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_report_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Send the exception being handled to the parent.</span>
 
-                <span class="n">cmd_type</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="n">command</span>
-                <span class="k">if</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"step"</span><span class="p">:</span>
-                    <span class="n">actions</span> <span class="o">=</span> <span class="n">data</span>
-                    <span class="n">results</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_batch</span><span class="p">(</span><span class="n">actions</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"step_result"</span><span class="p">,</span> <span class="n">results</span><span class="p">))</span>
-                <span class="k">elif</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"reset"</span><span class="p">:</span>
-                    <span class="n">results</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reset_batch</span><span class="p">()</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"reset_result"</span><span class="p">,</span> <span class="n">results</span><span class="p">))</span>
-                <span class="k">elif</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"render"</span><span class="p">:</span>
-                    <span class="n">results</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render_batch</span><span class="p">()</span>  <span class="c1"># type: ignore[assignment]</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"render_result"</span><span class="p">,</span> <span class="n">results</span><span class="p">))</span>
-                <span class="k">elif</span> <span class="n">cmd_type</span> <span class="o">==</span> <span class="s2">"close"</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_close_batch</span><span class="p">()</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"close_result"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-                    <span class="k">break</span>
-            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-                <span class="k">continue</span>  <span class="c1"># Timeout or error, keep running</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_close_batch</span><span class="p">()</span></div>
-
+<span class="sd">        As text: an exception object may not survive pickling.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">result_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"worker_error"</span><span class="p">,</span> <span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">())))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_step_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">actions</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">        </span><span class="sd">"""Step all environments in batch."""</span>
@@ -825,6 +852,20 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Abstract base class for vectorized environments.</span>
 <span class="sd">    Manages multiple worker processes for parallel simulation.</span>
+
+<span class="sd">    When a worker's environment raises, or its process dies, the call waiting</span>
+<span class="sd">    for it raises :class:`WorkerError` with the worker's traceback. With</span>
+<span class="sd">    restarts left the worker has been replaced by then, with fresh environments</span>
+<span class="sd">    on the same seeds: call :meth:`reset_batch` and carry on.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        env_factory: Picklable callable that creates one environment.</span>
+<span class="sd">        num_workers: Worker processes.</span>
+<span class="sd">        envs_per_worker: Environments in each worker.</span>
+<span class="sd">        seed: Base seed; every environment gets its own offset from it.</span>
+<span class="sd">        max_restarts: Times each worker may be replaced after an error. With</span>
+<span class="sd">            the default 0 a failed worker stays down and every later call</span>
+<span class="sd">            raises.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -833,30 +874,27 @@ window.runMermaid = runMermaid;</script>
         <span class="n">num_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
         <span class="n">envs_per_worker</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
         <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">max_restarts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="p">):</span>
+        <span class="k">if</span> <span class="n">max_restarts</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max_restarts must be &gt;= 0, got </span><span class="si">{</span><span class="n">max_restarts</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">env_factory</span> <span class="o">=</span> <span class="n">env_factory</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">num_workers</span> <span class="o">=</span> <span class="n">num_workers</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">envs_per_worker</span> <span class="o">=</span> <span class="n">envs_per_worker</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">total_envs</span> <span class="o">=</span> <span class="n">num_workers</span> <span class="o">*</span> <span class="n">envs_per_worker</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">seed</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_restarts</span> <span class="o">=</span> <span class="n">max_restarts</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_restarts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">num_workers</span>
+        <span class="c1"># Why each worker that is down for good failed.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_failures</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
         <span class="c1"># Create communication queues</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Queue</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">Queue</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_workers</span><span class="p">)]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Queue</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">Queue</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_workers</span><span class="p">)]</span>
 
         <span class="c1"># Start workers</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_workers</span><span class="p">):</span>
-            <span class="n">worker</span> <span class="o">=</span> <span class="n">SimWorker</span><span class="p">(</span>
-                <span class="n">worker_id</span><span class="o">=</span><span class="n">i</span><span class="p">,</span>
-                <span class="n">env_factory</span><span class="o">=</span><span class="n">env_factory</span><span class="p">,</span>
-                <span class="n">num_envs</span><span class="o">=</span><span class="n">envs_per_worker</span><span class="p">,</span>
-                <span class="n">command_queue</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
-                <span class="n">result_queue</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
-                <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="n">worker</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">worker</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">workers</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_start_worker</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_workers</span><span class="p">)]</span>
 
         <span class="c1"># Cache observation and action spaces from a dummy env</span>
         <span class="n">dummy_env</span> <span class="o">=</span> <span class="n">env_factory</span><span class="p">()</span>
@@ -864,6 +902,84 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">action_space</span> <span class="o">=</span> <span class="n">dummy_env</span><span class="o">.</span><span class="n">action_space</span>
         <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">dummy_env</span><span class="p">,</span> <span class="s2">"close"</span><span class="p">):</span>
             <span class="n">dummy_env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_start_worker</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">worker_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimWorker</span><span class="p">:</span>
+        <span class="n">worker</span> <span class="o">=</span> <span class="n">SimWorker</span><span class="p">(</span>
+            <span class="n">worker_id</span><span class="o">=</span><span class="n">worker_id</span><span class="p">,</span>
+            <span class="n">env_factory</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">env_factory</span><span class="p">,</span>
+            <span class="n">num_envs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">envs_per_worker</span><span class="p">,</span>
+            <span class="n">command_queue</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">[</span><span class="n">worker_id</span><span class="p">],</span>
+            <span class="n">result_queue</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">[</span><span class="n">worker_id</span><span class="p">],</span>
+            <span class="n">seed</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">worker</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">worker</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_restart_worker</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">worker_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Replace a failed worker, on new queues.</span>
+
+<span class="sd">        A process killed while using a queue can leave its lock held.</span>
+<span class="sd">        """</span>
+        <span class="n">worker</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span>
+        <span class="n">worker</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">worker</span><span class="o">.</span><span class="n">is_alive</span><span class="p">():</span>
+            <span class="n">worker</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+            <span class="n">worker</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">old</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">[</span><span class="n">worker_id</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]):</span>
+            <span class="n">old</span><span class="o">.</span><span class="n">cancel_join_thread</span><span class="p">()</span>
+            <span class="n">old</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">Queue</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">Queue</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_start_worker</span><span class="p">(</span><span class="n">worker_id</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_restarts</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_call_workers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">payloads</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Send ``command`` to every worker; return their results in order."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_failures</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">WorkerError</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_failures</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+        <span class="k">for</span> <span class="n">command_queue</span><span class="p">,</span> <span class="n">payload</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">,</span> <span class="n">payloads</span><span class="p">):</span>
+            <span class="n">command_queue</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="n">command</span><span class="p">,</span> <span class="n">payload</span><span class="p">))</span>
+
+        <span class="c1"># Hear from every worker before raising: an answer left in its queue</span>
+        <span class="c1"># would be read as the answer to the next command.</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">errors</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">worker_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_workers</span><span class="p">):</span>
+            <span class="n">kind</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_receive</span><span class="p">(</span><span class="n">worker_id</span><span class="p">,</span> <span class="n">command</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"worker_error"</span><span class="p">:</span>
+                <span class="n">failed_command</span><span class="p">,</span> <span class="n">details</span> <span class="o">=</span> <span class="n">data</span>
+                <span class="n">errors</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Worker </span><span class="si">{</span><span class="n">worker_id</span><span class="si">}</span><span class="s2"> failed during </span><span class="si">{</span><span class="n">failed_command</span><span class="si">}</span><span class="s2">:</span><span class="se">\n</span><span class="si">{</span><span class="n">details</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+            <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"worker_died"</span><span class="p">:</span>
+                <span class="n">errors</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Worker </span><span class="si">{</span><span class="n">worker_id</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">data</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">errors</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">worker_id</span><span class="p">,</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">errors</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_restarts</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_restarts</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_restart_worker</span><span class="p">(</span><span class="n">worker_id</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_failures</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">message</span>
+            <span class="k">raise</span> <span class="n">WorkerError</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">errors</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+        <span class="k">return</span> <span class="n">results</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_receive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">worker_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""One worker's answer, however long it takes, unless its process died."""</span>
+        <span class="n">result_queue</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span>
+        <span class="n">worker</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">workers</span><span class="p">[</span><span class="n">worker_id</span><span class="p">]</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">alive</span> <span class="o">=</span> <span class="n">worker</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="c1"># If it was already dead, whatever it sent has been written.</span>
+                <span class="k">return</span> <span class="n">result_queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">alive</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="p">(</span>
+                        <span class="s2">"worker_died"</span><span class="p">,</span>
+                        <span class="sa">f</span><span class="s2">"exited with code </span><span class="si">{</span><span class="n">worker</span><span class="o">.</span><span class="n">exitcode</span><span class="si">}</span><span class="s2"> during </span><span class="si">{</span><span class="n">command</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+                    <span class="p">)</span>
 
 <div class="viewcode-block" id="VectorizedEnv.step_batch">
 <a class="viewcode-back" href="../../../api_reference.html#simulusion.envs.vector_env.VectorizedEnv.step_batch">[docs]</a>
@@ -885,12 +1001,8 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../api_reference.html#simulusion.envs.vector_env.VectorizedEnv.render_batch">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">render_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Render all environments."""</span>
-        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">:</span>
-            <span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"render"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-
         <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">:</span>
-            <span class="n">cmd</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_workers</span><span class="p">(</span><span class="s2">"render"</span><span class="p">,</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_workers</span><span class="p">):</span>
             <span class="n">results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">results</span></div>
 
@@ -945,18 +1057,13 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># Split actions by worker</span>
         <span class="n">action_chunks</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">chunk</span><span class="p">(</span><span class="n">actions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_workers</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
-        <span class="c1"># Send commands</span>
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">action_chunks</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">chunk</span><span class="o">.</span><span class="n">numpy</span><span class="p">()))</span>
-
         <span class="c1"># Collect results</span>
         <span class="n">all_obs</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">all_rewards</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">all_dones</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">all_infos</span> <span class="o">=</span> <span class="p">[]</span>
 
-        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">:</span>
-            <span class="n">cmd</span><span class="p">,</span> <span class="n">results</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">results</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_workers</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">action_chunks</span><span class="p">]):</span>
             <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
                 <span class="n">all_obs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"obs"</span><span class="p">])</span>
                 <span class="n">all_rewards</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"reward"</span><span class="p">])</span>
@@ -986,12 +1093,8 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../api_reference.html#simulusion.envs.vector_env.TorchVectorizedEnv.reset_batch">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Reset all environments and return initial observations."""</span>
-        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">command_queues</span><span class="p">:</span>
-            <span class="n">q</span><span class="o">.</span><span class="n">put</span><span class="p">((</span><span class="s2">"reset"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
-
         <span class="n">all_obs</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">result_queues</span><span class="p">:</span>
-            <span class="n">cmd</span><span class="p">,</span> <span class="n">results</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">results</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call_workers</span><span class="p">(</span><span class="s2">"reset"</span><span class="p">,</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_workers</span><span class="p">):</span>
             <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
                 <span class="n">all_obs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"obs"</span><span class="p">])</span>
 

@@ -50,7 +50,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1f29e9d3"></script>
+    <script src="../_static/documentation_options.js?v=bb516dca"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -482,6 +482,24 @@
 </pre></div>
 </div>
 </section>
+<section id="worker-errors">
+<h2>Worker errors<a class="headerlink" href="#worker-errors" title="Link to this heading">#</a></h2>
+<p>If an environment raises, or its worker process dies, the call that was waiting
+raises <code class="docutils literal notranslate"><span class="pre">WorkerError</span></code> with the worker’s traceback. By default the vectorized
+environment is then finished, and later calls raise the same error. Set
+<code class="docutils literal notranslate"><span class="pre">max_restarts</span></code> to let each worker be replaced that many times:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.envs.vector_env</span><span class="w"> </span><span class="kn">import</span> <span class="n">TorchVectorizedEnv</span><span class="p">,</span> <span class="n">WorkerError</span>
+
+<span class="n">vec_env</span> <span class="o">=</span> <span class="n">TorchVectorizedEnv</span><span class="p">(</span><span class="n">env_factory</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_restarts</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">batch</span> <span class="o">=</span> <span class="n">vec_env</span><span class="o">.</span><span class="n">reset_batch</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">batch</span> <span class="o">=</span> <span class="n">vec_env</span><span class="o">.</span><span class="n">step_batch</span><span class="p">(</span><span class="n">actions</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">WorkerError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+    <span class="n">batch</span> <span class="o">=</span> <span class="n">vec_env</span><span class="o">.</span><span class="n">reset_batch</span><span class="p">()</span>  <span class="c1"># the replaced worker has fresh environments</span>
+</pre></div>
+</div>
+</section>
 <section id="choosing-a-vectorization-strategy">
 <h2>Choosing a vectorization strategy<a class="headerlink" href="#choosing-a-vectorization-strategy" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -509,7 +527,7 @@
 <ul class="simple">
 <li><p><strong>Factory cannot be pickled</strong>: define <code class="docutils literal notranslate"><span class="pre">env_factory</span></code> at module scope instead of inside another function when using multiprocessing-heavy workflows.</p></li>
 <li><p><strong>Batch shape errors</strong>: ensure the first action dimension matches <code class="docutils literal notranslate"><span class="pre">vec_env.total_envs</span></code>.</p></li>
-<li><p><strong>Worker startup failures</strong>: test a single environment from the same factory before vectorizing.</p></li>
+<li><p><strong>Worker startup failures</strong>: the first <code class="docutils literal notranslate"><span class="pre">reset_batch()</span></code> raises <code class="docutils literal notranslate"><span class="pre">WorkerError</span></code> with the traceback; test a single environment from the same factory before vectorizing.</p></li>
 <li><p><strong>Native Atari naming</strong>: ALE vectorization expects game names such as <code class="docutils literal notranslate"><span class="pre">pong</span></code>; Gymnasium factories often expect IDs such as <code class="docutils literal notranslate"><span class="pre">ALE/Pong-v5</span></code>.</p></li>
 </ul>
 </section>
@@ -565,6 +583,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#native-ale-vectorization">Native ALE vectorization</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torchvectorizedenv">TorchVectorizedEnv</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#batched-stepping">Batched stepping</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#worker-errors">Worker errors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-a-vectorization-strategy">Choosing a vectorization strategy</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#troubleshooting">Troubleshooting</a></li>
 </ul>
