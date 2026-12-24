@@ -146,6 +146,22 @@ python -m simulusion.benchmarks.atari_100k --benchmark
 This runs the Atari 100k evaluator from `simulusion/benchmarks`, computes
 human-normalized scores, and reports aggregate metrics across games and seeds.
 
+## Vectorized environment speed
+
+Measure what `TorchVectorizedEnv` gains over stepping a single environment:
+
+```bash
+python scripts/benchmark_vector_env_speed.py --env CartPole-v1 --num-envs 1 2 4 8
+```
+
+It prints environment steps per second and the speedup for each size, with one
+worker process per environment. Environments are the 64x64 image ones from
+`simulusion.make_env`, stepped with random actions. Only steps of unfinished
+episodes count: a finished environment idles until the whole batch is reset.
+Use `--steps` to run longer, `--backend` for environments outside Gymnasium,
+and `--out speed.json` to save the numbers. Cheap environments gain little,
+because sending frames between processes costs as much as the step itself.
+
 ## Outputs
 
 The runner saves these files into the selected `out_dir` (default

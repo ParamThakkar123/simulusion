@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 - `TorchVectorizedEnv(max_restarts=N)` replaces failed workers (#98).
+- `scripts/benchmark_vector_env_speed.py` compares `TorchVectorizedEnv`'s
+  throughput with a single environment's (#99).
 
 ### Fixed
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
