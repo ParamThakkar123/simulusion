@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import multiprocessing as mp
+import queue
+import traceback
 from multiprocessing import Queue
 import numpy as np
 import torch
 from typing import List, Dict, Any, Callable, Optional
 from abc import ABC, abstractmethod
+
+
+class WorkerError(RuntimeError):
+    """An environment worker raised an exception or its process died."""
 
 
 class SimWorker(mp.Process):
@@ -36,8 +42,45 @@ class SimWorker(mp.Process):
         self.running = True
 
     def run(self) -> None:
-        """Main worker loop."""
-        # Initialize environments
+        """Main worker loop.
+
+        An exception ends the worker after it reports a ``worker_error`` with
+        the traceback: the environments' state is unknown from then on.
+        """
+        try:
+            self._make_envs()
+        except Exception:
+            self._report_error("init")
+            return
+
+        while self.running:
+            try:
+                command = self.command_queue.get(timeout=1.0)
+            except queue.Empty:
+                continue
+            if command is None:  # Shutdown signal
+                break
+
+            cmd_type, data = command
+            try:
+                if cmd_type == "step":
+                    self.result_queue.put(("step_result", self._step_batch(data)))
+                elif cmd_type == "reset":
+                    self.result_queue.put(("reset_result", self._reset_batch()))
+                elif cmd_type == "render":
+                    self.result_queue.put(("render_result", self._render_batch()))
+                elif cmd_type == "close":
+                    break
+                else:
+                    raise ValueError(f"Unknown worker command: {cmd_type!r}")
+            except Exception:
+                self._report_error(cmd_type)
+                break
+
+        self._close_batch()
+
+    def _make_envs(self) -> None:
+        """Create this worker's environments, each with its own seed."""
         self.envs = []
         self.last_obs = []
         for i in range(self.num_envs):
@@ -53,31 +96,12 @@ class SimWorker(mp.Process):
             # Initial obs will be set in reset
             self.last_obs.append(None)
 
-        while self.running:
-            try:
-                command = self.command_queue.get(timeout=1.0)
-                if command is None:  # Shutdown signal
-                    break
+    def _report_error(self, command: str) -> None:
+        """Send the exception being handled to the parent.
 
-                cmd_type, data = command
-                if cmd_type == "step":
-                    actions = data
-                    results = self._step_batch(actions)
-                    self.result_queue.put(("step_result", results))
-                elif cmd_type == "reset":
-                    results = self._reset_batch()
-                    self.result_queue.put(("reset_result", results))
-                elif cmd_type == "render":
-                    results = self._render_batch()  # type: ignore[assignment]
-                    self.result_queue.put(("render_result", results))
-                elif cmd_type == "close":
-                    self._close_batch()
-                    self.result_queue.put(("close_result", None))
-                    break
-            except Exception:
-                continue  # Timeout or error, keep running
-
-        self._close_batch()
+        As text: an exception object may not survive pickling.
+        """
+        self.result_queue.put(("worker_error", (command, traceback.format_exc())))
 
     def _step_batch(self, actions: List[np.ndarray]) -> List[Dict[str, Any]]:
         """Step all environments in batch."""
@@ -128,6 +152,20 @@ class VectorizedEnv(ABC):
     """
     Abstract base class for vectorized environments.
     Manages multiple worker processes for parallel simulation.
+
+    When a worker's environment raises, or its process dies, the call waiting
+    for it raises :class:`WorkerError` with the worker's traceback. With
+    restarts left the worker has been replaced by then, with fresh environments
+    on the same seeds: call :meth:`reset_batch` and carry on.
+
+    Args:
+        env_factory: Picklable callable that creates one environment.
+        num_workers: Worker processes.
+        envs_per_worker: Environments in each worker.
+        seed: Base seed; every environment gets its own offset from it.
+        max_restarts: Times each worker may be replaced after an error. With
+            the default 0 a failed worker stays down and every later call
+            raises.
     """
 
     def __init__(
@@ -136,30 +174,27 @@ class VectorizedEnv(ABC):
         num_workers: int = 2,
         envs_per_worker: int = 4,
         seed: Optional[int] = None,
+        max_restarts: int = 0,
     ):
+        if max_restarts < 0:
+            raise ValueError(f"max_restarts must be >= 0, got {max_restarts}")
         self.env_factory = env_factory
         self.num_workers = num_workers
         self.envs_per_worker = envs_per_worker
         self.total_envs = num_workers * envs_per_worker
         self.seed = seed
 
+        self.max_restarts = max_restarts
+        self._restarts = [0] * num_workers
+        # Why each worker that is down for good failed.
+        self._failures: Dict[int, str] = {}
+
         # Create communication queues
         self.command_queues: List[Queue] = [Queue() for _ in range(num_workers)]
         self.result_queues: List[Queue] = [Queue() for _ in range(num_workers)]
 
         # Start workers
-        self.workers = []
-        for i in range(num_workers):
-            worker = SimWorker(
-                worker_id=i,
-                env_factory=env_factory,
-                num_envs=envs_per_worker,
-                command_queue=self.command_queues[i],
-                result_queue=self.result_queues[i],
-                seed=seed,
-            )
-            worker.start()
-            self.workers.append(worker)
+        self.workers = [self._start_worker(i) for i in range(num_workers)]
 
         # Cache observation and action spaces from a dummy env
         dummy_env = env_factory()
@@ -167,6 +202,84 @@ class VectorizedEnv(ABC):
         self.action_space = dummy_env.action_space
         if hasattr(dummy_env, "close"):
             dummy_env.close()
+
+    def _start_worker(self, worker_id: int) -> SimWorker:
+        worker = SimWorker(
+            worker_id=worker_id,
+            env_factory=self.env_factory,
+            num_envs=self.envs_per_worker,
+            command_queue=self.command_queues[worker_id],
+            result_queue=self.result_queues[worker_id],
+            seed=self.seed,
+        )
+        worker.start()
+        return worker
+
+    def _restart_worker(self, worker_id: int) -> None:
+        """Replace a failed worker, on new queues.
+
+        A process killed while using a queue can leave its lock held.
+        """
+        worker = self.workers[worker_id]
+        worker.join(timeout=5.0)
+        if worker.is_alive():
+            worker.terminate()
+            worker.join(timeout=5.0)
+        for old in (self.command_queues[worker_id], self.result_queues[worker_id]):
+            old.cancel_join_thread()
+            old.close()
+        self.command_queues[worker_id] = Queue()
+        self.result_queues[worker_id] = Queue()
+        self.workers[worker_id] = self._start_worker(worker_id)
+        self._restarts[worker_id] += 1
+
+    def _call_workers(self, command: str, payloads: List[Any]) -> List[Any]:
+        """Send ``command`` to every worker; return their results in order."""
+        if self._failures:
+            raise WorkerError("\n".join(self._failures.values()))
+        for command_queue, payload in zip(self.command_queues, payloads):
+            command_queue.put((command, payload))
+
+        # Hear from every worker before raising: an answer left in its queue
+        # would be read as the answer to the next command.
+        results = []
+        errors: Dict[int, str] = {}
+        for worker_id in range(self.num_workers):
+            kind, data = self._receive(worker_id, command)
+            if kind == "worker_error":
+                failed_command, details = data
+                errors[worker_id] = (
+                    f"Worker {worker_id} failed during {failed_command}:\n{details}"
+                )
+            elif kind == "worker_died":
+                errors[worker_id] = f"Worker {worker_id} {data}"
+            else:
+                results.append(data)
+
+        if errors:
+            for worker_id, message in errors.items():
+                if self._restarts[worker_id] < self.max_restarts:
+                    self._restart_worker(worker_id)
+                else:
+                    self._failures[worker_id] = message
+            raise WorkerError("\n".join(errors.values()))
+        return results
+
+    def _receive(self, worker_id: int, command: str) -> Any:
+        """One worker's answer, however long it takes, unless its process died."""
+        result_queue = self.result_queues[worker_id]
+        worker = self.workers[worker_id]
+        while True:
+            alive = worker.is_alive()
+            try:
+                # If it was already dead, whatever it sent has been written.
+                return result_queue.get(timeout=1.0)
+            except queue.Empty:
+                if not alive:
+                    return (
+                        "worker_died",
+                        f"exited with code {worker.exitcode} during {command}.",
+                    )
 
     @abstractmethod
     def step_batch(self, actions: torch.Tensor) -> Dict[str, Any]:
@@ -180,12 +293,8 @@ class VectorizedEnv(ABC):
 
     def render_batch(self) -> List[np.ndarray]:
         """Render all environments."""
-        for q in self.command_queues:
-            q.put(("render", None))
-
         results = []
-        for q in self.result_queues:
-            cmd, data = q.get()
+        for data in self._call_workers("render", [None] * self.num_workers):
             results.extend(data)
         return results
 
@@ -231,18 +340,13 @@ class TorchVectorizedEnv(VectorizedEnv):
         # Split actions by worker
         action_chunks = torch.chunk(actions, self.num_workers, dim=0)
 
-        # Send commands
-        for i, chunk in enumerate(action_chunks):
-            self.command_queues[i].put(("step", chunk.numpy()))
-
         # Collect results
         all_obs = []
         all_rewards = []
         all_dones = []
         all_infos = []
 
-        for q in self.result_queues:
-            cmd, results = q.get()
+        for results in self._call_workers("step", [c.numpy() for c in action_chunks]):
             for result in results:
                 all_obs.append(result["obs"])
                 all_rewards.append(result["reward"])
@@ -269,12 +373,8 @@ class TorchVectorizedEnv(VectorizedEnv):
 
     def reset_batch(self) -> Dict[str, Any]:
         """Reset all environments and return initial observations."""
-        for q in self.command_queues:
-            q.put(("reset", None))
-
         all_obs = []
-        for q in self.result_queues:
-            cmd, results = q.get()
+        for results in self._call_workers("reset", [None] * self.num_workers):
             for result in results:
                 all_obs.append(result["obs"])
 

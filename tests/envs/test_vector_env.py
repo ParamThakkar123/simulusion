@@ -7,10 +7,11 @@ import torch
 pytest.importorskip("gymnasium")
 from gymnasium import spaces
 
-from simulusion.envs.vector_env import SimWorker, TorchVectorizedEnv
+from simulusion.envs.vector_env import SimWorker, TorchVectorizedEnv, WorkerError
 from simulusion.training.rl_harness import PPOTrainer
 
 
+import os
 import queue as _queue
 import time
 
@@ -52,8 +53,55 @@ class CountingImageEnv:
         self.closed = True
 
 
+SKIP_SPAWN_ON_WINDOWS = pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Spawned workers re-import torch, which outruns the suite timeout.",
+)
+
+
 def make_counting_env():
     return CountingImageEnv()
+
+
+class FailingStepEnv(CountingImageEnv):
+    """Raises on action 3; other actions step normally."""
+
+    def step(self, action):
+        if int(action) == 3:
+            raise RuntimeError("intentional step failure")
+        return super().step(action)
+
+
+def make_failing_step_env():
+    return FailingStepEnv()
+
+
+class DyingEnv(CountingImageEnv):
+    """Takes its whole process down, as a segfaulting simulator does."""
+
+    def step(self, action):
+        os._exit(7)
+
+
+def make_dying_env():
+    return DyingEnv()
+
+
+def run_worker(env_factory, *commands):
+    """Run a worker's loop in this process and return everything it reported."""
+    command_queue, result_queue = _queue.Queue(), _queue.Queue()
+    for command in commands:
+        command_queue.put(command)
+    command_queue.put(None)
+    SimWorker(
+        worker_id=3,
+        env_factory=env_factory,
+        num_envs=1,
+        command_queue=command_queue,
+        result_queue=result_queue,
+        seed=5,
+    ).run()
+    return [result_queue.get_nowait() for _ in range(result_queue.qsize())]
 
 
 @pytest.fixture
@@ -218,6 +266,99 @@ class TestTorchVectorizedEnv:
         assert len(frames) == 4
         assert all(frame.shape == (64, 64, 3) for frame in frames)
         assert [int(frame[0, 0, 0]) for frame in frames] == [10, 11, 12, 13]
+
+
+class TestWorkerErrors:
+    def test_worker_reports_an_exception_with_its_traceback(self):
+        reset, failure = run_worker(
+            make_failing_step_env, ("reset", None), ("step", [3])
+        )
+
+        assert reset[0] == "reset_result"
+        kind, (command, traceback) = failure
+        assert (kind, command) == ("worker_error", "step")
+        assert "in step" in traceback
+        assert "RuntimeError: intentional step failure" in traceback
+
+    def test_worker_reports_a_failing_env_factory(self):
+        def broken_factory():
+            raise ImportError("no such simulator")
+
+        [(kind, (command, traceback))] = run_worker(broken_factory, ("reset", None))
+
+        assert (kind, command) == ("worker_error", "init")
+        assert "ImportError: no such simulator" in traceback
+
+    def test_worker_rejects_an_unknown_command(self):
+        [(kind, (command, traceback))] = run_worker(
+            make_counting_env, ("teleport", None)
+        )
+
+        assert (kind, command) == ("worker_error", "teleport")
+        assert "Unknown worker command" in traceback
+
+    @SKIP_SPAWN_ON_WINDOWS
+    def test_error_reaches_the_parent_and_stays_until_close(self):
+        env = TorchVectorizedEnv(make_failing_step_env, num_workers=1, seed=5)
+        try:
+            env.reset_batch()
+            with pytest.raises(WorkerError, match="Worker 0 failed during step") as exc:
+                env.step_batch(torch.tensor([0, 0, 0, 3]))
+            assert "RuntimeError: intentional step failure" in str(exc.value)
+
+            # No restarts were asked for: the next call fails too, at once.
+            with pytest.raises(WorkerError, match="intentional step failure"):
+                env.reset_batch()
+        finally:
+            env.close()
+
+    @SKIP_SPAWN_ON_WINDOWS
+    def test_restart_recovers_every_worker_with_a_reset(self):
+        env = TorchVectorizedEnv(
+            make_failing_step_env,
+            num_workers=2,
+            envs_per_worker=1,
+            seed=5,
+            max_restarts=1,
+        )
+        try:
+            env.reset_batch()
+            with pytest.raises(WorkerError, match="Worker 0 failed"):
+                env.step_batch(torch.tensor([3, 0]))
+
+            # Worker 1's answer to the failed step must not be read as the
+            # answer to this reset; both envs start again from their own seed.
+            reset = env.reset_batch()
+            torch.testing.assert_close(
+                reset["obs"]["image"][:, 0, 0, 0], torch.tensor([5.0, 6.0]) / 255.0
+            )
+            step = env.step_batch(torch.tensor([1, 1]))
+            assert step["reward"].tolist() == [6.0, 7.0]
+
+            # The one restart is spent.
+            with pytest.raises(WorkerError):
+                env.step_batch(torch.tensor([3, 0]))
+            with pytest.raises(WorkerError):
+                env.reset_batch()
+        finally:
+            env.close()
+
+    @SKIP_SPAWN_ON_WINDOWS
+    def test_a_killed_worker_raises_instead_of_hanging_and_restarts(self):
+        env = TorchVectorizedEnv(
+            make_dying_env, num_workers=1, envs_per_worker=1, seed=5, max_restarts=1
+        )
+        try:
+            env.reset_batch()
+            with pytest.raises(WorkerError, match="exited with code 7 during step"):
+                env.step_batch(torch.tensor([0]))
+            assert env.reset_batch()["obs"]["image"].shape == (1, 3, 64, 64)
+        finally:
+            env.close()
+
+    def test_negative_max_restarts_is_rejected(self):
+        with pytest.raises(ValueError, match="max_restarts"):
+            TorchVectorizedEnv(make_counting_env, max_restarts=-1)
 
 
 class TestPPOTrainerVectorizedHarness:
