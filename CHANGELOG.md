@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `python -m simulusion.inference.infer_diamond` plays real episodes with a
+  trained DIAMOND agent and prints each return and the mean, without a display.
+  `DiamondAgent.evaluate_episodes` returns them from Python (#184).
+
 ## [1.3.1] — 2026-12-23
 
 ### Changed

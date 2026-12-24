@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any, Callable, cast
 import torch
 import torch.nn.functional as F
 import torch.optim as optim
@@ -813,15 +813,35 @@ class DiamondAgent:
 
     @torch.no_grad()
     def evaluate(self, num_episodes: int = 1) -> float:
-        """Evaluate the agent."""
+        """Play ``num_episodes`` with the greedy policy; return the mean return."""
+        return sum(self.evaluate_episodes(num_episodes)) / num_episodes
+
+    @torch.no_grad()
+    def evaluate_episodes(
+        self,
+        num_episodes: int = 1,
+        *,
+        deterministic: bool = True,
+        on_frame: Optional[Callable[[np.ndarray], None]] = None,
+    ) -> List[float]:
+        """Play episodes in the real environment and return each one's return.
+
+        Args:
+            num_episodes: Episodes to play.
+            deterministic: Take the policy's most likely action; ``False``
+                samples from it.
+            on_frame: Called with every raw frame, reset frames included.
+        """
         self.actor_critic.eval()
         self.diffusion_model.eval()
         self.reward_model.eval()
 
-        total_reward = 0.0
+        returns: List[float] = []
 
         for _ in range(num_episodes):
             obs, _ = self.env.reset()
+            if on_frame is not None:
+                on_frame(obs)
             obs = _normalize_frame(obs)
 
             obs_history = [obs] * self.config.num_conditioning_frames
@@ -844,13 +864,15 @@ class DiamondAgent:
                 action, next_policy_hidden = self.actor_critic.get_action(
                     obs_tensor[:, -1],
                     policy_hidden,
-                    deterministic=True,
+                    deterministic=deterministic,
                 )
                 policy_hidden = cast(
                     Tuple[torch.Tensor, torch.Tensor], next_policy_hidden
                 )
 
                 next_raw, reward, done, _ = self.env.step(action)
+                if on_frame is not None:
+                    on_frame(next_raw)
 
                 episode_reward += reward
                 steps += 1
@@ -861,9 +883,9 @@ class DiamondAgent:
                 if len(obs_history) > self.config.num_conditioning_frames:
                     del obs_history[: -self.config.num_conditioning_frames]
 
-            total_reward += episode_reward
+            returns.append(float(episode_reward))
 
-        return total_reward / num_episodes
+        return returns
 
     def _compute_human_normalized_score(self, score: float) -> float:
         """Compute human-normalized score."""

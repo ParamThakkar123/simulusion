@@ -78,6 +78,19 @@ target-encoder and trains a linear head on its average-pooled patch tokens,
 following Appendix A.2 of the paper. See {doc}`jepa` for the protocol and the
 Python API (`simulusion.jepa_linear_probe`).
 
+### Episode Returns (DIAMOND)
+
+FID, FVD and LPIPS score the imagined frames, not the agent. To score the agent,
+play whole episodes of the real game. This needs no display, so it runs in CI:
+
+```bash
+python -m simulusion.inference.infer_diamond --checkpoint path/to/model.pt \
+    --game Breakout-v5 --episodes 10 --seed 0
+```
+
+It prints each episode's return and the mean. Add `--stochastic` to sample
+actions, or `--record out.mp4` to save a video.
+
 ### Interactive Play
 
 ```bash
