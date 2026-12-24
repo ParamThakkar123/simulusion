@@ -527,3 +527,57 @@ def test_metrics_logger_writes_tensorboard_scalars_and_videos(tmp_path, monkeypa
     assert ("video", "rollout", (1, 4, 3, 8, 8), 3, 12) in events
     assert ("flush",) in events
     assert ("close",) in events
+
+
+def test_metrics_logger_writes_to_mlflow(tmp_path, monkeypatch):
+    import numpy as np
+    import pytest
+
+    mlflow = pytest.importorskip("mlflow")
+    from simulusion.utils.logging_utils import MetricsLogger
+
+    # MLflow 3 refuses plain-directory stores unless asked.
+    monkeypatch.setenv("MLFLOW_ALLOW_FILE_STORE", "true")
+    uri = (tmp_path / "mlruns").as_uri()
+    metrics = MetricsLogger(
+        str(tmp_path / "logs"),
+        enable_console=False,
+        enable_jsonl=False,
+        enable_mlflow=True,
+        mlflow_tracking_uri=uri,
+        mlflow_experiment="world-models",
+        run_name="run-1",
+    )
+    metrics.log({"loss": 2.0, "nested": {"not": "scalar"}}, step=3, prefix="train")
+    metrics.log({"loss": 1.0}, step=4, prefix="train")
+    metrics.log_video("eval/rollout", np.zeros((4, 16, 16, 3), np.uint8), step=4)
+    metrics.close()
+
+    client = mlflow.MlflowClient(tracking_uri=uri)
+    experiment = client.get_experiment_by_name("world-models")
+    [run] = client.search_runs([experiment.experiment_id])
+    assert run.info.run_name == "run-1"
+    assert run.info.status == "FINISHED"
+    history = client.get_metric_history(run.info.run_id, "train/loss")
+    assert [(m.step, m.value) for m in history] == [(3, 2.0), (4, 1.0)]
+    assert set(run.data.metrics) == {"train/loss"}
+    [video] = client.list_artifacts(run.info.run_id, "videos/eval")
+    assert video.path == "videos/eval/rollout_4.mp4"
+    assert video.file_size > 0
+
+
+def test_metrics_logger_without_mlflow_names_the_extra(tmp_path, monkeypatch):
+    import importlib.util
+
+    import pytest
+
+    from simulusion.utils.logging_utils import MetricsLogger
+
+    find_spec = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util,
+        "find_spec",
+        lambda name, *args: None if name == "mlflow" else find_spec(name, *args),
+    )
+    with pytest.raises(ImportError, match=r"simulusion\[mlflow\]"):
+        MetricsLogger(str(tmp_path), enable_jsonl=False, enable_mlflow=True)

@@ -8,6 +8,7 @@ import importlib.util
 import json
 import logging
 import os
+import tempfile
 import time
 from collections.abc import Mapping
 from typing import Any, Generator, Optional
@@ -118,11 +119,16 @@ def _prepare_tensorboard_video(video: Any) -> torch.Tensor:
 
 
 class MetricsLogger:
-    """Fan-out metric logger for console, JSONL, TensorBoard, and W&B.
+    """Fan-out metric logger for console, JSONL, TensorBoard, W&B, and MLflow.
 
     JSONL output is enabled by default because it is dependency-free and easy to
-    reload for offline plots. TensorBoard and W&B are optional and activated only
-    when requested and available/configured.
+    reload for offline plots. TensorBoard, W&B and MLflow are optional and
+    activated only when requested and available/configured.
+
+    MLflow needs ``pip install "simulusion[mlflow]"``. Without
+    ``mlflow_tracking_uri`` it uses MLflow's own setting
+    (``MLFLOW_TRACKING_URI``). Videos are stored as MP4 artifacts, which also
+    needs the ``viz`` extra.
     """
 
     def __init__(
@@ -137,6 +143,9 @@ class MetricsLogger:
         enable_wandb: bool = False,
         wandb_project: str = "simulusion",
         wandb_entity: str = "",
+        enable_mlflow: bool = False,
+        mlflow_tracking_uri: str | None = None,
+        mlflow_experiment: str = "simulusion",
         run_name: str | None = None,
     ) -> None:
         self.log_dir = log_dir
@@ -147,6 +156,8 @@ class MetricsLogger:
         self._jsonl_file = None
         self._tb_writer = None
         self._wandb_run = None
+        self._mlflow_client: Any = None
+        self._mlflow_run_id: str | None = None
 
         os.makedirs(log_dir, exist_ok=True)
         if self.enable_jsonl:
@@ -169,6 +180,28 @@ class MetricsLogger:
                 dir=log_dir,
                 name=run_name or os.path.basename(log_dir),
             )
+
+        if enable_mlflow:
+            if importlib.util.find_spec("mlflow") is None:
+                raise ImportError(
+                    "mlflow is not installed. "
+                    'Install it with: pip install "simulusion[mlflow]"'
+                )
+            # A client of its own, not `mlflow.start_run`: that would take over
+            # the process-wide tracking URI and active run.
+            mlflow = importlib.import_module("mlflow")
+            client = mlflow.MlflowClient(tracking_uri=mlflow_tracking_uri)
+            experiment = client.get_experiment_by_name(mlflow_experiment)
+            experiment_id = (
+                experiment.experiment_id
+                if experiment is not None
+                else client.create_experiment(mlflow_experiment)
+            )
+            run = client.create_run(
+                experiment_id, run_name=run_name or os.path.basename(log_dir)
+            )
+            self._mlflow_client = client
+            self._mlflow_run_id = run.info.run_id
 
     def log(
         self, metrics: Mapping[str, Any], step: int, prefix: str | None = None
@@ -201,10 +234,17 @@ class MetricsLogger:
         if self._wandb_run is not None:
             self._wandb_run.log(normalized, step=step)
 
+        if self._mlflow_client is not None:
+            for key, value in normalized.items():
+                if isinstance(value, (int, float)):
+                    self._mlflow_client.log_metric(
+                        self._mlflow_run_id, key, value, step=int(step)
+                    )
+
         return normalized
 
     def log_video(self, name: str, video: Any, step: int, fps: int = 20) -> None:
-        """Log a video to TensorBoard and W&B when enabled."""
+        """Log a video to TensorBoard, W&B and MLflow when enabled."""
         if self._tb_writer is not None:
             self._tb_writer.add_video(
                 name, _prepare_tensorboard_video(video), global_step=step, fps=fps
@@ -212,6 +252,26 @@ class MetricsLogger:
         if self._wandb_run is not None:
             wandb = importlib.import_module("wandb")
             self._wandb_run.log({name: wandb.Video(video, fps=fps)}, step=step)
+        if self._mlflow_client is not None:
+            self._log_mlflow_video(name, video, step, fps)
+
+    def _log_mlflow_video(self, name: str, video: Any, step: int, fps: int) -> None:
+        """Store a video as the artifact ``videos/<name>_<step>.mp4``."""
+        from simulusion.utils.utils import StreamingVideoWriter
+
+        clips = _prepare_tensorboard_video(video)
+        # A batch of clips plays side by side: (N, T, C, H, W) -> (T, C, H, N*W).
+        frames = torch.cat(list(clips), dim=-1).permute(0, 2, 3, 1).numpy()
+        folder, _, stem = f"videos/{name}".rpartition("/")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, f"{stem}_{int(step)}.mp4")
+            writer = StreamingVideoWriter(path, fps=fps)
+            for frame in frames:
+                writer.write_frame(frame)
+            writer.close()
+            self._mlflow_client.log_artifact(
+                self._mlflow_run_id, path, artifact_path=folder
+            )
 
     def flush(self) -> None:
         if self._jsonl_file is not None:
@@ -227,6 +287,9 @@ class MetricsLogger:
         if self._tb_writer is not None:
             self._tb_writer.close()
             self._tb_writer = None
+        if self._mlflow_client is not None:
+            self._mlflow_client.set_terminated(self._mlflow_run_id)
+            self._mlflow_client = None
 
 
 logger = logging.getLogger(__name__)
