@@ -797,13 +797,23 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 </ul>
 </li>
 <li><p><a class="reference internal" href="#quick-start" id="id10">Quick start</a></p></li>
-<li><p><a class="reference internal" href="#training-from-the-cli" id="id11">Training from the CLI</a></p></li>
-<li><p><a class="reference internal" href="#training-loop" id="id12">Training loop</a></p></li>
-<li><p><a class="reference internal" href="#presets" id="id13">Presets</a></p></li>
-<li><p><a class="reference internal" href="#important-configuration-fields" id="id14">Important configuration fields</a></p></li>
-<li><p><a class="reference internal" href="#atari-preprocessing-notes" id="id15">Atari preprocessing notes</a></p></li>
-<li><p><a class="reference internal" href="#evaluation-and-benchmarks" id="id16">Evaluation and benchmarks</a></p></li>
-<li><p><a class="reference internal" href="#troubleshooting" id="id17">Troubleshooting</a></p></li>
+<li><p><a class="reference internal" href="#training-from-the-cli" id="id11">Training from the CLI</a></p>
+<ul>
+<li><p><a class="reference internal" href="#resume-training" id="id12">Resume training</a></p></li>
+<li><p><a class="reference internal" href="#checkpoint-format" id="id13">Checkpoint format</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#training-loop" id="id14">Training loop</a></p></li>
+<li><p><a class="reference internal" href="#presets" id="id15">Presets</a></p></li>
+<li><p><a class="reference internal" href="#important-configuration-fields" id="id16">Important configuration fields</a></p></li>
+<li><p><a class="reference internal" href="#atari-preprocessing-notes" id="id17">Atari preprocessing notes</a></p></li>
+<li><p><a class="reference internal" href="#evaluation-and-benchmarks" id="id18">Evaluation and benchmarks</a></p>
+<ul>
+<li><p><a class="reference internal" href="#expected-results" id="id19">Expected results</a></p></li>
+<li><p><a class="reference internal" href="#benchmark-harness" id="id20">Benchmark harness</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#troubleshooting" id="id21">Troubleshooting</a></p></li>
 </ul>
 </li>
 </ul>
@@ -937,21 +947,83 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 </section>
 <section id="training-from-the-cli">
 <h2><a class="toc-backref" href="#id11" role="doc-backlink">Training from the CLI</a><a class="headerlink" href="#training-from-the-cli" title="Link to this heading">#</a></h2>
-<p>Use the unified Simulusion CLI with the starter experiment config:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simulusion<span class="w"> </span>train<span class="w"> </span>diamond<span class="w"> </span>--config<span class="w"> </span>simulusion/configs/experiments/diamond.yaml<span class="w"> </span><span class="nv">preset</span><span class="o">=</span>small<span class="w"> </span><span class="nv">seed</span><span class="o">=</span><span class="m">1</span>
+<p>Name the game and one of the <a class="reference internal" href="#presets"><span class="std std-ref">presets</span></a>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simulusion<span class="w"> </span>train<span class="w"> </span>diamond<span class="w"> </span>model.game<span class="o">=</span>Breakout-v5<span class="w"> </span>model.preset<span class="o">=</span>small<span class="w"> </span>trainer.seed<span class="o">=</span><span class="m">0</span>
+simulusion<span class="w"> </span>train<span class="w"> </span>diamond<span class="w"> </span>model.game<span class="o">=</span>Pong-v5<span class="w"> </span>model.preset<span class="o">=</span>medium<span class="w"> </span>trainer.seed<span class="o">=</span><span class="m">0</span>
+simulusion<span class="w"> </span>train<span class="w"> </span>diamond<span class="w"> </span>model.game<span class="o">=</span>Boxing-v5<span class="w"> </span>model.preset<span class="o">=</span>large<span class="w"> </span>trainer.seed<span class="o">=</span><span class="m">0</span>
 </pre></div>
 </div>
-<p>You can also run the training module directly:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>simulusion.training.train_diamond<span class="w"> </span>--game<span class="w"> </span>Breakout-v5<span class="w"> </span>--preset<span class="w"> </span>small
+<p>These run on the shared Trainer, which writes one checkpoint at the end unless
+told otherwise. For a full run, start from the shipped config: it evaluates
+every 50 epochs and checkpoints every 100.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simulusion<span class="w"> </span>train<span class="w"> </span>--config<span class="w"> </span>diamond<span class="w"> </span>model.game<span class="o">=</span>Pong-v5<span class="w"> </span>trainer.run_name<span class="o">=</span>pong
 </pre></div>
 </div>
-<p>Add <code class="docutils literal notranslate"><span class="pre">--print-config</span></code> to inspect the composed config before starting a long run:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simulusion<span class="w"> </span>train<span class="w"> </span>diamond<span class="w"> </span>--config<span class="w"> </span>simulusion/configs/experiments/diamond.yaml<span class="w"> </span><span class="nv">preset</span><span class="o">=</span>small<span class="w"> </span>--print-config
+<p>Add <code class="docutils literal notranslate"><span class="pre">--print-config</span></code> to inspect the composed config before starting a long run.
+<a class="reference internal" href="trainer_guide.html"><span class="doc">One Trainer for Every Model</span></a> lists every <code class="docutils literal notranslate"><span class="pre">trainer.*</span></code> setting.</p>
+<p>The older entrypoint still works, with flat <code class="docutils literal notranslate"><span class="pre">key=value</span></code> overrides:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>simulusion.training.train_diamond<span class="w"> </span><span class="nv">game</span><span class="o">=</span>Breakout-v5<span class="w"> </span><span class="nv">preset</span><span class="o">=</span>small<span class="w"> </span><span class="nv">seed</span><span class="o">=</span><span class="m">0</span>
 </pre></div>
 </div>
+<section id="resume-training">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">Resume training</a><a class="headerlink" href="#resume-training" title="Link to this heading">#</a></h3>
+<p>Repeat the command with the same <code class="docutils literal notranslate"><span class="pre">trainer.run_name</span></code> and <code class="docutils literal notranslate"><span class="pre">trainer.resume=auto</span></code>
+to continue from the run’s newest checkpoint. Its replay buffer, optimizers and
+random state are restored too:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>simulusion<span class="w"> </span>train<span class="w"> </span>--config<span class="w"> </span>diamond<span class="w"> </span>model.game<span class="o">=</span>Pong-v5<span class="w"> </span>trainer.run_name<span class="o">=</span>pong<span class="w"> </span>trainer.resume<span class="o">=</span>auto
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">trainer.max_steps</span></code> is the total number of epochs, not the number still to run,
+so raise it to extend a finished run.</p>
+</section>
+<section id="checkpoint-format">
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">Checkpoint format</a><a class="headerlink" href="#checkpoint-format" title="Link to this heading">#</a></h3>
+<p>The Trainer saves the agent as <code class="docutils literal notranslate"><span class="pre">agent.pt</span></code> with two files beside it:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>runs/pong/checkpoints/step_00000100/
+    checkpoint.json        # marks the checkpoint complete
+    trainer.pt             # loop position and random state
+    task/
+        agent.pt           # the DIAMOND checkpoint described below
+        agent_replay.npz   # replay buffer: frames, actions, rewards, dones
+        agent_obs.npy      # latest frames of the episode being collected
+        config.yaml        # DiamondConfig, readable
+        task.pt            # epoch and gradient-update state
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">agent.pt</span></code> is what <code class="docutils literal notranslate"><span class="pre">--checkpoint</span></code> takes in the commands below. It is written by
+<code class="docutils literal notranslate"><span class="pre">DiamondAgent.save_checkpoint</span></code> and holds:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">config</span></code></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">DiamondConfig</span></code> as a dict; rebuilds the networks</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">diffusion_model</span></code>, <code class="docutils literal notranslate"><span class="pre">reward_model</span></code>, <code class="docutils literal notranslate"><span class="pre">actor_critic</span></code></p></td>
+<td><p>Network weights</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">diffusion_opt</span></code>, <code class="docutils literal notranslate"><span class="pre">reward_opt</span></code>, <code class="docutils literal notranslate"><span class="pre">actor_opt</span></code></p></td>
+<td><p>Optimizer states</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">last_policy_hidden</span></code>, <code class="docutils literal notranslate"><span class="pre">last_reward_hidden</span></code></p></td>
+<td><p>LSTM states, or <code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">replay_buffer_file</span></code>, <code class="docutils literal notranslate"><span class="pre">obs_history_file</span></code></p></td>
+<td><p>Names of the two side files</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The replay buffer is only needed to resume. To share or evaluate a model,
+<code class="docutils literal notranslate"><span class="pre">agent.pt</span></code> is enough: without the side files, loading prints a warning and
+starts with an empty buffer.</p>
+</section>
 </section>
 <section id="training-loop">
-<h2><a class="toc-backref" href="#id12" role="doc-backlink">Training loop</a><a class="headerlink" href="#training-loop" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">Training loop</a><a class="headerlink" href="#training-loop" title="Link to this heading">#</a></h2>
 <p>DIAMOND alternates between real environment interaction, model fitting, and imagined policy optimization:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>for each epoch:
     collect Atari transitions with the current policy
@@ -965,7 +1037,7 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 <p>This separation is important: if generated frames improve but policy returns do not, inspect the reward/termination model and imagined rollout stability in addition to image metrics.</p>
 </section>
 <section id="presets">
-<h2><a class="toc-backref" href="#id13" role="doc-backlink">Presets</a><a class="headerlink" href="#presets" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">Presets</a><a class="headerlink" href="#presets" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">DiamondConfig(preset=...)</span></code> applies a hardware-oriented architecture preset. Manual architecture fields are still available when <code class="docutils literal notranslate"><span class="pre">preset=None</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -1000,7 +1072,7 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 </div>
 </section>
 <section id="important-configuration-fields">
-<h2><a class="toc-backref" href="#id14" role="doc-backlink">Important configuration fields</a><a class="headerlink" href="#important-configuration-fields" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">Important configuration fields</a><a class="headerlink" href="#important-configuration-fields" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Category</p></th>
@@ -1034,11 +1106,78 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 </div>
 </section>
 <section id="atari-preprocessing-notes">
-<h2><a class="toc-backref" href="#id15" role="doc-backlink">Atari preprocessing notes</a><a class="headerlink" href="#atari-preprocessing-notes" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">Atari preprocessing notes</a><a class="headerlink" href="#atari-preprocessing-notes" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">make_diamond_atari_env()</span></code> builds an Atari environment with frame skip, no-op starts, optional life-loss termination, reward clipping, and image resizing. <code class="docutils literal notranslate"><span class="pre">DiamondAtariWrapper.reset()</span></code> returns <code class="docutils literal notranslate"><span class="pre">(obs,</span> <span class="pre">info)</span></code>, while <code class="docutils literal notranslate"><span class="pre">step()</span></code> follows the legacy Gym four-tuple <code class="docutils literal notranslate"><span class="pre">(obs,</span> <span class="pre">reward,</span> <span class="pre">done,</span> <span class="pre">info)</span></code>. Observations are HWC <code class="docutils literal notranslate"><span class="pre">uint8</span></code> RGB frames; transpose or normalize them if you feed components outside the packaged DIAMOND agent.</p>
 </section>
 <section id="evaluation-and-benchmarks">
-<h2><a class="toc-backref" href="#id16" role="doc-backlink">Evaluation and benchmarks</a><a class="headerlink" href="#evaluation-and-benchmarks" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">Evaluation and benchmarks</a><a class="headerlink" href="#evaluation-and-benchmarks" title="Link to this heading">#</a></h2>
+<p>Three commands answer three questions about a checkpoint:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># How well does the agent play? Returns in the real game; needs no display.</span>
+python<span class="w"> </span>-m<span class="w"> </span>simulusion.inference.infer_diamond<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span>runs/pong/checkpoints/step_00001000/task/agent.pt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--game<span class="w"> </span>Pong-v5<span class="w"> </span>--episodes<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">0</span>
+
+<span class="c1"># How good are the imagined frames? FID, FVD and LPIPS against real ones.</span>
+simulusion<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>--model<span class="w"> </span>diamond<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span>runs/pong/checkpoints/step_00001000/task/agent.pt<span class="w"> </span>--game<span class="w"> </span>Pong-v5
+
+<span class="c1"># Watch it, take over with the keyboard, or press TAB to play inside the dream.</span>
+simulusion<span class="w"> </span>play<span class="w"> </span>--model<span class="w"> </span>diamond<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--checkpoint<span class="w"> </span>runs/pong/checkpoints/step_00001000/task/agent.pt<span class="w"> </span>--game<span class="w"> </span>Pong-v5
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">infer_diamond</span></code> prints every episode’s return and the mean. <code class="docutils literal notranslate"><span class="pre">--stochastic</span></code>
+samples from the policy instead of taking its most likely action, and
+<code class="docutils literal notranslate"><span class="pre">--record</span> <span class="pre">out.mp4</span></code> saves the episodes.</p>
+<section id="expected-results">
+<h3><a class="toc-backref" href="#id19" role="doc-backlink">Expected results</a><a class="headerlink" href="#expected-results" title="Link to this heading">#</a></h3>
+<p>Mean returns reported by the DIAMOND paper
+(<a class="reference external" href="https://arxiv.org/abs/2405.12399">Alonso et al., 2024</a>, Table 1) on Atari
+100k, averaged over 5 seeds:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Game</p></th>
+<th class="head text-right"><p>Random</p></th>
+<th class="head text-right"><p>Human</p></th>
+<th class="head text-right"><p>DIAMOND (paper)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Boxing</p></td>
+<td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>12.1</p></td>
+<td class="text-right"><p>86.9</p></td>
+</tr>
+<tr class="row-odd"><td><p>Breakout</p></td>
+<td class="text-right"><p>1.7</p></td>
+<td class="text-right"><p>30.5</p></td>
+<td class="text-right"><p>132.5</p></td>
+</tr>
+<tr class="row-even"><td><p>Freeway</p></td>
+<td class="text-right"><p>0.0</p></td>
+<td class="text-right"><p>29.6</p></td>
+<td class="text-right"><p>33.3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pong</p></td>
+<td class="text-right"><p>-20.7</p></td>
+<td class="text-right"><p>14.6</p></td>
+<td class="text-right"><p>20.4</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These are the paper’s numbers, <strong>not results reproduced with Simulusion</strong>. The
+default config follows the paper’s budget: 1000 epochs of 100 environment steps
+and 400 training steps. The authors report about 2.9 days per run on an RTX
+4090, using about 12 GB of memory. Expect lower returns from shorter runs and
+from the <code class="docutils literal notranslate"><span class="pre">small</span></code> preset.</p>
+<p>Compare scores from <code class="docutils literal notranslate"><span class="pre">infer_diamond</span></code> with this table, not the <code class="docutils literal notranslate"><span class="pre">eval/eval_reward</span></code>
+metric logged during training. That metric uses the training environment, which
+clips rewards to -1, 0 or 1 and ends the episode when a life is lost, so it
+reads much lower in games such as Breakout.</p>
+</section>
+<section id="benchmark-harness">
+<h3><a class="toc-backref" href="#id20" role="doc-backlink">Benchmark harness</a><a class="headerlink" href="#benchmark-harness" title="Link to this heading">#</a></h3>
 <p>The benchmark CLI includes a <code class="docutils literal notranslate"><span class="pre">diamond</span></code> adapter, so you can evaluate a checkpoint alongside other world-model agents:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/benchmark_run_and_report.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--agent<span class="w"> </span>diamond<span class="w"> </span><span class="se">\</span>
@@ -1050,8 +1189,9 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 </div>
 <p>For Atari 100k-style reporting, <code class="docutils literal notranslate"><span class="pre">diamond_config.py</span></code> includes the supported benchmark game list and random/human reference scores used for human-normalized returns.</p>
 </section>
+</section>
 <section id="troubleshooting">
-<h2><a class="toc-backref" href="#id17" role="doc-backlink">Troubleshooting</a><a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h2>
+<h2><a class="toc-backref" href="#id21" role="doc-backlink">Troubleshooting</a><a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>Generated frames are blurry or unstable:</strong> increase <code class="docutils literal notranslate"><span class="pre">num_sampling_steps</span></code>, train the diffusion model longer, or try a larger preset.</p></li>
 <li><p><strong>Policy improves in imagination but not in the real environment:</strong> check reward/termination calibration, episode termination handling, and whether imagined rollouts are too long for the current model quality.</p></li>
@@ -1119,12 +1259,20 @@ More clips are in the <a class="reference internal" href="gallery.html#gallery-d
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-from-the-cli">Training from the CLI</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-from-the-cli">Training from the CLI</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#resume-training">Resume training</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checkpoint-format">Checkpoint format</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-loop">Training loop</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presets">Presets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#important-configuration-fields">Important configuration fields</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#atari-preprocessing-notes">Atari preprocessing notes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation-and-benchmarks">Evaluation and benchmarks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation-and-benchmarks">Evaluation and benchmarks</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#expected-results">Expected results</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#benchmark-harness">Benchmark harness</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#troubleshooting">Troubleshooting</a></li>
 </ul>
   </nav></div>

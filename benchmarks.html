@@ -543,6 +543,20 @@ centralized benchmark module:</p>
 <p>This runs the Atari 100k evaluator from <code class="docutils literal notranslate"><span class="pre">simulusion/benchmarks</span></code>, computes
 human-normalized scores, and reports aggregate metrics across games and seeds.</p>
 </section>
+<section id="vectorized-environment-speed">
+<h2>Vectorized environment speed<a class="headerlink" href="#vectorized-environment-speed" title="Link to this heading">#</a></h2>
+<p>Measure what <code class="docutils literal notranslate"><span class="pre">TorchVectorizedEnv</span></code> gains over stepping a single environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/benchmark_vector_env_speed.py<span class="w"> </span>--env<span class="w"> </span>CartPole-v1<span class="w"> </span>--num-envs<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="m">8</span>
+</pre></div>
+</div>
+<p>It prints environment steps per second and the speedup for each size, with one
+worker process per environment. Environments are the 64x64 image ones from
+<code class="docutils literal notranslate"><span class="pre">simulusion.make_env</span></code>, stepped with random actions. Only steps of unfinished
+episodes count: a finished environment idles until the whole batch is reset.
+Use <code class="docutils literal notranslate"><span class="pre">--steps</span></code> to run longer, <code class="docutils literal notranslate"><span class="pre">--backend</span></code> for environments outside Gymnasium,
+and <code class="docutils literal notranslate"><span class="pre">--out</span> <span class="pre">speed.json</span></code> to save the numbers. Cheap environments gain little,
+because sending frames between processes costs as much as the step itself.</p>
+</section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
 <p>The runner saves these files into the selected <code class="docutils literal notranslate"><span class="pre">out_dir</span></code> (default
@@ -740,6 +754,7 @@ function producing its synthetic inputs.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cli-options">CLI options</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python-usage">Python usage</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-the-atari-100k-benchmark">Running the Atari 100k benchmark</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vectorized-environment-speed">Vectorized environment speed</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs">Outputs</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#computing-iqm-and-bootstrap-cis">Computing IQM and bootstrap CIs</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extending-the-harness">Extending the harness</a></li>

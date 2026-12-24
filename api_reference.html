@@ -38704,13 +38704,32 @@ mean losses, or <code class="docutils literal notranslate"><span class="pre">Non
 <dl class="py method">
 <dt class="sig sig-object py" id="simulusion.training.train_diamond.DiamondAgent.evaluate">
 <span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/train_diamond.html#DiamondAgent.evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.train_diamond.DiamondAgent.evaluate" title="Link to this definition">#</a></dt>
-<dd><p>Evaluate the agent.</p>
+<dd><p>Play <code class="docutils literal notranslate"><span class="pre">num_episodes</span></code> with the greedy policy; return the mean return.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>num_episodes</strong> (<em>int</em>)</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.training.train_diamond.DiamondAgent.evaluate_episodes">
+<span class="sig-name descname"><span class="pre">evaluate_episodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_frame</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/training/train_diamond.html#DiamondAgent.evaluate_episodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.training.train_diamond.DiamondAgent.evaluate_episodes" title="Link to this definition">#</a></dt>
+<dd><p>Play episodes in the real environment and return each one’s return.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>num_episodes</strong> (<em>int</em>) – Episodes to play.</p></li>
+<li><p><strong>deterministic</strong> (<em>bool</em>) – Take the policy’s most likely action; <code class="docutils literal notranslate"><span class="pre">False</span></code>
+samples from it.</p></li>
+<li><p><strong>on_frame</strong> (<em>Callable</em><em>[</em><em>[</em><em>ndarray</em><em>]</em><em>, </em><em>None</em><em>] </em><em>| </em><em>None</em>) – Called with every raw frame, reset frames included.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>List</em>[float]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -45365,12 +45384,16 @@ than it saves.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="simulusion.utils.logging_utils.MetricsLogger">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.utils.logging_utils.</span></span><span class="sig-name descname"><span class="pre">MetricsLogger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_jsonl</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jsonl_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'metrics.jsonl'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_tensorboard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_wandb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wandb_project</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'simulusion'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wandb_entity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/utils/logging_utils.html#MetricsLogger"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.utils.logging_utils.MetricsLogger" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.utils.logging_utils.</span></span><span class="sig-name descname"><span class="pre">MetricsLogger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_jsonl</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jsonl_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'metrics.jsonl'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_tensorboard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_wandb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wandb_project</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'simulusion'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wandb_entity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_mlflow</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mlflow_tracking_uri</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mlflow_experiment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'simulusion'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/utils/logging_utils.html#MetricsLogger"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.utils.logging_utils.MetricsLogger" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Fan-out metric logger for console, JSONL, TensorBoard, and W&amp;B.</p>
+<p>Fan-out metric logger for console, JSONL, TensorBoard, W&amp;B, and MLflow.</p>
 <p>JSONL output is enabled by default because it is dependency-free and easy to
-reload for offline plots. TensorBoard and W&amp;B are optional and activated only
-when requested and available/configured.</p>
+reload for offline plots. TensorBoard, W&amp;B and MLflow are optional and
+activated only when requested and available/configured.</p>
+<p>MLflow needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;simulusion[mlflow]&quot;</span></code>. Without
+<code class="docutils literal notranslate"><span class="pre">mlflow_tracking_uri</span></code> it uses MLflow’s own setting
+(<code class="docutils literal notranslate"><span class="pre">MLFLOW_TRACKING_URI</span></code>). Videos are stored as MP4 artifacts, which also
+needs the <code class="docutils literal notranslate"><span class="pre">viz</span></code> extra.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -45383,6 +45406,9 @@ when requested and available/configured.</p>
 <li><p><strong>enable_wandb</strong> (<em>bool</em>)</p></li>
 <li><p><strong>wandb_project</strong> (<em>str</em>)</p></li>
 <li><p><strong>wandb_entity</strong> (<em>str</em>)</p></li>
+<li><p><strong>enable_mlflow</strong> (<em>bool</em>)</p></li>
+<li><p><strong>mlflow_tracking_uri</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>mlflow_experiment</strong> (<em>str</em>)</p></li>
 <li><p><strong>run_name</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
@@ -45408,7 +45434,7 @@ when requested and available/configured.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="simulusion.utils.logging_utils.MetricsLogger.log_video">
 <span class="sig-name descname"><span class="pre">log_video</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">video</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/utils/logging_utils.html#MetricsLogger.log_video"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.utils.logging_utils.MetricsLogger.log_video" title="Link to this definition">#</a></dt>
-<dd><p>Log a video to TensorBoard and W&amp;B when enabled.</p>
+<dd><p>Log a video to TensorBoard, W&amp;B and MLflow when enabled.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -47900,6 +47926,7 @@ along the batch dimension.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.train_diamond.DiamondAgent.train"><code class="docutils literal notranslate"><span class="pre">DiamondAgent.train()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.train_diamond.DiamondAgent.train_epoch"><code class="docutils literal notranslate"><span class="pre">DiamondAgent.train_epoch()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.train_diamond.DiamondAgent.evaluate"><code class="docutils literal notranslate"><span class="pre">DiamondAgent.evaluate()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.train_diamond.DiamondAgent.evaluate_episodes"><code class="docutils literal notranslate"><span class="pre">DiamondAgent.evaluate_episodes()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.train_diamond.DiamondAgent.save_checkpoint"><code class="docutils literal notranslate"><span class="pre">DiamondAgent.save_checkpoint()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.training.train_diamond.DiamondAgent.load_checkpoint"><code class="docutils literal notranslate"><span class="pre">DiamondAgent.load_checkpoint()</span></code></a></li>
 </ul>

@@ -644,6 +644,9 @@ speaks the protocol, such as <code class="xref py py-class docutils literal notr
     model/                 # tasks that are not world models (dit, jepa, vae) export here
 </pre></div>
 </div>
+<p>To send metrics to MLflow from your own loop, install <code class="docutils literal notranslate"><span class="pre">simulusion[mlflow]</span></code> and
+use <code class="docutils literal notranslate"><span class="pre">simulusion.utils.logging_utils.MetricsLogger(log_dir,</span> <span class="pre">enable_mlflow=True,</span> <span class="pre">mlflow_tracking_uri=...,</span> <span class="pre">mlflow_experiment=...)</span></code>: it logs scalars as metrics and
+videos as artifacts. <code class="docutils literal notranslate"><span class="pre">Trainer</span></code> runs do not have a setting for it yet.</p>
 <p>Checkpoints are written to a staging directory and renamed when complete, so
 an interrupted write never looks like a checkpoint. They hold the task’s
 weights, optimizer and loss-scaler states, the loop position and RNG states

@@ -684,7 +684,7 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for simulusion.training.train_diamond</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cast</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">cast</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.optim</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">optim</span>
@@ -1524,15 +1524,38 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../api_reference.html#simulusion.training.train_diamond.DiamondAgent.evaluate">[docs]</a>
     <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_episodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Evaluate the agent."""</span>
+<span class="w">        </span><span class="sd">"""Play ``num_episodes`` with the greedy policy; return the mean return."""</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">evaluate_episodes</span><span class="p">(</span><span class="n">num_episodes</span><span class="p">))</span> <span class="o">/</span> <span class="n">num_episodes</span></div>
+
+
+<div class="viewcode-block" id="DiamondAgent.evaluate_episodes">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.training.train_diamond.DiamondAgent.evaluate_episodes">[docs]</a>
+    <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_episodes</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">num_episodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">deterministic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">on_frame</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Play episodes in the real environment and return each one's return.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            num_episodes: Episodes to play.</span>
+<span class="sd">            deterministic: Take the policy's most likely action; ``False``</span>
+<span class="sd">                samples from it.</span>
+<span class="sd">            on_frame: Called with every raw frame, reset frames included.</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">actor_critic</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">diffusion_model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reward_model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
 
-        <span class="n">total_reward</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">returns</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_episodes</span><span class="p">):</span>
             <span class="n">obs</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">on_frame</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">on_frame</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
             <span class="n">obs</span> <span class="o">=</span> <span class="n">_normalize_frame</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
 
             <span class="n">obs_history</span> <span class="o">=</span> <span class="p">[</span><span class="n">obs</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">num_conditioning_frames</span>
@@ -1555,13 +1578,15 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">action</span><span class="p">,</span> <span class="n">next_policy_hidden</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">actor_critic</span><span class="o">.</span><span class="n">get_action</span><span class="p">(</span>
                     <span class="n">obs_tensor</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span>
                     <span class="n">policy_hidden</span><span class="p">,</span>
-                    <span class="n">deterministic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                    <span class="n">deterministic</span><span class="o">=</span><span class="n">deterministic</span><span class="p">,</span>
                 <span class="p">)</span>
                 <span class="n">policy_hidden</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
                     <span class="n">Tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">],</span> <span class="n">next_policy_hidden</span>
                 <span class="p">)</span>
 
                 <span class="n">next_raw</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">done</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">on_frame</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">on_frame</span><span class="p">(</span><span class="n">next_raw</span><span class="p">)</span>
 
                 <span class="n">episode_reward</span> <span class="o">+=</span> <span class="n">reward</span>
                 <span class="n">steps</span> <span class="o">+=</span> <span class="mi">1</span>
@@ -1572,9 +1597,9 @@ window.runMermaid = runMermaid;</script>
                 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">obs_history</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">num_conditioning_frames</span><span class="p">:</span>
                     <span class="k">del</span> <span class="n">obs_history</span><span class="p">[:</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">num_conditioning_frames</span><span class="p">]</span>
 
-            <span class="n">total_reward</span> <span class="o">+=</span> <span class="n">episode_reward</span>
+            <span class="n">returns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">episode_reward</span><span class="p">))</span>
 
-        <span class="k">return</span> <span class="n">total_reward</span> <span class="o">/</span> <span class="n">num_episodes</span></div>
+        <span class="k">return</span> <span class="n">returns</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_compute_human_normalized_score</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">score</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>

@@ -114,23 +114,74 @@ agent = DiamondAgent.from_config(
 
 ## Training from the CLI
 
-Use the unified Simulusion CLI with the starter experiment config:
+Name the game and one of the [presets](#presets):
 
 ```bash
-simulusion train diamond --config simulusion/configs/experiments/diamond.yaml preset=small seed=1
+simulusion train diamond model.game=Breakout-v5 model.preset=small trainer.seed=0
+simulusion train diamond model.game=Pong-v5 model.preset=medium trainer.seed=0
+simulusion train diamond model.game=Boxing-v5 model.preset=large trainer.seed=0
 ```
 
-You can also run the training module directly:
+These run on the shared Trainer, which writes one checkpoint at the end unless
+told otherwise. For a full run, start from the shipped config: it evaluates
+every 50 epochs and checkpoints every 100.
 
 ```bash
-python -m simulusion.training.train_diamond --game Breakout-v5 --preset small
+simulusion train --config diamond model.game=Pong-v5 trainer.run_name=pong
 ```
 
-Add `--print-config` to inspect the composed config before starting a long run:
+Add `--print-config` to inspect the composed config before starting a long run.
+{doc}`trainer_guide` lists every `trainer.*` setting.
+
+The older entrypoint still works, with flat `key=value` overrides:
 
 ```bash
-simulusion train diamond --config simulusion/configs/experiments/diamond.yaml preset=small --print-config
+python -m simulusion.training.train_diamond game=Breakout-v5 preset=small seed=0
 ```
+
+### Resume training
+
+Repeat the command with the same `trainer.run_name` and `trainer.resume=auto`
+to continue from the run's newest checkpoint. Its replay buffer, optimizers and
+random state are restored too:
+
+```bash
+simulusion train --config diamond model.game=Pong-v5 trainer.run_name=pong trainer.resume=auto
+```
+
+`trainer.max_steps` is the total number of epochs, not the number still to run,
+so raise it to extend a finished run.
+
+### Checkpoint format
+
+The Trainer saves the agent as `agent.pt` with two files beside it:
+
+```text
+runs/pong/checkpoints/step_00000100/
+    checkpoint.json        # marks the checkpoint complete
+    trainer.pt             # loop position and random state
+    task/
+        agent.pt           # the DIAMOND checkpoint described below
+        agent_replay.npz   # replay buffer: frames, actions, rewards, dones
+        agent_obs.npy      # latest frames of the episode being collected
+        config.yaml        # DiamondConfig, readable
+        task.pt            # epoch and gradient-update state
+```
+
+`agent.pt` is what `--checkpoint` takes in the commands below. It is written by
+`DiamondAgent.save_checkpoint` and holds:
+
+| Key | Contents |
+|-----|----------|
+| `config` | The `DiamondConfig` as a dict; rebuilds the networks |
+| `diffusion_model`, `reward_model`, `actor_critic` | Network weights |
+| `diffusion_opt`, `reward_opt`, `actor_opt` | Optimizer states |
+| `last_policy_hidden`, `last_reward_hidden` | LSTM states, or `None` |
+| `replay_buffer_file`, `obs_history_file` | Names of the two side files |
+
+The replay buffer is only needed to resume. To share or evaluate a model,
+`agent.pt` is enough: without the side files, loading prints a warning and
+starts with an empty buffer.
 
 ## Training loop
 
@@ -175,6 +226,53 @@ This separation is important: if generated frames improve but policy returns do 
 `make_diamond_atari_env()` builds an Atari environment with frame skip, no-op starts, optional life-loss termination, reward clipping, and image resizing. `DiamondAtariWrapper.reset()` returns `(obs, info)`, while `step()` follows the legacy Gym four-tuple `(obs, reward, done, info)`. Observations are HWC `uint8` RGB frames; transpose or normalize them if you feed components outside the packaged DIAMOND agent.
 
 ## Evaluation and benchmarks
+
+Three commands answer three questions about a checkpoint:
+
+```bash
+# How well does the agent play? Returns in the real game; needs no display.
+python -m simulusion.inference.infer_diamond \
+  --checkpoint runs/pong/checkpoints/step_00001000/task/agent.pt \
+  --game Pong-v5 --episodes 10 --seed 0
+
+# How good are the imagined frames? FID, FVD and LPIPS against real ones.
+simulusion eval --model diamond \
+  --checkpoint runs/pong/checkpoints/step_00001000/task/agent.pt --game Pong-v5
+
+# Watch it, take over with the keyboard, or press TAB to play inside the dream.
+simulusion play --model diamond \
+  --checkpoint runs/pong/checkpoints/step_00001000/task/agent.pt --game Pong-v5
+```
+
+`infer_diamond` prints every episode's return and the mean. `--stochastic`
+samples from the policy instead of taking its most likely action, and
+`--record out.mp4` saves the episodes.
+
+### Expected results
+
+Mean returns reported by the DIAMOND paper
+([Alonso et al., 2024](https://arxiv.org/abs/2405.12399), Table 1) on Atari
+100k, averaged over 5 seeds:
+
+| Game | Random | Human | DIAMOND (paper) |
+|------|-------:|------:|----------------:|
+| Boxing | 0.1 | 12.1 | 86.9 |
+| Breakout | 1.7 | 30.5 | 132.5 |
+| Freeway | 0.0 | 29.6 | 33.3 |
+| Pong | -20.7 | 14.6 | 20.4 |
+
+These are the paper's numbers, **not results reproduced with Simulusion**. The
+default config follows the paper's budget: 1000 epochs of 100 environment steps
+and 400 training steps. The authors report about 2.9 days per run on an RTX
+4090, using about 12 GB of memory. Expect lower returns from shorter runs and
+from the `small` preset.
+
+Compare scores from `infer_diamond` with this table, not the `eval/eval_reward`
+metric logged during training. That metric uses the training environment, which
+clips rewards to -1, 0 or 1 and ends the episode when a life is lost, so it
+reads much lower in games such as Breakout.
+
+### Benchmark harness
 
 The benchmark CLI includes a `diamond` adapter, so you can evaluate a checkpoint alongside other world-model agents:
 
