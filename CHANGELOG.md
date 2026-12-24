@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `TorchVectorizedEnv(max_restarts=N)` replaces failed workers (#98).
+
+### Fixed
+- An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
+  waited forever, as it did when a worker process died. Both now raise
+  `WorkerError`, with the worker's traceback (#98).
+
 ## [1.3.1] — 2026-12-23
 
 ### Changed
