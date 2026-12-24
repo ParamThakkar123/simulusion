@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `simulusion play --model iris` plays inside a trained IRIS agent: the real
+  game, or a dream that continues from its last frames (#183).
+
 ## [1.3.1] — 2026-12-23
 
 ### Changed

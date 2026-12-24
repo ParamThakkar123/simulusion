@@ -88,6 +88,9 @@ simulusion play --model diamond --checkpoint path/to/model.pt --game Breakout-v5
 # Press arrow keys / WASD to override the agent's actions
 simulusion play --model diamond --checkpoint model.pt
 
+# Dreamer and IRIS play the same way
+simulusion play --model iris --checkpoint path/to/iris.pt --game ALE/Pong-v5
+
 # Record gameplay video
 simulusion play --model diamond --checkpoint model.pt --record gameplay.mp4
 ```
