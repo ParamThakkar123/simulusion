@@ -143,8 +143,8 @@ def make_env(args: Any, evaluation: bool = False) -> Any:
     """Construct a Dreamer-compatible environment from `DreamerConfig` options.
 
     Supports DMC, DMLab, Gym/Gymnasium, MuJoCo, Gymnasium Robotics, Procgen,
-    Brax, BSuite, Minecraft Diamond, Crafter, Memory Maze, Atari 100k, Craftax
-    and Unity ML-Agents backends and applies the standard wrapper stack: action
+    Brax, BSuite, Minecraft Diamond, Crafter, Memory Maze, Atari 100k, Craftax,
+    MineDojo, Godot RL Agents and Unity ML-Agents backends and applies the standard wrapper stack: action
     repeat, action normalization, and time limit.
 
     ``evaluation=True`` builds an evaluation environment: it does not record
@@ -276,6 +276,32 @@ def make_env(args: Any, evaluation: bool = False) -> Any:
         from simulusion.envs.craftax_env import CraftaxEnv
 
         env = CraftaxEnv(args.env, seed=args.seed, size=size)
+    elif backend in {"minedojo", "mine_dojo"}:
+        from simulusion.envs.minedojo_env import MineDojoEnv
+
+        env = MineDojoEnv(
+            args.env,
+            seed=args.seed,
+            size=size,
+            render_size=getattr(args, "minedojo_render_size", None),
+            craft_items=tuple(getattr(args, "minedojo_craft_items", ()) or ()),
+        )
+    elif backend in {"godot", "godot_rl", "godotrl"}:
+        from simulusion.envs.godot_env import make_godot_env
+
+        # Train and evaluation envs are separate game processes, so they need
+        # separate ports.
+        port = int(getattr(args, "godot_port", 11008)) + (1 if evaluation else 0)
+        env = make_godot_env(
+            args.env,
+            port=port,
+            seed=args.seed,
+            size=size,
+            agent_index=int(getattr(args, "godot_agent_index", 0)),
+            include_state=bool(getattr(args, "godot_include_state", True)),
+            speedup=getattr(args, "godot_speedup", None),
+            show_window=bool(getattr(args, "godot_show_window", False)),
+        )
     elif backend in {"brax", "jax_brax"}:
         from simulusion.envs.brax_env import BraxImageEnv
 
@@ -315,7 +341,7 @@ def make_env(args: Any, evaluation: bool = False) -> Any:
         raise ValueError(
             f"Unknown env_backend='{backend}'. Use one of: dmc, dmlab, gym, mujoco, "
             "robotics, procgen, bsuite, minecraft, crafter, memory_maze, "
-            "atari100k, craftax, brax, unity_mlagents."
+            "atari100k, craftax, minedojo, godot, brax, unity_mlagents."
         )
 
     protocol = backend in BENCHMARK_PROTOCOL_BACKENDS and env_instance is None

@@ -20,8 +20,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `DiamondAgent.evaluate_episodes` returns them from Python (#184).
 - The DIAMOND page documents resuming, the checkpoint format, evaluation and
   the paper's scores (#186).
+- `MineDojoEnv` (`env_backend="minedojo"`) runs MineDojo's programmatic,
+  creative and playthrough tasks with the image and one-hot action contract.
+  Its curated action set maps onto MineDojo's `MultiDiscrete` space, and
+  `craft_items`, `equip_slots` and `place_slots` add task verbs;
+  `action_mode="multi_discrete"` passes the native vector through.
+- `GodotRLEnv` (`env_backend="godot"`) runs Godot engine games built with the
+  Godot RL Agents plugin, from an exported binary or the editor's Play button.
+  It speaks the plugin's TCP protocol itself, so it needs no `godot-rl`
+  install. Camera sensors become `image`, the other observations `state`.
+  Checked against the BallChase and VirtualCamera example games.
 
 ### Fixed
+- `make_minecraft_env(backend="minedojo")` sent MineDojo a bare action index,
+  which its `MultiDiscrete` action space rejects. Actions are now translated
+  into MineDojo's action vector, and `image_size`, which `minedojo.make`
+  requires, defaults to 64x64.
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
   waited forever, as it did when a worker process died. Both now raise
   `WorkerError`, with the worker's traceback (#98).

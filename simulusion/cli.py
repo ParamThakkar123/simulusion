@@ -87,6 +87,8 @@ BENCHMARK_ENV_BACKENDS = (
     "memory_maze",
     "atari100k",
     "craftax",
+    "minedojo",
+    "godot",
     "brax",
     "unity_mlagents",
 )

@@ -227,6 +227,14 @@ def __getattr__(name: str) -> Any:
         "CRAFTAX_ENVS": "craftax_env",
         "CraftaxEnv": "craftax_env",
         "make_craftax_env": "craftax_env",
+        "MINEDOJO_ACTION_SET": "minedojo_env",
+        "MINEDOJO_TASKS": "minedojo_env",
+        "MineDojoEnv": "minedojo_env",
+        "build_minedojo_action_set": "minedojo_env",
+        "make_minedojo_env": "minedojo_env",
+        "GodotClient": "godot_env",
+        "GodotRLEnv": "godot_env",
+        "make_godot_env": "godot_env",
         "GOAL_ENVS": "goal",
         "GoalEnv": "goal",
         "goal_env_name": "goal",
@@ -308,6 +316,14 @@ def make_env(env_id: str, **kwargs: Any) -> Any:
         from .craftax_env import make_craftax_env
 
         return make_craftax_env(env_id, **kwargs)
+    if backend in {"minedojo", "mine_dojo", "mine-dojo"}:
+        from .minedojo_env import make_minedojo_env
+
+        return make_minedojo_env(env_id, **kwargs)
+    if backend in {"godot", "godot_rl", "godot-rl", "godotrl"}:
+        from .godot_env import make_godot_env
+
+        return make_godot_env(env_id, **kwargs)
     if backend in {"two_room", "two-room", "tworoom"}:
         from .two_room import make_two_room_env
 
@@ -448,6 +464,15 @@ __all__ = [
     "CRAFTAX_ENVS",
     "CraftaxEnv",
     "make_craftax_env",
+    # MineDojo and Godot RL Agents games
+    "MINEDOJO_ACTION_SET",
+    "MINEDOJO_TASKS",
+    "MineDojoEnv",
+    "build_minedojo_action_set",
+    "make_minedojo_env",
+    "GodotClient",
+    "GodotRLEnv",
+    "make_godot_env",
     # Goal-conditioned environments (Two-Room, Push-T, OGBench Cube, Reacher)
     "GOAL_ENVS",
     "GoalEnv",

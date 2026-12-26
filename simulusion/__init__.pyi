@@ -92,12 +92,16 @@ from simulusion.envs.dream import DreamEnv as DreamEnv
 from simulusion.envs.dream import DreamVectorEnv as DreamVectorEnv
 from simulusion.envs.goal import GoalEnv as GoalEnv
 from simulusion.envs.goal import make_goal_env as make_goal_env
+from simulusion.envs.godot_env import GodotRLEnv as GodotRLEnv
+from simulusion.envs.godot_env import make_godot_env as make_godot_env
 from simulusion.envs.gym_env import GymImageEnv as GymImageEnv
 from simulusion.envs.gym_env import make_gym_env as make_gym_env
 from simulusion.envs.memory_maze_env import MemoryMazeEnv as MemoryMazeEnv
 from simulusion.envs.memory_maze_env import make_memory_maze_env as make_memory_maze_env
 from simulusion.envs.minecraft_diamond import MinecraftDiamondEnv as MinecraftDiamondEnv
 from simulusion.envs.minecraft_diamond import make_minecraft_diamond_env as make_minecraft_diamond_env
+from simulusion.envs.minedojo_env import MineDojoEnv as MineDojoEnv
+from simulusion.envs.minedojo_env import make_minedojo_env as make_minedojo_env
 from simulusion.envs.mujoco_env import MuJoCoImageEnv as MuJoCoImageEnv
 from simulusion.envs.mujoco_env import MuJoCoImageEnv as MujocoEnv
 from simulusion.envs.mujoco_env import make_mujoco_env as make_mujoco_env
@@ -328,6 +332,7 @@ __all__ = [
     "GoalCEMPlanner",
     "GoalEnv",
     "GoalPlanningAgent",
+    "GodotRLEnv",
     "GradientUpdate",
     "GymImageEnv",
     "HUMAN_SCORES",
@@ -357,6 +362,7 @@ __all__ = [
     "MODEL_SPECS",
     "Memory",
     "MemoryMazeEnv",
+    "MineDojoEnv",
     "MinecraftDiamondEnv",
     "MixedPrecision",
     "ModelSpec",
@@ -474,9 +480,11 @@ __all__ = [
     "make_dmlab_env",
     "make_env",
     "make_goal_env",
+    "make_godot_env",
     "make_gym_env",
     "make_memory_maze_env",
     "make_minecraft_diamond_env",
+    "make_minedojo_env",
     "make_mujoco_env",
     "make_mujoco_env_from_config",
     "make_robotics_env",

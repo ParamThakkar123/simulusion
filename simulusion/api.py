@@ -219,6 +219,18 @@ ENV_BACKEND_SPECS: dict[str, EnvBackendSpec] = {
         description="Craftax and Craftax-Classic (JAX Crafter).",
         aliases=(),
     ),
+    "minedojo": EnvBackendSpec(
+        name="minedojo",
+        factory_path="simulusion.envs:make_minedojo_env",
+        description="MineDojo Minecraft tasks (programmatic, creative, playthrough).",
+        aliases=("mine_dojo",),
+    ),
+    "godot": EnvBackendSpec(
+        name="godot",
+        factory_path="simulusion.envs:make_godot_env",
+        description="Godot engine games built with the Godot RL Agents plugin.",
+        aliases=("godot_rl", "godotrl"),
+    ),
     "unity": EnvBackendSpec(
         name="unity",
         factory_path="simulusion.envs:make_unity_mlagents_env",
