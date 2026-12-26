@@ -72,22 +72,30 @@ class FakeMineRLEnv:
 
 
 class FakeMineDojoEnv(FakeMineRLEnv):
-    """Mimics MineDojo: channels-first 'rgb' key and a Gymnasium 5-tuple step."""
+    """Mimics ``minedojo.make``: channels-first 'rgb', MultiDiscrete actions.
+
+    MineDojo's ARNNWrapper exposes ``MultiDiscrete([3, 3, 4, 25, 25, 8, 244,
+    36])`` with a ``no_op()`` vector and asserts every action is in that space.
+    """
 
     def __init__(self):
         super().__init__(pov_shape=(3, 96, 96))
+        self.action_space = gym.spaces.MultiDiscrete([3, 3, 4, 25, 25, 8, 244, 36])
+        noop = np.array([0, 0, 0, 12, 12, 0, 0, 0])
+        self.action_space.no_op = lambda: noop.copy()
 
     def _obs(self):
         return {"rgb": np.full((3, 96, 96), self.t % 255, dtype=np.uint8)}
 
     def reset(self):
         self.t = 0
-        return self._obs(), {}
+        return self._obs()
 
     def step(self, action):
-        self.received.append(action)
+        assert self.action_space.contains(np.asarray(action)), action
+        self.received.append(np.asarray(action))
         self.t += 1
-        return self._obs(), 1.0, self.t >= 5, False, {}
+        return self._obs(), 1.0, self.t >= 5, {}
 
 
 class TestActionTranslation:
@@ -139,6 +147,36 @@ class TestActionTranslation:
         env = MinecraftDiscreteEnv(env=FakeMineRLEnv())
         with pytest.raises(ValueError, match="out of range"):
             env.translate_action(len(MINECRAFT_ACTION_SET))
+
+
+class TestMineDojoActions:
+    """MineDojo takes a MultiDiscrete vector, not MineRL's action dict."""
+
+    @pytest.mark.parametrize(
+        "name,expected",
+        [
+            ("noop", [0, 0, 0, 12, 12, 0, 0, 0]),
+            ("forward", [1, 0, 0, 12, 12, 0, 0, 0]),
+            ("back", [2, 0, 0, 12, 12, 0, 0, 0]),
+            ("forward_jump", [1, 0, 1, 12, 12, 0, 0, 0]),
+            ("attack", [0, 0, 0, 12, 12, 3, 0, 0]),
+            ("use", [0, 0, 0, 12, 12, 1, 0, 0]),
+            # 10 degrees rounds to one 15-degree bin
+            ("camera_left", [0, 0, 0, 12, 11, 0, 0, 0]),
+            ("camera_up", [0, 0, 0, 11, 12, 0, 0, 0]),
+        ],
+    )
+    def test_named_actions_become_vectors(self, name, expected):
+        env = MinecraftDiscreteEnv(env=FakeMineDojoEnv(), backend="minedojo")
+        assert env.translate_action(env.action_names.index(name)).tolist() == expected
+
+    def test_every_action_steps_minedojo(self):
+        backend = FakeMineDojoEnv()
+        env = MinecraftDiscreteEnv(env=backend, backend="minedojo")
+        env.reset()
+        for index in range(env.action_space.n):
+            env.step(index)
+        assert len(backend.received) == env.action_space.n
 
 
 class TestObservations:
