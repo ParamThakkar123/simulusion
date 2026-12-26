@@ -75,6 +75,22 @@ jobs:
           if updated == text:
               raise SystemExit("Could not find __version__ in simulusion/_version.py")
           path.write_text(updated, encoding="utf-8")
+
+          # CITATION.cff (GitHub's "Cite this repository") names the release too.
+          import datetime
+
+          cff = Path("CITATION.cff")
+          text = cff.read_text(encoding="utf-8")
+          today = datetime.date.today().isoformat()
+          updated, n_version = re.subn(
+              r'(?m)^version:.*$', f'version: "{version}"', text, count=1
+          )
+          updated, n_date = re.subn(
+              r'(?m)^date-released:.*$', f'date-released: "{today}"', updated, count=1
+          )
+          if not (n_version and n_date):
+              raise SystemExit("Could not find version and date-released in CITATION.cff")
+          cff.write_text(updated, encoding="utf-8")
           PY
 
       - name: Commit version bump
@@ -86,7 +102,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add simulusion/_version.py
+          git add simulusion/_version.py CITATION.cff
           if git diff --cached --quiet; then
             echo "simulusion/_version.py already contains version ${PACKAGE_VERSION}."
             exit 0

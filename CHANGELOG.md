@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The DIAMOND page documents resuming, the checkpoint format, evaluation and
   the paper's scores (#186).
 
+### Changed
+- `CITATION.cff` names the release (`version`, `date-released`) and the PyPI
+  package, and lists DreamerV3 and LeWorldModel. The release workflow updates
+  the version and date with `simulusion/_version.py`, and a test keeps the two
+  in step.
+
 ### Fixed
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
   waited forever, as it did when a worker process died. Both now raise
