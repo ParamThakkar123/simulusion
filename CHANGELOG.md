@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The DIAMOND page documents resuming, the checkpoint format, evaluation and
   the paper's scores (#186).
 
+### Changed
+- The docs links in the README, `demos/README.md`, `CITATION.cff` and the
+  package metadata point at https://www.simulusion.co/docs. On GitHub Pages,
+  each old docs page now redirects to the same page there instead of serving
+  an out-of-date copy.
+
 ### Fixed
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
   waited forever, as it did when a worker process died. Both now raise
