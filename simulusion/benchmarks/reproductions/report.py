@@ -21,8 +21,10 @@ _INTRO = (
     "runs measure something else (one BSuite setting where the paper averages "
     "all of them, or a larger step budget). Tolerance is the paper's "
     "standard deviation where it reports one, otherwise 5% of the gap between "
-    "a random policy and the paper's score. A family with no reproduced or "
-    "partial result is *experimental*."
+    "a random policy and the paper's score. A family is *partial* when any of "
+    "its results is reproduced or partial, *not reproduced* when it has runs "
+    "and none matches, *not run* when it has paper targets and no runs yet, "
+    "and *experimental* when no paper result is recorded for it at all."
 )
 
 

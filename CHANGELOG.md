@@ -20,6 +20,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `DiamondAgent.evaluate_episodes` returns them from Python (#184).
 - The DIAMOND page documents resuming, the checkpoint format, evaluation and
   the paper's scores (#186).
+- **Paper targets for every family that has a paper result**, in the
+  reproduction table: PlaNet's six DMC tasks (Table 1), IRIS and DIAMOND on
+  Atari100k Boxing, Pong and Breakout (their Tables 1), and DreamerV3 on
+  walker-walk, cheetah-run and reacher-easy from joint states (Table 11).
+  Each comes with its protocol: IRIS's and DIAMOND's are read from their
+  config defaults, with tests pinning each value to the paper; PlaNet's is its
+  Appendix A, written out because the library's defaults differ from it.
+  `paper_protocol` takes an optional `task` (PlaNet's action repeat varies
+  per task).
+- `simulusion reproductions submit RUN_DIR --algorithm ... --benchmark ...
+  --task ...` records a finished run: it reads the settings, seed, commit and
+  final evaluation from the run's own files, prints the result with every
+  deviation and the status it gives, and writes the JSON a pull request adds.
+  `result_from_run_dir` now reads IRIS and DIAMOND runs as well as DreamerV3
+  ones, and says why it cannot read PlaNet's or LeWM's.
+- A "Reproduction result" issue template.
+
+### Changed
+- A family's status in the reproduction table is *not run* when it has paper
+  targets and no runs yet, and *not reproduced* when it has runs and none
+  matches; *experimental* now only means no paper result is recorded for it
+  (Genie, DiT, I-JEPA, DreamerV1/V2). Before, all three read *experimental*.
+- `result_from_run_dir` parses `run_config.yaml` as YAML instead of taking
+  the first match of each key, so a top-level setting (IRIS's and DIAMOND's
+  `eval_episodes`) is read too.
 
 ### Fixed
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
