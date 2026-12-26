@@ -10,6 +10,9 @@ paper's protocol for its task. Every section ends with the commands that
 reproduce it, and most of the trained models can be
 {ref}`downloaded <gallery-pretrained-checkpoints>` instead.
 
+Record environments, replay them and train these models on the
+[Simulusion Platform](https://www.simulusion.co).
+
 ```{raw} html
 <div class="demo-grid">
   <a class="demo-card" href="#gallery-dreamer">

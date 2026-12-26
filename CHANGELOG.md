@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- The docs' home page, the gallery and the README say where to record
+  environments, replay them and train these models: the Simulusion Platform.
+  The README's platform link pointed at a private repository; it now goes to
+  www.simulusion.co.
 - `TorchVectorizedEnv(max_restarts=N)` replaces failed workers (#98).
 - `scripts/benchmark_vector_env_speed.py` compares `TorchVectorizedEnv`'s
   throughput with a single environment's (#99).
