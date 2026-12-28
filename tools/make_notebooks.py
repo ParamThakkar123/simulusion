@@ -10,6 +10,7 @@ the clips and images the demo records. Edit the specs here, then regenerate:
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -691,6 +692,11 @@ def main(out: str) -> None:
             newline="\n",
         )
         print("wrote", path)
+    # CI runs `ruff format --check .`, which includes notebooks.
+    try:
+        subprocess.run(["ruff", "format", str(out_dir)], check=True)
+    except FileNotFoundError:
+        print("ruff not found: run `ruff format notebooks` before committing")
 
 
 if __name__ == "__main__":
