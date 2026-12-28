@@ -252,22 +252,27 @@ flowchart LR
 Every row is a registry entry — pass the name straight to `simulusion.create_model(...)`
 or `simulusion.create_config(...)`. Run `simulusion.list_models()` for the live list.
 
-| Name | Algorithm | Description | Key Features |
-|------|-----------|-------------|--------------|
-| `dreamer` | **Dreamer** | Model-based RL with latent dynamics (alias for `dreamer-v1`) | Imagination, actor-critic |
-| `dreamer-v1` | **DreamerV1** | Latent imagination with Gaussian heads | Normal heads, standard KL |
-| `dreamer-v2` | **DreamerV2** | Discrete latents for pixel control | Symlog two-hot heads, balanced KL |
-| `dreamer-v3` | **DreamerV3** | One configuration across domains, pixels or state | Categorical latents with free bits, percentile return normalization, LaProp |
-| `planet` | **PlaNet** | Latent planning from pixels, no explicit policy | RSSM, CEM planner |
-| `modular-rssm` | **ModularRSSM** | Composable recurrent state-space model | Swappable priors/posteriors, custom heads |
-| `iris` | **IRIS** | Sample-efficient RL with Transformers | Discrete VAEs, world models |
-| `jepa` | **JEPA** | Self-supervised visual representations | Masked prediction, ViT |
-| `lewm` | **LeWorldModel** | JEPA world model trained end to end from pixels, planned to goal images | SIGReg anti-collapse, AdaLN action conditioning, CEM goal planning |
-| `dit` | **DiT** | Diffusion Transformer workflows | Patch embeddings, diffusion backbones |
-| `diamond` | **DIAMOND** | Diffusion world model for pixel-control RL | EDM sampling, Atari imagination rollouts |
-| `genie` | **Genie** | Generative interactive environments from video | Latent actions, spatiotemporal transformer |
-| `genie-small` | **Genie (small)** | Development- and test-sized Genie | Same architecture, reduced width/depth |
-| `genie-large` | **Genie (large)** | Scaled-up Genie variant | Higher capacity dynamics + tokenizer |
+Each **Open in Colab** button opens a notebook in [`notebooks/`](notebooks/) that trains
+the algorithm from scratch on a free Colab GPU in about half an hour and shows what it
+learned. Rows that share a notebook (`dreamer` and `dreamer-v1`; the three Genie sizes)
+are the same model.
+
+| Name | Algorithm | Description | Key Features | Try it |
+|------|-----------|-------------|--------------|--------|
+| `dreamer` | **Dreamer** | Model-based RL with latent dynamics (alias for `dreamer-v1`) | Imagination, actor-critic | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/dreamer.ipynb) |
+| `dreamer-v1` | **DreamerV1** | Latent imagination with Gaussian heads | Normal heads, standard KL | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/dreamer.ipynb) |
+| `dreamer-v2` | **DreamerV2** | Discrete latents for pixel control | Symlog two-hot heads, balanced KL | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/dreamer_v2.ipynb) |
+| `dreamer-v3` | **DreamerV3** | One configuration across domains, pixels or state | Categorical latents with free bits, percentile return normalization, LaProp | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/dreamer_v3.ipynb) |
+| `planet` | **PlaNet** | Latent planning from pixels, no explicit policy | RSSM, CEM planner | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/planet.ipynb) |
+| `modular-rssm` | **ModularRSSM** | Composable recurrent state-space model | Swappable priors/posteriors, custom heads | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/modular_rssm.ipynb) |
+| `iris` | **IRIS** | Sample-efficient RL with Transformers | Discrete VAEs, world models | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/iris.ipynb) |
+| `jepa` | **JEPA** | Self-supervised visual representations | Masked prediction, ViT | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/jepa.ipynb) |
+| `lewm` | **LeWorldModel** | JEPA world model trained end to end from pixels, planned to goal images | SIGReg anti-collapse, AdaLN action conditioning, CEM goal planning | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/lewm.ipynb) |
+| `dit` | **DiT** | Diffusion Transformer workflows | Patch embeddings, diffusion backbones | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/dit.ipynb) |
+| `diamond` | **DIAMOND** | Diffusion world model for pixel-control RL | EDM sampling, Atari imagination rollouts | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/diamond.ipynb) |
+| `genie` | **Genie** | Generative interactive environments from video | Latent actions, spatiotemporal transformer | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/genie.ipynb) |
+| `genie-small` | **Genie (small)** | Development- and test-sized Genie | Same architecture, reduced width/depth | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/genie.ipynb) |
+| `genie-large` | **Genie (large)** | Scaled-up Genie variant | Higher capacity dynamics + tokenizer | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/genie.ipynb) |
 
 ## Documentation
 
