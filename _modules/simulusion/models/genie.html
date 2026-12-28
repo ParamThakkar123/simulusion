@@ -1432,28 +1432,20 @@ window.runMermaid = runMermaid;</script>
     <span class="n">action_pooling</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"windowed_attention"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">,</span>
     <span class="n">window_attention_heads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Genie</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Create a smaller Genie model for development/testing."""</span>
-    <span class="k">return</span> <span class="n">Genie</span><span class="p">(</span>
-        <span class="n">num_frames</span><span class="o">=</span><span class="n">num_frames</span><span class="p">,</span>
-        <span class="n">image_size</span><span class="o">=</span><span class="n">image_size</span><span class="p">,</span>
-        <span class="n">tokenizer_vocab_size</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span>
-        <span class="n">tokenizer_embedding_dim</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
-        <span class="n">tokenizer_encoder_dim</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span>
-        <span class="n">tokenizer_decoder_dim</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>
-        <span class="n">action_vocab_size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-        <span class="n">action_embedding_dim</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
-        <span class="n">action_encoder_dim</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>
-        <span class="n">action_decoder_dim</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>
-        <span class="n">dynamics_dim</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>
-        <span class="n">dynamics_depth</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-        <span class="n">dynamics_num_heads</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-        <span class="n">encoder_depth</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
-        <span class="n">decoder_depth</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-        <span class="n">latent_action_depth</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-        <span class="n">use_bfloat16</span><span class="o">=</span><span class="n">use_bfloat16</span><span class="p">,</span>
-        <span class="n">action_pooling</span><span class="o">=</span><span class="n">action_pooling</span><span class="p">,</span>
-        <span class="n">window_attention_heads</span><span class="o">=</span><span class="n">window_attention_heads</span><span class="p">,</span>
-    <span class="p">)</span></div>
+<span class="w">    </span><span class="sd">"""Create a smaller Genie model for development/testing.</span>
+
+<span class="sd">    Built from :class:`GenieSmallConfig`, so it matches</span>
+<span class="sd">    ``create_model("genie-small")``.</span>
+<span class="sd">    """</span>
+    <span class="n">kwargs</span> <span class="o">=</span> <span class="n">genie_kwargs_from_config</span><span class="p">(</span>
+        <span class="n">GenieSmallConfig</span><span class="p">(</span>
+            <span class="n">num_frames</span><span class="o">=</span><span class="n">num_frames</span><span class="p">,</span>
+            <span class="n">image_size</span><span class="o">=</span><span class="n">image_size</span><span class="p">,</span>
+            <span class="n">action_pooling</span><span class="o">=</span><span class="n">action_pooling</span><span class="p">,</span>
+            <span class="n">window_attention_heads</span><span class="o">=</span><span class="n">window_attention_heads</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">Genie</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">,</span> <span class="n">use_bfloat16</span><span class="o">=</span><span class="n">use_bfloat16</span><span class="p">)</span></div>
 
 
 
