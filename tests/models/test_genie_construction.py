@@ -151,3 +151,11 @@ def test_create_genie_small_matches_the_registry_preset():
     from simulusion.models.genie import create_genie_small
 
     assert _num_params(create_genie_small()) == _num_params(create_model("genie-small"))
+
+
+def test_genie_large_can_be_counted_on_the_meta_device():
+    import torch
+
+    with torch.device("meta"):
+        large = create_model("genie-large")
+    assert _num_params(large) > _num_params(create_model("genie"))
