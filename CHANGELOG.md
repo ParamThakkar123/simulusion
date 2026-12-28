@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the paper's scores (#186).
 
 ### Fixed
+- `create_model("genie-small")` built a 249M-parameter Genie, larger than
+  `create_model("genie")` (147M), and `create_genie_small()` built a third,
+  different model (147M). `GenieSmallConfig` is now narrower and shallower than
+  `GenieConfig` in every component (57M), and `create_genie_small()` builds
+  from it, so both paths agree. Checkpoints saved without a config and loaded
+  through `create_genie_small()` defaults no longer match; pass their sizes
+  explicitly.
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
   waited forever, as it did when a worker process died. Both now raise
   `WorkerError`, with the worker's traceback (#98).
