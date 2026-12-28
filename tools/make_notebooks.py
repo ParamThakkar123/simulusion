@@ -641,13 +641,24 @@ SPECS = [
         extras=["genie", "viz"],
         minutes="about 25 minutes",
         api=(
-            "## The model\n\nGenie has three parts: the video tokenizer, the latent action "
-            "model and the dynamics model. `genie-small` and `genie-large` are the same "
-            "architecture at other sizes.",
+            "## The model\n\n"
+            "Genie has three parts: the video tokenizer, the latent action model and "
+            "the dynamics model. The registry has the same architecture at three "
+            "sizes. This builds each one on PyTorch's `meta` device, which creates "
+            "the parameters' shapes without allocating memory, so even `genie-large` "
+            "(billions of parameters, too big for a Colab GPU) can be counted. The "
+            "demo below trains a smaller model still, sized for a free GPU.",
+            "import torch\n"
             "import simulusion\n\n"
-            'model = simulusion.create_model("genie")\n'
-            "for name, part in model.named_children():\n"
-            '    print(f"{name:20s} {sum(p.numel() for p in part.parameters()) / 1e6:6.1f}M parameters")',
+            "def millions(module):\n"
+            "    return sum(p.numel() for p in module.parameters()) / 1e6\n\n"
+            "print(f\"{'preset':12s} {'tokenizer':>10s} {'actions':>10s} {'dynamics':>10s} {'total':>10s}\")\n"
+            'with torch.device("meta"):\n'
+            '    for name in ("genie-small", "genie", "genie-large"):\n'
+            "        model = simulusion.create_model(name)\n"
+            "        parts = [millions(model.video_tokenizer), millions(model.latent_action_model),\n"
+            "                 millions(model.dynamics_model), millions(model)]\n"
+            '        print(f"{name:12s}" + "".join(f"{m:>10,.1f}M" for m in parts))',
         ),
         train_md=(
             "Trains Genie on Sonic gameplay clips from the TinyWorlds dataset (about "
