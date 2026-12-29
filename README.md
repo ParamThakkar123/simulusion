@@ -160,12 +160,11 @@ and the [data guide](https://www.simulusion.co/docs/episodes-and-datasets).
 
 ### Watch it train
 
-Runs show up on the dashboard of
-[Simulusion Platform](https://github.com/ParamThakkar123/simulusion-platform),
-which you can host yourself:
+Record environments, replay them and train these models on the
+[Simulusion Platform](https://www.simulusion.co). Runs show up on its dashboard:
 
 ```bash
-export PLATFORM_URL=http://localhost:8000 PLATFORM_TOKEN=spt_...
+export PLATFORM_URL=https://platform.simulusion.co PLATFORM_TOKEN=spt_...   # a token from its Team page
 simulusion train --config dreamer-wm data.path=data/pusht   # reported as it trains
 simulusion sync runs/my_offline_run                         # or sent afterwards
 ```

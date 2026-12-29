@@ -48,6 +48,9 @@ encoders, dynamics backbones and decoders are reusable parts.
 Every model has a demo you can run on a laptop GPU. See the :doc:`gallery` for
 all of them.
 
+Record environments, replay them and train these models on the
+`Simulusion Platform <https://www.simulusion.co>`_.
+
 Install
 -------
 
