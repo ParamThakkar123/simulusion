@@ -20,6 +20,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `DiamondAgent.evaluate_episodes` returns them from Python (#184).
 - The DIAMOND page documents resuming, the checkpoint format, evaluation and
   the paper's scores (#186).
+- **Paper targets for every family that has a paper result**, in the
+  reproduction table: PlaNet's six DMC tasks (Table 1), IRIS and DIAMOND on
+  Atari100k Boxing, Pong and Breakout (their Tables 1), and DreamerV3 on
+  walker-walk, cheetah-run and reacher-easy from joint states (Table 11).
+  Each comes with its protocol: IRIS's and DIAMOND's are read from their
+  config defaults, with tests pinning each value to the paper; PlaNet's is its
+  Appendix A, written out because the library's defaults differ from it.
+  `paper_protocol` takes an optional `task` (PlaNet's action repeat varies
+  per task).
+- `simulusion reproductions submit RUN_DIR --algorithm ... --benchmark ...
+  --task ...` records a finished run: it reads the settings, seed, commit and
+  final evaluation from the run's own files, prints the result with every
+  deviation and the status it gives, and writes the JSON a pull request adds.
+  `result_from_run_dir` now reads IRIS and DIAMOND runs as well as DreamerV3
+  ones, and says why it cannot read PlaNet's or LeWM's.
+- A "Reproduction result" issue template.
+
+### Changed
+- A family's status in the reproduction table is *not run* when it has paper
+  targets and no runs yet, and *not reproduced* when it has runs and none
+  matches; *experimental* now only means no paper result is recorded for it
+  (Genie, DiT, I-JEPA, DreamerV1/V2). Before, all three read *experimental*.
+- `result_from_run_dir` parses `run_config.yaml` as YAML instead of taking
+  the first match of each key, so a top-level setting (IRIS's and DIAMOND's
+  `eval_episodes`) is read too.
+
+### Changed
+- The docs links in the README, `demos/README.md`, `CITATION.cff` and the
+  package metadata point at https://www.simulusion.co/docs. On GitHub Pages,
+  each old docs page now redirects to the same page there instead of serving
+  an out-of-date copy.
 
 ### Changed
 - `CITATION.cff` names the release (`version`, `date-released`) and the PyPI
@@ -28,6 +59,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   in step.
 
 ### Fixed
+- `create_model("genie-small")` built a 249M-parameter Genie, larger than
+  `create_model("genie")` (147M), and `create_genie_small()` built a third,
+  different model (147M). `GenieSmallConfig` is now narrower and shallower than
+  `GenieConfig` in every component (57M), and `create_genie_small()` builds
+  from it, so both paths agree. Checkpoints saved without a config and loaded
+  through `create_genie_small()` defaults no longer match; pass their sizes
+  explicitly.
 - An exception in a `TorchVectorizedEnv` worker was swallowed and the parent
   waited forever, as it did when a worker process died. Both now raise
   `WorkerError`, with the worker's traceback (#98).

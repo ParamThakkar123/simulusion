@@ -133,3 +133,29 @@ def test_config_head_defaults_match_what_genie_builds():
     config = GenieConfig()
     assert config.tokenizer_num_heads == defaults["tokenizer_num_heads"]
     assert config.action_num_heads == defaults["action_num_heads"]
+
+
+def _num_params(model):
+    return sum(p.numel() for p in model.parameters())
+
+
+def test_genie_small_is_smaller_than_genie():
+    small = create_model("genie-small")
+    base = create_model("genie")
+    assert _num_params(small) < _num_params(base)
+    for name in ("video_tokenizer", "latent_action_model"):
+        assert _num_params(getattr(small, name)) < _num_params(getattr(base, name))
+
+
+def test_create_genie_small_matches_the_registry_preset():
+    from simulusion.models.genie import create_genie_small
+
+    assert _num_params(create_genie_small()) == _num_params(create_model("genie-small"))
+
+
+def test_genie_large_can_be_counted_on_the_meta_device():
+    import torch
+
+    with torch.device("meta"):
+        large = create_model("genie-large")
+    assert _num_params(large) > _num_params(create_model("genie"))

@@ -14,7 +14,7 @@ version: "1.3.1"
 date-released: "2026-12-23"
 license: MIT
 repository-code: "https://github.com/paramthakkar123/simulusion"
-url: "https://paramthakkar123.github.io/simulusion/"
+url: "https://www.simulusion.co/docs"
 repository-artifact: "https://pypi.org/project/simulusion/"
 keywords:
   - world models

@@ -20,9 +20,19 @@ A status is never set by hand. It is computed from the runs saved under
 ``not run``
     No run of this task has been recorded.
 
-A model family is ``reproduced`` when every result recorded for it is,
-``partial`` when at least one is reproduced or partial, and ``experimental``
-otherwise, including when nothing has been run.
+A model family is
+
+``reproduced``
+    when every paper result recorded for it is;
+``partial``
+    when at least one is reproduced or partial;
+``not reproduced``
+    when runs exist and none matches its paper result (all below paper or
+    not comparable);
+``not run``
+    when it has paper results and no run of any of them;
+``experimental``
+    when no paper result is recorded for it at all, so nothing can be checked.
 """
 
 from __future__ import annotations
@@ -30,7 +40,7 @@ from __future__ import annotations
 import json
 import re
 import statistics
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -59,6 +69,8 @@ BELOW = "below paper"
 INCOMPARABLE = "not comparable"
 NOT_RUN = "not run"
 EXPERIMENTAL = "experimental"
+#: Family statuses besides reproduced, partial, not run and experimental.
+NOT_REPRODUCED = "not reproduced"
 
 #: Protocol settings that change what the score measures when they differ,
 #: rather than only how hard it was to reach.
@@ -188,37 +200,155 @@ def load_results(root: Path | None = None) -> list[RunResult]:
     ]
 
 
-def _yaml_scalars(path: Path) -> dict[str, str]:
-    """``key: value`` pairs of a resolved run config, first occurrence wins."""
-    values: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        match = re.match(r"\s+(\w+):\s*(.*?)\s*$", line)
-        if match and match.group(1) not in values:
-            values[match.group(1)] = match.group(2)
-    return values
+def _read_run_config(path: Path) -> dict[str, Any]:
+    """A resolved ``run_config.yaml``: ``task``, ``trainer``, ``model``, ...."""
+    import yaml
+
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} is not a run config")
+    return data
 
 
-def _final_eval(run_dir: Path) -> tuple[float, int]:
-    """The last evaluation of a run: ``(mean return, env step)``.
+@dataclass(frozen=True)
+class _Reading:
+    """What one family's run directory says about the run.
+
+    Attributes:
+        settings: The protocol settings, keyed as the family's protocol.
+        budget: The progress the run was asked for, in the unit its metrics
+            count (environment frames for Dreamer, epochs for IRIS/DIAMOND).
+        metrics: The metrics file holding the evaluations.
+        score_key: The evaluation's mean-return metric in that file.
+        eval_episodes: Episodes each evaluation averages, if recorded.
+    """
+
+    settings: dict[str, Any]
+    budget: int
+    metrics: str
+    score_key: str
+    eval_episodes: int | None = None
+
+
+def _read_dreamer_v3(config: Mapping[str, Any], benchmark: str) -> _Reading:
+    # The agent steps one environment, so env_instances is 1.
+    model = config["model"]
+    settings: dict[str, Any] = {
+        "env_steps": int(model["total_steps"]),
+        "action_repeat": int(model["action_repeat"]),
+        "env_instances": 1,
+        "replay_ratio": int(model["replay_ratio"]),
+        "model_size": str(model["model_size"]),
+    }
+    if benchmark == "bsuite":
+        settings["bsuite_settings"] = model["env"]
+    return _Reading(settings, settings["env_steps"], "metrics.jsonl", "eval_avg_reward")
+
+
+def _epochs(config: Mapping[str, Any], configured: Any) -> int:
+    """Epochs the run was asked for: the trainer's budget, else the config's."""
+    budget = config.get("trainer", {}).get("max_steps")
+    return int(budget if budget is not None else configured)
+
+
+def _eval_episodes(config: Mapping[str, Any], default: Any) -> int | None:
+    value = config.get("eval_episodes")
+    value = default if value is None else value
+    return None if value is None else int(value)
+
+
+def _read_iris(config: Mapping[str, Any], benchmark: str) -> _Reading:
+    model = config["model"]
+    epochs = _epochs(config, model["total_epochs"])
+    collected = min(epochs, int(model["collection_epochs"])) * int(
+        model["env_steps_per_epoch"]
+    )
+    episodes = _eval_episodes(config, model.get("eval_episodes"))
+    settings = {
+        "env_steps": min(collected, int(model["max_env_steps"]))
+        * int(model["action_repeat"]),
+        "action_repeat": int(model["action_repeat"]),
+        "repeat_action_probability": float(model["repeat_action_probability"]),
+        "total_epochs": epochs,
+        "collection_epochs": int(model["collection_epochs"]),
+        "env_steps_per_epoch": int(model["env_steps_per_epoch"]),
+        "tokens_per_frame": int(model["tokens_per_frame"]),
+        "imagination_horizon": int(model["imagination_horizon"]),
+        "eval_episodes": episodes,
+    }
+    return _Reading(
+        settings, epochs, "train_metrics.jsonl", "eval/eval_mean_return", episodes
+    )
+
+
+def _read_diamond(config: Mapping[str, Any], benchmark: str) -> _Reading:
+    model = config["model"]
+    epochs = _epochs(config, model["num_epochs"])
+    settings = {
+        "env_steps": epochs
+        * int(model["environment_steps_per_epoch"])
+        * int(model["frameskip"]),
+        "frameskip": int(model["frameskip"]),
+        "model_preset": model.get("preset") or "none",
+        "num_epochs": epochs,
+        "environment_steps_per_epoch": int(model["environment_steps_per_epoch"]),
+        "training_steps_per_epoch": int(model["training_steps_per_epoch"]),
+        "batch_size": int(model["batch_size"]),
+        "num_sampling_steps": int(model["num_sampling_steps"]),
+        "imagination_horizon": int(model["imagination_horizon"]),
+        "max_noop": int(model["max_noop"]),
+        "terminate_on_life_loss": bool(model["terminate_on_life_loss"]),
+    }
+    return _Reading(
+        settings,
+        epochs,
+        "train_metrics.jsonl",
+        "eval/eval_reward",
+        _eval_episodes(config, None),
+    )
+
+
+#: How to read each family's run directory, by algorithm key.
+_READERS: dict[str, Callable[[Mapping[str, Any], str], _Reading]] = {
+    "dreamer-v3": _read_dreamer_v3,
+    "iris": _read_iris,
+    "diamond": _read_diamond,
+}
+
+#: Families whose run directories cannot be read yet, and why.
+_UNREADABLE = {
+    "planet": (
+        "Planet.train writes PlanetConfig defaults to run_config.yaml, not the "
+        "model and planner it trained, so the file cannot show the protocol"
+    ),
+    "leworldmodel": (
+        "LeWM is scored by goal-reaching planning after training, not in its "
+        "run directory; build the RunResult from that evaluation"
+    ),
+}
+
+
+def _final_eval(run_dir: Path, metrics: str, key: str) -> tuple[float, int]:
+    """The last evaluation of a run: ``(mean return, progress)``.
 
     Follows ``segments.json`` when a run was resumed into subdirectories, whose
-    metrics count steps from the resume point.
+    metrics count progress from the resume point.
     """
     segments: list[dict[str, Any]] = [{"dir": ".", "offset": 0}]
     if (run_dir / "segments.json").exists():
         segments = json.loads((run_dir / "segments.json").read_text())
     last: tuple[float, int] | None = None
     for segment in segments:
-        metrics = run_dir / segment["dir"] / "metrics.jsonl"
-        if not metrics.exists():
+        path = run_dir / segment["dir"] / metrics
+        if not path.exists():
             continue
-        for line in metrics.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8").splitlines():
             record = json.loads(line) if line.strip() else {}
-            if "eval_avg_reward" in record:
+            if key in record:
                 step = int(record.get("step", 0)) + int(segment["offset"])
-                last = (float(record["eval_avg_reward"]), step)
+                last = (float(record[key]), step)
     if last is None:
-        raise ValueError(f"{run_dir} has no evaluation in its metrics")
+        raise ValueError(f"{run_dir} has no {key!r} evaluation in its {metrics}")
     return last
 
 
@@ -239,30 +369,30 @@ def result_from_run_dir(
 
     Reads the seed, protocol settings and budget from ``run_config.yaml``, the
     commit, GPU and command from ``run.json``, and (unless ``score`` is given,
-    as BSuite's is) the final evaluation from ``metrics.jsonl``. A run whose
-    final evaluation is short of its step budget is refused: it did not
-    finish.
+    as BSuite's is) the final evaluation from the family's metrics file. A run
+    whose final evaluation is short of its budget is refused: it did not
+    finish. Works for DreamerV3, IRIS and DIAMOND.
 
-    The agent steps one environment, so ``env_instances`` is recorded as 1.
+    Raises:
+        KeyError: ``algorithm`` is unknown.
+        ValueError: The family's runs cannot be read (PlaNet, LeWM: the error
+            says why), or the run did not finish.
     """
+    if algorithm not in ALGORITHMS:
+        raise KeyError(f"unknown algorithm {algorithm!r}")
+    if algorithm in _UNREADABLE:
+        raise ValueError(f"cannot record a {algorithm} run: {_UNREADABLE[algorithm]}")
+    if algorithm not in _READERS:
+        raise ValueError(f"{algorithm} has no paper result to record a run against")
     run_dir = Path(run_dir)
     meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    config = _yaml_scalars(run_dir / "run_config.yaml")
-    budget = int(config["total_steps"])
-    settings: dict[str, Any] = {
-        "env_steps": budget,
-        "action_repeat": int(config["action_repeat"]),
-        "env_instances": 1,
-        "replay_ratio": int(config["replay_ratio"]),
-        "model_size": config["model_size"],
-    }
-    if benchmark == "bsuite":
-        settings["bsuite_settings"] = config["env"]
+    config = _read_run_config(run_dir / "run_config.yaml")
+    reading = _READERS[algorithm](config, benchmark)
     if score is None:
-        score, step = _final_eval(run_dir)
-        if step < budget:
+        score, step = _final_eval(run_dir, reading.metrics, reading.score_key)
+        if step < reading.budget:
             raise ValueError(
-                f"{run_dir}: last evaluation at step {step} of {budget}; "
+                f"{run_dir}: last evaluation at {step} of {reading.budget}; "
                 "record finished runs only"
             )
     git = meta.get("git", {})
@@ -275,10 +405,12 @@ def result_from_run_dir(
         task=task,
         metric=metric,
         score=round(float(score), 3),
-        seed=int(config["seed"]),
-        settings=settings,
+        seed=int(config["trainer"]["seed"]),
+        settings=reading.settings,
         known_deviations=tuple(deviations),
-        eval_episodes=eval_episodes,
+        eval_episodes=eval_episodes
+        if eval_episodes is not None
+        else reading.eval_episodes,
         git_commit=str(git.get("commit", "")),
         date=date,
         hardware=", ".join(meta.get("gpus", [])) or str(meta.get("device", "")),
@@ -381,11 +513,15 @@ def algorithm_statuses(
     for key in ALGORITHMS:
         rows = tuple(c for c in table if c.paper.algorithm == key)
         statuses = {c.status for c in rows}
-        if rows and statuses == {REPRODUCED}:
+        if not rows:
+            status = EXPERIMENTAL
+        elif statuses == {REPRODUCED}:
             status = REPRODUCED
         elif statuses & {REPRODUCED, PARTIAL}:
             status = PARTIAL
+        elif statuses == {NOT_RUN}:
+            status = NOT_RUN
         else:
-            status = EXPERIMENTAL
+            status = NOT_REPRODUCED
         out.append(AlgorithmStatus(key, status, rows))
     return out

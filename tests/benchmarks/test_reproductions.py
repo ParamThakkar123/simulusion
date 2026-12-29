@@ -147,14 +147,26 @@ def test_tolerance_prefers_the_papers_spread() -> None:
 
 def test_family_status_follows_its_results() -> None:
     reproduced = compare(PAPER, [run(900, seed=s) for s in range(5)])
-    below = compare(replace(PAPER, task="cheetah-run"), [run(1)])
+    cheetah = replace(PAPER, task="cheetah-run")
+    below = compare(cheetah, [run(1, paper=cheetah)])
     by_key = {s.key: s for s in algorithm_statuses([reproduced])}
     assert by_key["dreamer-v3"].status == "reproduced"
     assert by_key["iris"].status == "experimental"
     mixed = {s.key: s for s in algorithm_statuses([reproduced, below])}
     assert mixed["dreamer-v3"].status == "partial"
     only_below = {s.key: s for s in algorithm_statuses([below])}
-    assert only_below["dreamer-v3"].status == "experimental"
+    assert only_below["dreamer-v3"].status == "not reproduced"
+    unrun = compare(replace(PAPER, task="cheetah-run"), [])
+    only_unrun = {s.key: s for s in algorithm_statuses([unrun])}
+    assert only_unrun["dreamer-v3"].status == "not run"
+
+
+def test_every_family_with_a_paper_target_starts_as_not_run() -> None:
+    statuses = {s.key: s.status for s in algorithm_statuses()}
+    for key in ("planet", "iris", "diamond", "leworldmodel"):
+        assert statuses[key] == "not run", key
+    for key in ("genie", "dit", "jepa"):  # no paper result recorded
+        assert statuses[key] == "experimental", key
 
 
 # --- paper data -------------------------------------------------------------
@@ -170,7 +182,67 @@ def test_paper_protocol_comes_from_the_training_presets() -> None:
     }
     assert paper_protocol("dreamer-v3", "bsuite")["bsuite_settings"] == "all"
     with pytest.raises(KeyError):
-        paper_protocol("iris", "atari100k")
+        paper_protocol("genie", "atari100k")
+    with pytest.raises(KeyError):
+        paper_protocol("iris", "dmc-proprio")
+
+
+def test_iris_protocol_follows_the_paper() -> None:
+    # IRIS Tables 5-6 (600 epochs, 500 collecting, 200 steps each, horizon 20),
+    # Table 3 (16 tokens), Sec. 3.2 (100 final episodes), frameskip 4.
+    assert paper_protocol("iris", "atari100k") == {
+        "env_steps": 400_000,
+        "action_repeat": 4,
+        "repeat_action_probability": 0.0,
+        "total_epochs": 600,
+        "collection_epochs": 500,
+        "env_steps_per_epoch": 200,
+        "tokens_per_frame": 16,
+        "imagination_horizon": 20,
+        "eval_episodes": 100,
+    }
+
+
+def test_diamond_protocol_follows_the_paper() -> None:
+    # DIAMOND Table 3: 1000 epochs of 100 env steps and 400 training steps,
+    # batch 32, 3 Euler steps, horizon 15, frameskip 4, 30 no-ops, life loss.
+    assert paper_protocol("diamond", "atari100k") == {
+        "env_steps": 400_000,
+        "frameskip": 4,
+        "model_preset": "none",
+        "num_epochs": 1000,
+        "environment_steps_per_epoch": 100,
+        "training_steps_per_epoch": 400,
+        "batch_size": 32,
+        "num_sampling_steps": 3,
+        "imagination_horizon": 15,
+        "max_noop": 30,
+        "terminate_on_life_loss": True,
+    }
+
+
+def test_planet_protocol_is_the_papers_appendix() -> None:
+    cartpole = paper_protocol("planet", "dmc-visual", "cartpole-swingup")
+    assert cartpole["action_repeats"] == 8
+    assert paper_protocol("planet", "dmc-visual", "walker-walk")["action_repeats"] == 2
+    assert (cartpole["planning_horizon"], cartpole["num_candidates"]) == (12, 1000)
+    assert (cartpole["batch_size"], cartpole["chunk_length"]) == (50, 50)
+    assert cartpole["env_steps"] == 1_000_000
+    with pytest.raises(KeyError):
+        paper_protocol("planet", "dmc-visual", "hopper-hop")
+    with pytest.raises(KeyError):
+        paper_protocol("planet", "dmc-proprio", "cartpole-swingup")
+
+
+def test_planet_defaults_still_differ_from_the_paper() -> None:
+    # The protocol is written out because the defaults are not the paper's;
+    # when they are fixed, read the protocol from them as for IRIS.
+    from simulusion.training.tasks.planet import PlanetConfig
+
+    paper = paper_protocol("planet", "dmc-visual", "cartpole-swingup")
+    defaults = PlanetConfig()
+    assert defaults.planning_horizon != paper["planning_horizon"]
+    assert defaults.batch_size != paper["batch_size"]
 
 
 def test_paper_results_are_unique_and_cite_a_table() -> None:
@@ -197,7 +269,11 @@ def test_every_recorded_run_has_a_paper_result_and_a_commit() -> None:
 
 def test_recorded_dreamer_v3_statuses() -> None:
     # Pins the shipped table, so a changed rule or result shows up in review.
-    statuses = {(c.paper.benchmark, c.paper.task): c.status for c in comparisons()}
+    statuses = {
+        (c.paper.benchmark, c.paper.task): c.status
+        for c in comparisons()
+        if c.paper.algorithm == "dreamer-v3"
+    }
     assert statuses[("dmc-proprio", "cartpole-swingup")] == "partial"
     assert statuses[("atari100k", "boxing")] == "partial"
     assert statuses[("dmc-visual", "cartpole-swingup")] == "below paper"
@@ -280,6 +356,187 @@ def test_result_from_run_dir_refuses_an_unfinished_run(tmp_path: Path) -> None:
             benchmark="dmc-proprio",
             task="walker-walk",
         )
+
+
+def _write_epoch_run(
+    tmp_path: Path, model: str, metric: str, *, epochs: int, last: int
+) -> Path:
+    """A run directory laid out as the shared Trainer writes IRIS and DIAMOND."""
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "run.json").write_text(
+        json.dumps({"command": ["train"], "git": {"commit": "b" * 40}})
+    )
+    (run_dir / "run_config.yaml").write_text(
+        f"task: x\ntrainer:\n  max_steps: {epochs}\n  seed: 4\nmodel:\n{model}"
+        "eval_episodes: null\n"
+    )
+    (run_dir / "train_metrics.jsonl").write_text(
+        json.dumps({"loss": 1.0, "step": last})
+        + "\n"
+        + json.dumps({metric: 71.5, "step": last})
+        + "\n"
+        + json.dumps({"rollout/psnr": 20.0, "step": last})
+        + "\n"
+    )
+    return run_dir
+
+
+IRIS_MODEL = (
+    "  total_epochs: 600\n  collection_epochs: 500\n  env_steps_per_epoch: 200\n"
+    "  max_env_steps: 100000\n  action_repeat: 4\n"
+    "  repeat_action_probability: 0.0\n  tokens_per_frame: 16\n"
+    "  imagination_horizon: 20\n  eval_episodes: 100\n"
+)
+DIAMOND_MODEL = (
+    "  preset: null\n  frameskip: 4\n  num_epochs: 1000\n"
+    "  environment_steps_per_epoch: 100\n  training_steps_per_epoch: 400\n"
+    "  batch_size: 32\n  num_sampling_steps: 3\n  imagination_horizon: 15\n"
+    "  max_noop: 30\n  terminate_on_life_loss: true\n"
+)
+
+
+def test_an_iris_run_on_the_papers_protocol_has_no_deviation(tmp_path: Path) -> None:
+    run_dir = _write_epoch_run(
+        tmp_path, IRIS_MODEL, "eval/eval_mean_return", epochs=600, last=600
+    )
+    result = result_from_run_dir(
+        run_dir, algorithm="iris", benchmark="atari100k", task="boxing"
+    )
+    assert (result.score, result.seed, result.eval_episodes) == (71.5, 4, 100)
+    assert result.deviations(paper_protocol("iris", "atari100k")) == []
+
+
+def test_an_iris_run_records_the_epochs_it_was_given(tmp_path: Path) -> None:
+    # train(total_epochs=100) overrides the config's 600: the trainer's budget
+    # is what ran, and fewer collection epochs mean fewer frames.
+    run_dir = _write_epoch_run(
+        tmp_path, IRIS_MODEL, "eval/eval_mean_return", epochs=100, last=100
+    )
+    settings = result_from_run_dir(
+        run_dir, algorithm="iris", benchmark="atari100k", task="boxing"
+    ).settings
+    assert settings["total_epochs"] == 100
+    assert settings["env_steps"] == 100 * 200 * 4
+
+
+def test_a_diamond_run_on_the_papers_protocol_has_no_deviation(tmp_path: Path) -> None:
+    run_dir = _write_epoch_run(
+        tmp_path, DIAMOND_MODEL, "eval/eval_reward", epochs=1000, last=1000
+    )
+    result = result_from_run_dir(
+        run_dir, algorithm="diamond", benchmark="atari100k", task="boxing"
+    )
+    assert result.score == 71.5
+    assert result.deviations(paper_protocol("diamond", "atari100k")) == []
+
+
+def test_a_smaller_diamond_preset_is_a_deviation(tmp_path: Path) -> None:
+    model = DIAMOND_MODEL.replace("preset: null", "preset: small")
+    run_dir = _write_epoch_run(
+        tmp_path, model, "eval/eval_reward", epochs=1000, last=1000
+    )
+    result = result_from_run_dir(
+        run_dir, algorithm="diamond", benchmark="atari100k", task="boxing"
+    )
+    assert result.deviations(paper_protocol("diamond", "atari100k")) == [
+        "model_preset small (paper: none)"
+    ]
+
+
+def test_an_unfinished_epoch_run_is_refused(tmp_path: Path) -> None:
+    run_dir = _write_epoch_run(
+        tmp_path, IRIS_MODEL, "eval/eval_mean_return", epochs=600, last=300
+    )
+    with pytest.raises(ValueError, match="finished runs only"):
+        result_from_run_dir(
+            run_dir, algorithm="iris", benchmark="atari100k", task="boxing"
+        )
+
+
+@pytest.mark.parametrize(
+    ("algorithm", "reason"),
+    [("planet", "PlanetConfig defaults"), ("leworldmodel", "goal-reaching")],
+)
+def test_families_whose_runs_cannot_be_read_say_why(
+    tmp_path: Path, algorithm: str, reason: str
+) -> None:
+    with pytest.raises(ValueError, match=reason):
+        result_from_run_dir(tmp_path, algorithm=algorithm, benchmark="b", task="t")
+
+
+def test_every_shipped_result_file_is_well_formed() -> None:
+    # A contributed JSON must load as a RunResult, sit in its algorithm's
+    # folder under the name save_result gives it, and keep every setting its
+    # protocol names (a missing one would read as a deviation by accident).
+    from simulusion.benchmarks.reproductions import RESULTS_DIR
+
+    files = sorted(RESULTS_DIR.glob("*/*.json"))
+    assert files
+    for path in files:
+        result = RunResult.from_json(json.loads(path.read_text(encoding="utf-8")))
+        assert path.parent.name == result.algorithm, path
+        # The name save_result gives it.
+        assert path.name == f"{result.benchmark}__{result.task}__seed{result.seed}.json"
+        paper = next(p for p in PAPER_RESULTS if p.key == result.key)
+        assert set(paper.protocol()) <= set(result.settings), path
+
+
+def _submit(*args: str):
+    return CliRunner().invoke(cli.app, ["reproductions", "submit", *args])
+
+
+def test_cli_submit_writes_the_result_and_shows_its_status(tmp_path: Path) -> None:
+    run_dir = _write_epoch_run(
+        tmp_path, IRIS_MODEL, "eval/eval_mean_return", epochs=600, last=600
+    )
+    out = tmp_path / "results"
+    args = [str(run_dir), "--algorithm", "iris", "--benchmark", "atari100k"]
+    args += ["--task", "boxing", "--date", "2026-12-26", "--results-dir", str(out)]
+    result = _submit(*args)
+    assert result.exit_code == 0, result.output
+    assert "status with 1 recorded seed(s): partial (1 of the paper's 5 seeds)" in (
+        result.output
+    )
+    saved = json.loads((out / "iris" / "atari100k__boxing__seed4.json").read_text())
+    assert saved["score"] == 71.5 and saved["date"] == "2026-12-26"
+
+
+def test_cli_submit_dry_run_writes_nothing(tmp_path: Path) -> None:
+    run_dir = _write_epoch_run(
+        tmp_path, IRIS_MODEL, "eval/eval_mean_return", epochs=600, last=600
+    )
+    out = tmp_path / "results"
+    result = _submit(
+        str(run_dir), "--algorithm", "iris", "--benchmark", "atari100k",
+        "--task", "boxing", "--results-dir", str(out), "--dry-run",
+    )  # fmt: skip
+    assert result.exit_code == 0, result.output
+    assert "wrote" not in result.output and not out.exists()
+
+
+def test_cli_submit_refuses_an_unfinished_run(tmp_path: Path) -> None:
+    run_dir = _write_epoch_run(
+        tmp_path, IRIS_MODEL, "eval/eval_mean_return", epochs=600, last=10
+    )
+    result = _submit(
+        str(run_dir), "--algorithm", "iris", "--benchmark", "atari100k",
+        "--task", "boxing", "--results-dir", str(tmp_path / "r"),
+    )  # fmt: skip
+    assert result.exit_code != 0
+    assert "finished runs only" in result.output
+
+
+def test_cli_submit_refuses_a_task_with_no_paper_result(tmp_path: Path) -> None:
+    run_dir = _write_epoch_run(
+        tmp_path, IRIS_MODEL, "eval/eval_mean_return", epochs=600, last=600
+    )
+    result = _submit(
+        str(run_dir), "--algorithm", "iris", "--benchmark", "atari100k",
+        "--task", "alien", "--dry-run",
+    )  # fmt: skip
+    assert result.exit_code != 0
+    assert "no paper result" in result.output
 
 
 # --- rendering and CLI ------------------------------------------------------
