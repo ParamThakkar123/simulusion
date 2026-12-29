@@ -11,7 +11,10 @@ Two backends are supported:
   containing a ``pov`` RGB image; actions are a ``Dict`` space mixing binary
   keypresses with a continuous camera delta.
 * **MineDojo** (``minedojo``) -- built on the same Malmo foundation, with a
-  larger task suite and channels-first RGB observations.
+  larger task suite, channels-first RGB observations and a ``MultiDiscrete``
+  action space. :mod:`simulusion.envs.minedojo_env` is the dedicated adapter
+  (Simulusion's dict/one-hot contract, craft and place actions); this module's
+  MineDojo path keeps the HWC/``Discrete`` interface the IRIS trainer takes.
 
 Neither exposes what an image-based discrete-action agent such as IRIS or
 DreamerV2 needs, so :class:`MinecraftDiscreteEnv` adapts them:
@@ -154,6 +157,51 @@ def _extract_pov(observation: Any) -> NDArray[np.uint8]:
     return np.ascontiguousarray(array)
 
 
+# MineRL-style keys -> (MineDojo MultiDiscrete component, value). MineDojo's
+# agent action is MultiDiscrete([3, 3, 4, P, Y, 8, 244, 36]); see
+# simulusion.envs.minedojo_env for the full layout.
+_MINEDOJO_KEY_COMPONENTS: Mapping[str, tuple[int, int]] = {
+    "forward": (0, 1),
+    "back": (0, 2),
+    "left": (1, 1),
+    "right": (1, 2),
+    "jump": (2, 1),
+    "sneak": (2, 2),
+    "sprint": (2, 3),
+    "use": (5, 1),
+    "drop": (5, 2),
+    "attack": (5, 3),
+}
+
+
+def _is_minedojo_space(space: Any) -> bool:
+    nvec = getattr(space, "nvec", None)
+    return nvec is not None and len(nvec) == 8
+
+
+def _minedojo_vector(settings: Mapping[str, Any], space: Any) -> NDArray[np.int64]:
+    """Translate one MineRL-style action dict into MineDojo's native vector.
+
+    Camera deltas in degrees are rounded to MineDojo's camera bins, whose width
+    is ``360 / (bins - 1)`` (15 degrees at MineDojo's default).
+    """
+    nvec = np.asarray(space.nvec, dtype=np.int64)
+    vector = np.zeros(8, dtype=np.int64)
+    vector[3] = (nvec[3] - 1) // 2
+    vector[4] = (nvec[4] - 1) // 2
+    for key, value in settings.items():
+        if key == "camera":
+            pitch, yaw = (float(v) for v in value)
+            for component, delta in ((3, pitch), (4, yaw)):
+                interval = 360.0 / float(nvec[component] - 1)
+                shifted = vector[component] + int(round(delta / interval))
+                vector[component] = int(np.clip(shifted, 0, nvec[component] - 1))
+        elif key in _MINEDOJO_KEY_COMPONENTS and value:
+            component, code = _MINEDOJO_KEY_COMPONENTS[key]
+            vector[component] = code
+    return vector
+
+
 class MinecraftDiscreteEnv(gym.Env):
     """Discrete-action, image-observation view of a MineRL or MineDojo task.
 
@@ -216,6 +264,9 @@ class MinecraftDiscreteEnv(gym.Env):
             return legacy_gym.make(self.env_id, **env_kwargs)
         if self.backend == "minedojo":
             minedojo = _require_package(_MINEDOJO_PACKAGE, "minedojo")
+            # minedojo.make requires image_size; 64x64 matches what the image
+            # agents train on.
+            env_kwargs.setdefault("image_size", (64, 64))
             return minedojo.make(task_id=self.env_id, **env_kwargs)
         raise ValueError(
             f"Unknown Minecraft backend {self.backend!r}; expected 'minerl' or "
@@ -273,6 +324,8 @@ class MinecraftDiscreteEnv(gym.Env):
 
         native = self._noop_action()
         _name, settings = self._action_set[index]
+        if _is_minedojo_space(self.env.action_space):
+            return _minedojo_vector(settings, self.env.action_space)
         if not isinstance(native, dict):
             # A backend that already uses a flat discrete space: pass through.
             return index

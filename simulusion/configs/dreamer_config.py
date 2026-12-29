@@ -102,6 +102,21 @@ class DreamerConfig(SerializableConfigMixin):
     # but can clutter logs; enable suppression by default.
     brax_suppress_warp_warnings: bool = True
 
+    # MineDojo options. `env` is the task id (e.g. "harvest_milk"); the default
+    # discrete action set covers movement, camera, attack and use, and
+    # minedojo_craft_items adds one craft action per listed item.
+    minedojo_craft_items: Any = ()
+    minedojo_render_size: Any = None
+
+    # Godot RL Agents options. `env` is the exported game binary, or "editor"
+    # to connect to the Godot editor's Play button. The evaluation environment
+    # launches its own game on godot_port + 1.
+    godot_port: int = 11008
+    godot_agent_index: int = 0
+    godot_speedup: Any = None
+    godot_show_window: bool = False
+    godot_include_state: bool = True
+
     # Unity ML-Agents options.
     unity_file_name: Any = None
     unity_behavior_name: Any = None

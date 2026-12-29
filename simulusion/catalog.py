@@ -275,6 +275,25 @@ ENV_BACKENDS: dict[str, dict[str, Any]] = {
             "Craftax-Symbolic-v1",
         ],
     },
+    "minedojo": {
+        "label": "MineDojo",
+        "description": "MineDojo Minecraft tasks: programmatic, creative and playthrough",
+        "environments": [
+            "harvest_milk",
+            "harvest_wool_with_shears_and_sheep",
+            "harvest_1_log",
+            "combat_spider_plains_diamond_armors_diamond_sword_shield",
+            "techtree_from_barehand_to_wooden_pickaxe",
+            "techtree_from_barehand_to_stone_pickaxe",
+            "survival",
+            "playthrough",
+        ],
+    },
+    "godot": {
+        "label": "Godot RL Agents",
+        "description": "Godot engine games exported with the Godot RL Agents plugin",
+        "environments": ["editor"],
+    },
     "minecraft": {
         "label": "Minecraft Diamond",
         "description": "DreamerV3's Minecraft Diamond task on MineRL 0.4.4",
