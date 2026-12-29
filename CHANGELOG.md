@@ -56,6 +56,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   each old docs page now redirects to the same page there instead of serving
   an out-of-date copy.
 
+### Changed
+- `CITATION.cff` names the release (`version`, `date-released`) and the PyPI
+  package, and lists DreamerV3 and LeWorldModel. The release workflow updates
+  the version and date with `simulusion/_version.py`, and a test keeps the two
+  in step.
+
 ### Fixed
 - `create_model("genie-small")` built a 249M-parameter Genie, larger than
   `create_model("genie")` (147M), and `create_genie_small()` built a third,
