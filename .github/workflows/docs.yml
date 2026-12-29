@@ -1,5 +1,7 @@
 name: Docs
-# Requires GitHub Pages to serve from the `gh-pages` branch (root).
+# Builds the Sphinx docs as a check. On main, gh-pages gets a redirect per page to
+# https://www.simulusion.co/docs, where the docs now live. Requires GitHub Pages
+# to serve from the `gh-pages` branch (root).
 
 on:
   push:
@@ -131,11 +133,17 @@ jobs:
           name: docs-html
           path: docs/build/html
 
+      # The docs live at https://www.simulusion.co/docs. GitHub Pages serves
+      # only a redirect from each old page to the same page there.
+      - name: Replace each page with a redirect to simulusion.co
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python3 .github/scripts/docs_redirects.py docs/build/html docs/build/redirects
+
       - name: Deploy to GitHub Pages branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: docs/build/html
+          folder: docs/build/redirects
           branch: gh-pages
           clean-exclude: pr-preview/
           force: false

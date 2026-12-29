@@ -10,7 +10,7 @@
     <a href="https://pypi.org/project/simulusion/"><img alt="PyPI version" src="https://badge.fury.io/py/simulusion.svg"></a>
     <a href="https://pypi.org/project/simulusion/"><img alt="PyPI downloads" src="https://img.shields.io/pypi/dm/simulusion.svg"></a>
     <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-    <a href="https://paramthakkar123.github.io/simulusion/"><img alt="Documentation" src="https://img.shields.io/badge/docs-link-blue.svg"></a>
+    <a href="https://www.simulusion.co/docs"><img alt="Documentation" src="https://img.shields.io/badge/docs-link-blue.svg"></a>
     <a href="https://github.com/paramthakkar123/simulusion/actions/workflows/test.yml"><img alt="CI" src="https://github.com/paramthakkar123/simulusion/actions/workflows/test.yml/badge.svg"></a>
   </p>
   <p><strong>Modular PyTorch library for world models — many algorithms, one consistent API.</strong></p>
@@ -30,29 +30,29 @@ joint-state run follows the paper's protocol for its task.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_dream.gif" alt="Dreamer" width="100%"></a><br><b>Dreamer</b>: the real environment (left) beside the world model imagining it open loop (right).</td>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-diamond"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/diamond_dream.gif" alt="DIAMOND" width="100%"></a><br><b>DIAMOND</b>: Breakout in the emulator beside a diffusion model generating every frame itself.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#dreamer"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_dream.gif" alt="Dreamer" width="100%"></a><br><b>Dreamer</b>: the real environment (left) beside the world model imagining it open loop (right).</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#diamond"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/diamond_dream.gif" alt="DIAMOND" width="100%"></a><br><b>DIAMOND</b>: Breakout in the emulator beside a diffusion model generating every frame itself.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_dream.gif" alt="DreamerV3 from pixels" width="100%"></a><br><b>DreamerV3</b> from pixels: its world model tracks the cart and pole through 45 imagined steps.</td>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_proprio_policy.gif" alt="DreamerV3 from joint states" width="100%"></a><br><b>DreamerV3</b> from joint states, trained with the paper's protocol: swing-up return 866 of about 880.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#dreamerv3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_dream.gif" alt="DreamerV3 from pixels" width="100%"></a><br><b>DreamerV3</b> from pixels: its world model tracks the cart and pole through 45 imagined steps.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#dreamerv3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_proprio_policy.gif" alt="DreamerV3 from joint states" width="100%"></a><br><b>DreamerV3</b> from joint states, trained with the paper's protocol: swing-up return 866 of about 880.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_dream.gif" alt="DreamerV3 imagining Boxing" width="100%"></a><br><b>DreamerV3</b> on Atari100k Boxing: the real game beside the world model imagining it from the policy's actions.</td>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dreamer-v3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_policy.gif" alt="DreamerV3 playing Boxing" width="100%"></a><br><b>DreamerV3</b> playing a full round of Boxing after 400K frames: it wins by 84 points (the published paper reports 82).</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#dreamerv3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_dream.gif" alt="DreamerV3 imagining Boxing" width="100%"></a><br><b>DreamerV3</b> on Atari100k Boxing: the real game beside the world model imagining it from the policy's actions.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#dreamerv3"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dreamer_v3_boxing_policy.gif" alt="DreamerV3 playing Boxing" width="100%"></a><br><b>DreamerV3</b> playing a full round of Boxing after 400K frames: it wins by 84 points (the published paper reports 82).</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-genie"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/genie_replay.gif" alt="Genie" width="100%"></a><br><b>Genie</b>: a real Sonic clip beside Genie regenerating it from the first frame, with actions it learned from unlabelled video.</td>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-iris"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/iris_dream.gif" alt="IRIS" width="100%"></a><br><b>IRIS</b>: a policy boxing inside a Transformer world model made of discrete tokens.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#genie"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/genie_replay.gif" alt="Genie" width="100%"></a><br><b>Genie</b>: a real Sonic clip beside Genie regenerating it from the first frame, with actions it learned from unlabelled video.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#iris"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/iris_dream.gif" alt="IRIS" width="100%"></a><br><b>IRIS</b>: a policy boxing inside a Transformer world model made of discrete tokens.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-planet"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/planet_dream.gif" alt="PlaNet" width="100%"></a><br><b>PlaNet</b>: a latent model predicting the future while a CEM planner searches inside it.</td>
-<td width="50%" valign="top"><a href="https://paramthakkar123.github.io/simulusion/gallery.html#gallery-dit"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dit_samples.png" alt="DiT" width="100%"></a><br><b>DiT</b>: CIFAR-10 samples from a class-conditional Diffusion Transformer, one row per class.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#planet"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/planet_dream.gif" alt="PlaNet" width="100%"></a><br><b>PlaNet</b>: a latent model predicting the future while a CEM planner searches inside it.</td>
+<td width="50%" valign="top"><a href="https://www.simulusion.co/docs/gallery#dit"><img src="https://raw.githubusercontent.com/ParamThakkar123/simulusion/main/docs/source/_static/gallery/dit_samples.png" alt="DiT" width="100%"></a><br><b>DiT</b>: CIFAR-10 samples from a class-conditional Diffusion Transformer, one row per class.</td>
 </tr>
 </table>
 
 More clips, learning curves and the commands to reproduce each one are in the
-[gallery](https://paramthakkar123.github.io/simulusion/gallery.html); the scripts live in [`demos/`](demos/).
+[gallery](https://www.simulusion.co/docs/gallery); the scripts live in [`demos/`](demos/).
 The trained Dreamer, DreamerV2, PlaNet, IRIS, DiT and I-JEPA checkpoints are on
 the Hugging Face Hub in the
 [Simulusion demo models](https://huggingface.co/collections/simillusion/simulusion-demo-models-6ae0419992e0177bc1695362)
@@ -155,8 +155,8 @@ simulusion datasets import lerobot datasets/pusht data/pusht
 simulusion train --config dreamer-wm data.path=data/pusht
 ```
 
-See the [trainer guide](https://paramthakkar123.github.io/simulusion/trainer_guide.html)
-and the [data guide](https://paramthakkar123.github.io/simulusion/episodes_guide.html).
+See the [trainer guide](https://www.simulusion.co/docs/trainer-guide)
+and the [data guide](https://www.simulusion.co/docs/episodes-and-datasets).
 
 ### Watch it train
 
@@ -276,10 +276,10 @@ are the same model.
 
 ## Documentation
 
-- [Full Documentation](https://paramthakkar123.github.io/simulusion/)
-- [Installation Guide](https://paramthakkar123.github.io/simulusion/installation.html)
-- [Training Guide](https://paramthakkar123.github.io/simulusion/training_guide.html)
-- [API Reference](https://paramthakkar123.github.io/simulusion/api_reference.html)
+- [Full Documentation](https://www.simulusion.co/docs)
+- [Installation Guide](https://www.simulusion.co/docs/installation)
+- [Training Guide](https://www.simulusion.co/docs/training)
+- [API Reference](https://www.simulusion.co/docs/api-reference)
 
 ## Community
 
@@ -290,7 +290,7 @@ are the same model.
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 
 > Simulusion follows [semantic versioning](https://semver.org/) as of 1.0.0. The
-> public API — everything listed in the [Public API reference](https://paramthakkar123.github.io/simulusion/public_api.html)
+> public API — everything listed in the [Public API reference](https://www.simulusion.co/docs/public-api)
 > and re-exported from the top-level `simulusion` namespace — will not break within
 > the 1.x line; anything removed gets a deprecation warning for at least one
 > minor release first. Submodule internals not listed there may still change.

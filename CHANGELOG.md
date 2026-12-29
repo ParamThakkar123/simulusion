@@ -46,6 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the first match of each key, so a top-level setting (IRIS's and DIAMOND's
   `eval_episodes`) is read too.
 
+### Changed
+- The docs links in the README, `demos/README.md`, `CITATION.cff` and the
+  package metadata point at https://www.simulusion.co/docs. On GitHub Pages,
+  each old docs page now redirects to the same page there instead of serving
+  an out-of-date copy.
+
 ### Fixed
 - `create_model("genie-small")` built a 249M-parameter Genie, larger than
   `create_model("genie")` (147M), and `create_genie_small()` built a third,
