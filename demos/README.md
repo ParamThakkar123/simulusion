@@ -3,7 +3,7 @@
 One script per model. Each trains the model from scratch on a single GPU, most
 in one to two hours, and then records what it learned as video, images and a learning
 curve. The results are shown in the
-[documentation gallery](https://paramthakkar123.github.io/simulusion/gallery.html).
+[documentation gallery](https://www.simulusion.co/docs/gallery).
 
 | Model | Script | Environment / data | Default budget | Records |
 |---|---|---|---|---|

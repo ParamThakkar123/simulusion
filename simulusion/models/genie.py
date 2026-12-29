@@ -699,28 +699,20 @@ def create_genie_small(
     action_pooling: Literal["mean", "windowed_attention"] = "mean",
     window_attention_heads: int = 1,
 ) -> Genie:
-    """Create a smaller Genie model for development/testing."""
-    return Genie(
-        num_frames=num_frames,
-        image_size=image_size,
-        tokenizer_vocab_size=1024,
-        tokenizer_embedding_dim=32,
-        tokenizer_encoder_dim=256,
-        tokenizer_decoder_dim=512,
-        action_vocab_size=8,
-        action_embedding_dim=32,
-        action_encoder_dim=512,
-        action_decoder_dim=512,
-        dynamics_dim=512,
-        dynamics_depth=8,
-        dynamics_num_heads=8,
-        encoder_depth=4,
-        decoder_depth=8,
-        latent_action_depth=8,
-        use_bfloat16=use_bfloat16,
-        action_pooling=action_pooling,
-        window_attention_heads=window_attention_heads,
+    """Create a smaller Genie model for development/testing.
+
+    Built from :class:`GenieSmallConfig`, so it matches
+    ``create_model("genie-small")``.
+    """
+    kwargs = genie_kwargs_from_config(
+        GenieSmallConfig(
+            num_frames=num_frames,
+            image_size=image_size,
+            action_pooling=action_pooling,
+            window_attention_heads=window_attention_heads,
+        )
     )
+    return Genie(**kwargs, use_bfloat16=use_bfloat16)
 
 
 def create_genie_large(

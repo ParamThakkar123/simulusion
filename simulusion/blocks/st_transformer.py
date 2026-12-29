@@ -461,7 +461,9 @@ class STTransformer(ExportableAgentMixin, nn.Module):
         self.num_patches_per_frame = num_patches_per_frame
         self.gradient_checkpointing = gradient_checkpointing
 
-        dpr = torch.linspace(0, drop_path_rate, depth).tolist()
+        # On the CPU explicitly, so the model can be built under
+        # ``torch.device("meta")`` (to count parameters without memory).
+        dpr = torch.linspace(0, drop_path_rate, depth, device="cpu").tolist()
 
         self.blocks = nn.ModuleList(
             [

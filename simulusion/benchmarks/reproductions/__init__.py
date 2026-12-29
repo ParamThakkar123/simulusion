@@ -1,11 +1,17 @@
-"""Reproductions: the paper's score next to Simulusion's, with an honest status.
+r"""Reproductions: the paper's score next to Simulusion's, with an honest status.
 
 Each paper result (:data:`PAPER_RESULTS`) is compared with the runs recorded
 under ``results/``; :func:`compare` turns them into a status of *reproduced*,
-*partial*, *below paper* or *not run* by fixed rules, so no row can claim more
-than its runs show. ``simulusion reproductions`` prints the table.
+*partial*, *below paper*, *not comparable* or *not run* by fixed rules, so no
+row can claim more than its runs show. ``simulusion reproductions`` prints the
+table.
 
-Recording a finished run::
+Recording a finished DreamerV3, IRIS or DIAMOND run, from the shell::
+
+    simulusion reproductions submit runs/dreamer_v3_walker \
+        --algorithm dreamer-v3 --benchmark dmc-proprio --task walker-walk
+
+or from Python::
 
     from simulusion.benchmarks.reproductions import result_from_run_dir, save_result
 

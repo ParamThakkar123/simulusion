@@ -711,7 +711,16 @@ def models_list() -> None:
             click.echo(f"- {name}")
 
 
-@app.command("reproductions")
+def _echo_utf8(text: str) -> None:
+    if sys.stdout.isatty():
+        click.echo(text, nl=False)
+    else:
+        # Piped or redirected: write UTF-8, not the locale's encoding (cp1252
+        # on Windows), so a saved report keeps its "±" and "—" intact.
+        click.echo(text.encode("utf-8"), nl=False)
+
+
+@app.group("reproductions", invoke_without_command=True)
 @click.option(
     "--format",
     "fmt",
@@ -725,20 +734,122 @@ def models_list() -> None:
     default=None,
     help="Show one model family, e.g. dreamer-v3.",
 )
-def reproductions(fmt: str, algorithm: str | None) -> None:
-    """Compare recorded runs with the papers' numbers, with a computed status."""
+@click.pass_context
+def reproductions(ctx: click.Context, fmt: str, algorithm: str | None) -> None:
+    """Compare recorded runs with the papers' numbers, with a computed status.
+
+    `simulusion reproductions submit RUN_DIR ...` records a finished run.
+    """
+    if ctx.invoked_subcommand is not None:
+        return
     from simulusion.benchmarks.reproductions import render
 
     try:
         report = render(fmt, algorithm)
     except KeyError as exc:
         raise click.BadParameter(str(exc.args[0]), param_hint="--algorithm") from exc
-    if sys.stdout.isatty():
-        click.echo(report, nl=False)
-    else:
-        # Piped or redirected: write UTF-8, not the locale's encoding (cp1252
-        # on Windows), so a saved report keeps its "±" and "—" intact.
-        click.echo(report.encode("utf-8"), nl=False)
+    _echo_utf8(report)
+
+
+@reproductions.command("submit")
+@click.argument(
+    "run_dir", type=click.Path(exists=True, file_okay=False, path_type=Path)
+)
+@click.option("--algorithm", required=True, help="Model family, e.g. dreamer-v3.")
+@click.option("--benchmark", required=True, help="Benchmark, e.g. dmc-proprio.")
+@click.option("--task", required=True, help="Task, e.g. walker-walk.")
+@click.option("--metric", default="return", show_default=True)
+@click.option(
+    "--score",
+    type=float,
+    default=None,
+    help="The final score, when it is not in the run's metrics (BSuite).",
+)
+@click.option(
+    "--deviation",
+    "deviations",
+    multiple=True,
+    help="A departure from the paper the settings cannot show; repeatable.",
+)
+@click.option("--eval-episodes", type=int, default=None)
+@click.option("--date", default=None, help="Day training finished (default: today).")
+@click.option("--notes", default="")
+@click.option(
+    "--results-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Where to write the JSON (default: the library's own results).",
+)
+@click.option("--dry-run", is_flag=True, help="Print the result; write nothing.")
+def reproductions_submit(
+    run_dir: Path,
+    algorithm: str,
+    benchmark: str,
+    task: str,
+    metric: str,
+    score: float | None,
+    deviations: tuple[str, ...],
+    eval_episodes: int | None,
+    date: str | None,
+    notes: str,
+    results_dir: Path | None,
+    dry_run: bool,
+) -> None:
+    """Record the finished run in RUN_DIR next to its paper result.
+
+    Reads its settings, seed, commit and final evaluation from the files the
+    trainer wrote, prints the result and the status the table would compute
+    with it, and writes it as `<results>/<algorithm>/<file>.json`. Open a pull
+    request with that file to add the run to the published table.
+    """
+    import datetime
+    import json as _json
+
+    from simulusion.benchmarks.reproductions import (
+        PAPER_RESULTS,
+        RESULTS_DIR,
+        compare,
+        load_results,
+        result_from_run_dir,
+        save_result,
+    )
+
+    try:
+        result = result_from_run_dir(
+            run_dir,
+            algorithm=algorithm,
+            benchmark=benchmark,
+            task=task,
+            metric=metric,
+            score=score,
+            known_deviations=deviations,
+            eval_episodes=eval_episodes,
+            date=date or datetime.date.today().isoformat(),
+            notes=notes,
+        )
+    except (KeyError, ValueError, FileNotFoundError) as exc:
+        raise click.ClickException(str(exc.args[0] if exc.args else exc)) from exc
+    paper = next((p for p in PAPER_RESULTS if p.key == result.key), None)
+    if paper is None:
+        raise click.ClickException(
+            f"no paper result for {algorithm} / {benchmark} / {task} / {metric}; "
+            "see `simulusion reproductions --algorithm " + algorithm + "`"
+        )
+    root = results_dir or RESULTS_DIR
+    others = [
+        r for r in load_results(root) if r.key == result.key and r.seed != result.seed
+    ]
+    verdict = compare(paper, [*others, result])
+    text = _json.dumps(result.to_json(), indent=2) + "\n"
+    for deviation in result.deviations(paper.protocol()):
+        text += f"deviation: {deviation}\n"
+    text += (
+        f"status with {len(others) + 1} recorded seed(s): {verdict.status}"
+        f" ({'; '.join(verdict.reasons)})\n"
+    )
+    if not dry_run:
+        text += f"wrote {save_result(result, root)}\n"
+    _echo_utf8(text)
 
 
 @app.command("sync")

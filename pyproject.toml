@@ -46,7 +46,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/paramthakkar123/simulusion"
-Documentation = "https://paramthakkar123.github.io/simulusion/"
+Documentation = "https://www.simulusion.co/docs"
 Issues = "https://github.com/paramthakkar123/simulusion/issues"
 Changelog = "https://github.com/paramthakkar123/simulusion/releases"
 
