@@ -4,14 +4,19 @@ Every number here is copied from a table of the cited paper, and each
 :class:`PaperResult` names that table in ``source``, so a reader can check it.
 Nothing is read off a plot.
 
-The protocol a run must follow to count as a reproduction is not repeated
-here: it comes from the benchmark presets the training code itself uses
-(:mod:`simulusion.configs.dreamer_v3_benchmarks` for DreamerV3), so the table
-and the trainer can never disagree about what "the paper's protocol" means.
+The protocol a run must follow to count as a reproduction is read from the
+code wherever the code follows the paper: the benchmark presets for DreamerV3
+(:mod:`simulusion.configs.dreamer_v3_benchmarks`), and the config defaults
+for IRIS, DIAMOND and LeWM, whose values ``tests/benchmarks/
+test_reproductions.py`` pins to the papers' tables. Then the table and the
+trainer cannot disagree about what "the paper's protocol" means. PlaNet is the exception: its defaults do not follow its paper, so its
+protocol is the paper's Appendix A, written in the config's field names, and
+a run on the defaults shows every difference as a deviation.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -153,7 +158,7 @@ class PaperResult:
 
     def protocol(self) -> dict[str, Any]:
         """The settings a run must use to follow the paper's protocol."""
-        return paper_protocol(self.algorithm, self.benchmark)
+        return paper_protocol(self.algorithm, self.benchmark, self.task)
 
 
 # DreamerV3: the published version (arXiv v2, April 2024), whose Table 2 the
@@ -173,6 +178,22 @@ PAPER_RESULTS: tuple[PaperResult, ...] = (
         score=852,
         seeds=5,
         source=f"{_V3}, Table 11",
+    ),
+    *(
+        PaperResult(
+            "dreamer-v3",
+            "dmc-proprio",
+            task,
+            "return",
+            score=score,
+            seeds=5,
+            source=f"{_V3}, Table 11",
+        )
+        for task, score in (
+            ("walker-walk", 936),
+            ("cheetah-run", 614),
+            ("reacher-easy", 954),
+        )
     ),
     PaperResult(
         "dreamer-v3",
@@ -254,6 +275,64 @@ PAPER_RESULTS: tuple[PaperResult, ...] = (
         source=f"{_V3}, Table 13",
         note="The paper averages over every setting of the environment.",
     ),
+    # PlaNet: final performance after 1,000 episodes (1M environment steps)
+    # from 64x64 pixels, mean over 5 seeds and 10 trajectories each.
+    *(
+        PaperResult(
+            "planet",
+            "dmc-visual",
+            task,
+            "return",
+            score=score,
+            seeds=5,
+            source="PlaNet arXiv:1811.04551v5, Table 1",
+        )
+        for task, score in (
+            ("cartpole-swingup", 821),
+            ("reacher-easy", 832),
+            ("cheetah-run", 662),
+            ("finger-spin", 700),
+            ("cup-catch", 930),
+            ("walker-walk", 951),
+        )
+    ),
+    # IRIS and DIAMOND: Atari100k, mean over 5 seeds; IRIS averages 100
+    # episodes collected at the end of training (Sec. 3.2). Random scores are
+    # the same table's.
+    *(
+        PaperResult(
+            "iris",
+            "atari100k",
+            game,
+            "return",
+            score=score,
+            seeds=5,
+            random=random,
+            source="IRIS arXiv:2209.00588v2, Table 1",
+        )
+        for game, score, random in (
+            ("boxing", 70.1, 0.1),
+            ("pong", 14.6, -20.7),
+            ("breakout", 83.7, 1.7),
+        )
+    ),
+    *(
+        PaperResult(
+            "diamond",
+            "atari100k",
+            game,
+            "return",
+            score=score,
+            seeds=5,
+            random=random,
+            source="DIAMOND arXiv:2405.12399v2, Table 1",
+        )
+        for game, score, random in (
+            ("boxing", 86.9, 0.1),
+            ("pong", 20.4, -20.7),
+            ("breakout", 132.5, 1.7),
+        )
+    ),
     PaperResult(
         "leworldmodel",
         "pusht",
@@ -274,18 +353,32 @@ PAPER_RESULTS: tuple[PaperResult, ...] = (
 )
 
 
-def paper_protocol(algorithm: str, benchmark: str) -> dict[str, Any]:
+def paper_protocol(
+    algorithm: str, benchmark: str, task: str | None = None
+) -> dict[str, Any]:
     """The settings ``algorithm``'s paper used on ``benchmark``.
 
-    Read from the presets the training code uses, so it cannot drift from
-    them. Keys: ``env_steps``, ``action_repeat``, ``env_instances``, every
-    config field the preset fixes (``replay_ratio``, ``model_size``), and for
-    BSuite ``bsuite_settings="all"`` (the score covers every setting).
+    Each key is a setting a recorded run names in its ``settings``, so a run
+    that differs on one shows the difference as a deviation. ``env_steps`` is
+    the budget in environment frames, action repeat included, for every
+    family. ``task`` matters only where the paper varies a setting per task
+    (PlaNet's action repeat).
+
+    Raises:
+        KeyError: The family has no recorded protocol, or none on ``benchmark``.
     """
-    if algorithm == "leworldmodel":
-        return _lewm_protocol(benchmark)
-    if algorithm != "dreamer-v3":
+    if algorithm not in _PROTOCOLS:
         raise KeyError(f"no paper protocol recorded for {algorithm!r}")
+    return _PROTOCOLS[algorithm](benchmark, task)
+
+
+def _dreamer_v3_protocol(benchmark: str, task: str | None) -> dict[str, Any]:
+    """DreamerV3's Table 2, from the presets the training code uses.
+
+    Keys: ``env_steps``, ``action_repeat``, ``env_instances``, every config
+    field the preset fixes (``replay_ratio``, ``model_size``), and for BSuite
+    ``bsuite_settings="all"`` (the score covers every setting).
+    """
     from simulusion.configs.dreamer_v3_benchmarks import BENCHMARKS
 
     spec = BENCHMARKS[benchmark]
@@ -310,7 +403,109 @@ _LEWM_DATASETS = {
 }
 
 
-def _lewm_protocol(benchmark: str) -> dict[str, Any]:
+#: PlaNet's action repeat per domain (App. A); every other setting is shared.
+_PLANET_ACTION_REPEAT = {
+    "cartpole": 8,
+    "reacher": 4,
+    "cheetah": 4,
+    "finger": 2,
+    "cup": 4,
+    "walker": 2,
+}
+
+
+def _planet_protocol(benchmark: str, task: str | None) -> dict[str, Any]:
+    """PlaNet's Appendix A, in :class:`PlanetConfig`'s field names.
+
+    Written out rather than read from the config: the library's defaults
+    differ from the paper (planning horizon 20, batch 32, one warm-up episode,
+    learning rate 3e-4 with a step schedule, a replay of 100 episodes), and
+    the settings with no config field (learning rate, exploration noise,
+    collect interval, free nats) are listed too, so a run that cannot set
+    them shows them as deviations instead of passing silently. 1,000 episodes
+    of 1,000 steps make the 1M ``env_steps`` (Table 1).
+    """
+    if benchmark != "dmc-visual":
+        raise KeyError(f"no PlaNet protocol for {benchmark!r}")
+    domain = (task or "").split("-")[0]
+    if domain not in _PLANET_ACTION_REPEAT:
+        raise KeyError(f"PlaNet's paper has no task {task!r}")
+    return {
+        "env_steps": 1_000_000,
+        "action_repeats": _PLANET_ACTION_REPEAT[domain],
+        "bit_depth": 5,
+        "state_size": 200,
+        "latent_size": 30,
+        "planning_horizon": 12,
+        "num_iterations": 10,
+        "num_candidates": 1000,
+        "top_candidates": 100,
+        "warmup_episodes": 5,
+        "batch_size": 50,
+        "chunk_length": 50,
+        "learning_rate": 1e-3,
+        "free_nats": 3.0,
+        "exploration_noise": 0.3,
+        "collect_interval": 100,
+    }
+
+
+def _atari100k(benchmark: str, family: str) -> None:
+    if benchmark != "atari100k":
+        raise KeyError(f"no {family} protocol for {benchmark!r}")
+
+
+def _iris_protocol(benchmark: str, task: str | None) -> dict[str, Any]:
+    """IRIS's Appendix A, from the :class:`IRISConfig` defaults.
+
+    Tables 5-6; ``test_reproductions.py`` pins each value. 500 collection
+    epochs of 200 agent steps at frameskip 4 make the 400K frames; the score
+    is the mean over 100 episodes at the end of training (Sec. 3.2).
+    """
+    from simulusion.configs.iris_config import IRISConfig
+
+    _atari100k(benchmark, "IRIS")
+    c = IRISConfig()
+    return {
+        "env_steps": c.max_env_steps * c.action_repeat,
+        "action_repeat": c.action_repeat,
+        "repeat_action_probability": c.repeat_action_probability,
+        "total_epochs": c.total_epochs,
+        "collection_epochs": c.collection_epochs,
+        "env_steps_per_epoch": c.env_steps_per_epoch,
+        "tokens_per_frame": c.tokens_per_frame,
+        "imagination_horizon": c.imagination_horizon,
+        "eval_episodes": c.eval_episodes,
+    }
+
+
+def _diamond_protocol(benchmark: str, task: str | None) -> dict[str, Any]:
+    """DIAMOND's Tables 2-3, from the :class:`DiamondConfig` defaults.
+
+    ``test_reproductions.py`` pins each value to the paper. 1,000 epochs of
+    100 agent steps at frameskip 4 make the 400K frames. ``model_preset`` is
+    ``"none"`` when no hardware preset (``"small"``, ...) shrinks the network.
+    """
+    from simulusion.configs.diamond_config import DiamondConfig
+
+    _atari100k(benchmark, "DIAMOND")
+    c = DiamondConfig()
+    return {
+        "env_steps": c.num_epochs * c.environment_steps_per_epoch * c.frameskip,
+        "frameskip": c.frameskip,
+        "model_preset": c.preset or "none",
+        "num_epochs": c.num_epochs,
+        "environment_steps_per_epoch": c.environment_steps_per_epoch,
+        "training_steps_per_epoch": c.training_steps_per_epoch,
+        "batch_size": c.batch_size,
+        "num_sampling_steps": c.num_sampling_steps,
+        "imagination_horizon": c.imagination_horizon,
+        "max_noop": c.max_noop,
+        "terminate_on_life_loss": c.terminate_on_life_loss,
+    }
+
+
+def _lewm_protocol(benchmark: str, task: str | None = None) -> dict[str, Any]:
     """LeWM's training and planning settings, from the defaults the code uses.
 
     ``LeWMConfig`` and the task's data defaults give training (App. D, E);
@@ -343,3 +538,13 @@ def _lewm_protocol(benchmark: str) -> dict[str, Any]:
         "budget": setup.budget,
         "trials": setup.trials,
     }
+
+
+#: Each family's protocol, by algorithm key: ``(benchmark, task) -> settings``.
+_PROTOCOLS: dict[str, Callable[[str, str | None], dict[str, Any]]] = {
+    "planet": _planet_protocol,
+    "dreamer-v3": _dreamer_v3_protocol,
+    "iris": _iris_protocol,
+    "diamond": _diamond_protocol,
+    "leworldmodel": _lewm_protocol,
+}
