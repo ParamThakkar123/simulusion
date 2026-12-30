@@ -477,6 +477,44 @@ def create_model(model: str, config: Any | None = None, **overrides: Any) -> Any
     return _call_with_supported_kwargs(factory, kwargs)
 
 
+# Registry names whose entry is a factory function: the class that holds
+# from_pretrained.
+_PRETRAINED_CLASSES = {
+    "dit": "simulusion.models.diffusion.DiT:DiT",
+    "genie": "simulusion.models.genie:Genie",
+    "genie-small": "simulusion.models.genie:Genie",
+    "genie-large": "simulusion.models.genie:Genie",
+    "modular-rssm": "simulusion.models.modular_rssm:ModularRSSM",
+}
+
+
+def from_pretrained(
+    model: str, pretrained_model_name_or_path: Any, **kwargs: Any
+) -> Any:
+    """Load trained weights for a model by its registry name.
+
+    ``pretrained_model_name_or_path`` is a checkpoint file, a directory, or a
+    Hugging Face Hub repo id (``owner/name``, needs ``huggingface_hub``).
+    ``kwargs`` go to the model's own ``from_pretrained``: ``revision``,
+    ``checkpoint_filename``, config overrides, and what the model needs
+    besides weights (``env`` for ``planet``).
+
+    Examples:
+        >>> dit = from_pretrained("dit", "simillusion/dit-s4-cifar10")
+        >>> jepa = from_pretrained("jepa", "simillusion/ijepa-vit-tiny-cifar10")
+
+    The agents (``dreamer``, ``iris``, ``diamond``) build their environment
+    too. For the world model alone, with no environment, use
+    :func:`simulusion.load_world_model`, which takes the same paths and ids.
+    """
+    spec = get_model_spec(model)
+    target = _load_object(_PRETRAINED_CLASSES.get(spec.name, spec.import_path))
+    loader = getattr(target, "from_pretrained", None)
+    if loader is None:
+        raise NotImplementedError(f"{spec.name!r} has no from_pretrained.")
+    return loader(pretrained_model_name_or_path, **kwargs)
+
+
 def make_env(env_id: str, backend: str = "auto", **kwargs: Any) -> Any:
     """Create an environment with a consistent Simulusion entry point.
 

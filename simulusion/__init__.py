@@ -32,6 +32,7 @@ _API_EXPORTS = {
     "ENV_BACKEND_SPECS": "simulusion.api",
     "create_config": "simulusion.api",
     "create_model": "simulusion.api",
+    "from_pretrained": "simulusion.api",
     "get_env_backend_spec": "simulusion.api",
     "get_model_spec": "simulusion.api",
     "list_env_backends": "simulusion.api",

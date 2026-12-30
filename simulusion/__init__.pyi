@@ -21,6 +21,7 @@ from simulusion.api import MODEL_SPECS as MODEL_SPECS
 from simulusion.api import ModelSpec as ModelSpec
 from simulusion.api import create_config as create_config
 from simulusion.api import create_model as create_model
+from simulusion.api import from_pretrained as from_pretrained
 from simulusion.api import get_env_backend_spec as get_env_backend_spec
 from simulusion.api import get_model_spec as get_model_spec
 from simulusion.api import list_env_backends as list_env_backends
@@ -433,6 +434,7 @@ __all__ = [
     "create_genie_small",
     "create_latent_action_model",
     "create_model",
+    "from_pretrained",
     "create_modular_rssm",
     "create_video_tokenizer",
     "deprecated",

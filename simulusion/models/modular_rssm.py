@@ -10,6 +10,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.distributions as distributions
 from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import Optional, Dict, Any, List, Tuple, Union
 from simulusion.export import ExportableAgentMixin
 
@@ -614,6 +615,83 @@ class ModularRSSM(ExportableAgentMixin, nn.Module):
         self.decoder = decoder
         self.backbone = backbone
         self.reward_decoder = reward_decoder
+        # The create_modular_rssm arguments that built this model, when it was
+        # built that way: what save_pretrained needs to rebuild it.
+        self.build_config: Optional[Dict[str, Any]] = None
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path: Union[str, Path],
+        *,
+        checkpoint_filename: Optional[str] = None,
+        repo_type: Optional[str] = None,
+        revision: Optional[str] = None,
+        map_location: Union[str, torch.device, None] = None,
+        **overrides: Any,
+    ) -> "ModularRSSM":
+        """Load a ModularRSSM from a local path or a Hugging Face Hub repo.
+
+        Reads what :meth:`save_pretrained` writes: the
+        :func:`create_modular_rssm` arguments and the weights. ``overrides``
+        replace saved arguments (they must still fit the weights).
+        """
+        from simulusion.models.model_io import require_pretrained_file
+
+        candidates = (
+            (checkpoint_filename,)
+            if checkpoint_filename is not None
+            else ("model.pt", "modular_rssm.pt", "checkpoint.pt", "pytorch_model.bin")
+        )
+        file = require_pretrained_file(
+            pretrained_model_name_or_path,
+            candidates,
+            repo_type=repo_type,
+            revision=revision,
+        )
+        checkpoint = torch.load(file, map_location="cpu", weights_only=True)
+        if "config" not in checkpoint or "model" not in checkpoint:
+            raise ValueError(
+                f"{file} was not written by ModularRSSM.save_pretrained: it "
+                "needs the create_modular_rssm arguments under 'config' and "
+                "the weights under 'model'."
+            )
+        config = {**checkpoint["config"], **overrides}
+        if "obs_shape" in config:
+            config["obs_shape"] = tuple(config["obs_shape"])
+        model = create_modular_rssm(**config)
+        model.load_state_dict(checkpoint["model"])
+        if map_location is not None:
+            model.to(map_location)
+        return model
+
+    def save_pretrained(
+        self, path: Union[str, Path], config: Optional[Dict[str, Any]] = None
+    ) -> Path:
+        """Write the weights and build arguments for :meth:`from_pretrained`.
+
+        ``path`` is a directory (``model.pt`` goes in it) or the checkpoint
+        file itself. A model assembled by hand, not by
+        :func:`create_modular_rssm`, has no build arguments: pass the
+        ``create_modular_rssm`` arguments that describe it as ``config``.
+        """
+        build = config if config is not None else self.build_config
+        if build is None:
+            raise ValueError(
+                "This ModularRSSM was assembled by hand, so its parts are not "
+                "recorded. Pass config=, the create_modular_rssm arguments "
+                "that rebuild it."
+            )
+        checkpoint_path = Path(path)
+        if checkpoint_path.suffix == "":
+            checkpoint_path = checkpoint_path / "model.pt"
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        saved = {
+            key: list(value) if isinstance(value, tuple) else value
+            for key, value in build.items()
+        }
+        torch.save({"config": saved, "model": self.state_dict()}, checkpoint_path)
+        return checkpoint_path
 
     @property
     def stoch_size(self) -> int:
@@ -831,4 +909,18 @@ def create_modular_rssm(
         stoch_size, deter_size, 1, activation=activation, dist="normal"
     )
 
-    return ModularRSSM(encoder, decoder, backbone, reward_decoder)
+    model = ModularRSSM(encoder, decoder, backbone, reward_decoder)
+    model.build_config = {
+        "encoder_type": encoder_type,
+        "decoder_type": decoder_type,
+        "backbone_type": backbone_type,
+        "obs_shape": tuple(obs_shape),
+        "action_size": action_size,
+        "stoch_size": stoch_size,
+        "deter_size": deter_size,
+        "embed_size": embed_size,
+        "hidden_size": hidden_size,
+        "activation": activation,
+        **kwargs,
+    }
+    return model

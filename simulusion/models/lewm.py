@@ -26,6 +26,7 @@ lewm_config.LeWMConfig`.
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any, Optional
 
 import torch
@@ -345,6 +346,72 @@ class LeWM(ExportableAgentMixin, nn.Module):
         self.register_buffer("pixel_std", torch.tensor(IMAGENET_STD).view(1, 3, 1, 1))
         self.register_buffer("action_mean", torch.zeros(block))
         self.register_buffer("action_std", torch.ones(block))
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path: str | Path,
+        *,
+        config: Any = None,
+        checkpoint_filename: Optional[str] = None,
+        repo_type: Optional[str] = None,
+        revision: Optional[str] = None,
+        map_location: str | torch.device | None = None,
+        **overrides: Any,
+    ) -> "LeWM":
+        """Load LeWM from a local file or directory, or a Hugging Face Hub repo.
+
+        Reads what :meth:`save_pretrained`, the trainer and
+        ``WorldModel.save`` write: ``{"config": ..., "model": state_dict}``.
+        ``config`` replaces the saved one; ``overrides`` set single fields.
+        """
+        from simulusion.configs.lewm_config import LeWMConfig
+        from simulusion.models.model_io import (
+            apply_config_overrides,
+            coerce_config,
+            require_pretrained_file,
+        )
+
+        candidates = (
+            (checkpoint_filename,)
+            if checkpoint_filename is not None
+            else ("model.pt", "lewm.pt", "checkpoint.pt", "pytorch_model.bin")
+        )
+        file = require_pretrained_file(
+            pretrained_model_name_or_path,
+            candidates,
+            repo_type=repo_type,
+            revision=revision,
+        )
+        checkpoint = torch.load(file, map_location="cpu", weights_only=True)
+        cfg = (
+            coerce_config(LeWMConfig, config)
+            if config is not None
+            else LeWMConfig.from_dict(checkpoint["config"])
+        )
+        model = cls(apply_config_overrides(cfg, overrides))
+        model.load_state_dict(checkpoint["model"])
+        if map_location is not None:
+            model.to(map_location)
+        return model.eval()
+
+    def save_pretrained(self, path: str | Path) -> Path:
+        """Write the weights and config where :meth:`from_pretrained` reads them.
+
+        ``path`` is a directory (``model.pt`` and ``config.yaml`` go in it) or
+        the checkpoint file itself. Returns the checkpoint's path.
+        """
+        from simulusion.models.model_io import save_config_next_to_checkpoint
+
+        checkpoint_path = Path(path)
+        if checkpoint_path.suffix == "":
+            checkpoint_path = checkpoint_path / "model.pt"
+        save_config_next_to_checkpoint(self.config, checkpoint_path)
+        torch.save(
+            {"config": self.config.to_dict(), "model": self.state_dict()},
+            checkpoint_path,
+        )
+        return checkpoint_path
 
     @property
     def action_block_dim(self) -> int:
