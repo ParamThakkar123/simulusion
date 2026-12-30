@@ -257,11 +257,11 @@ learned. Rows that share a notebook (`dreamer` and `dreamer-v1`; the three Genie
 are the same model.
 
 **Train this in the platform**, on recordings of your own environment and on your
-own GPUs: [Dreamer](https://platform.simulusion.co/training/new/?family=dreamer-wm) ·
-[IRIS](https://platform.simulusion.co/training/new/?family=iris-wm) ·
-[DIAMOND](https://platform.simulusion.co/training/new/?family=diamond-wm) ·
-[Genie](https://platform.simulusion.co/training/new/?family=genie) ·
-[World Models VAE](https://platform.simulusion.co/training/new/?family=vae)
+own GPUs: [Dreamer](https://platform.simulusion.co/training/new/?family=dreamer-wm&utm_source=library&utm_medium=readme) ·
+[IRIS](https://platform.simulusion.co/training/new/?family=iris-wm&utm_source=library&utm_medium=readme) ·
+[DIAMOND](https://platform.simulusion.co/training/new/?family=diamond-wm&utm_source=library&utm_medium=readme) ·
+[Genie](https://platform.simulusion.co/training/new/?family=genie&utm_source=library&utm_medium=readme) ·
+[World Models VAE](https://platform.simulusion.co/training/new/?family=vae&utm_source=library&utm_medium=readme)
 
 | Name | Algorithm | Description | Key Features | Try it |
 |------|-----------|-------------|--------------|--------|

@@ -6,7 +6,10 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LINK = re.compile(r"https://platform\.simulusion\.co/training/new/\?family=([\w-]+)")
+LINK = re.compile(
+    r"https://platform\.simulusion\.co/training/new/\?family=([\w-]+)"
+    r"(&utm_source=library&utm_medium=(?:readme|notebook|example))?"
+)
 # The families of the platform's new-training form (its web/lib/training.ts).
 PLATFORM_FAMILIES = {"dreamer-wm", "iris-wm", "diamond-wm", "genie", "vae"}
 
@@ -17,7 +20,10 @@ def _linked() -> dict[str, set[str]]:
     files += sorted((ROOT / "notebooks").glob("*.ipynb"))
     found: dict[str, set[str]] = {}
     for path in files:
-        families = set(LINK.findall(path.read_text(encoding="utf-8")))
+        links = LINK.findall(path.read_text(encoding="utf-8"))
+        # Every link says it came from the library, and from where in it.
+        assert all(tag for _, tag in links), path.name
+        families = {family for family, _ in links}
         if families:
             found[path.relative_to(ROOT).as_posix()] = families
     return found

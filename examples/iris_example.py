@@ -12,7 +12,7 @@ Usage::
     python examples/iris_example.py --game ALE/Pong-v5 --epochs 5
 
 Train this in the Simulusion Platform, on recordings of your own environment
-and on your own GPUs: https://platform.simulusion.co/training/new/?family=iris-wm
+and on your own GPUs: https://platform.simulusion.co/training/new/?family=iris-wm&utm_source=library&utm_medium=example
 """
 
 import argparse

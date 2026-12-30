@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - "Train this in the platform" links: the README's algorithm table, the
   Dreamer, IRIS, DIAMOND and Genie notebooks, and the Dreamer and IRIS examples
   open the Simulusion Platform's new-training form with that model picked.
+  Each link carries `utm_source=library` and where it was clicked
+  (`utm_medium=readme`, `notebook` or `example`).
 - The docs' home page, the gallery and the README say where to record
   environments, replay them and train these models: the Simulusion Platform.
   The README's platform link pointed at a private repository; it now goes to
