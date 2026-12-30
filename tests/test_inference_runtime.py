@@ -434,6 +434,15 @@ def test_every_public_module_class_is_exportable():
     import simulusion
     from simulusion.export import ExportableAgentMixin
 
+    # TorchRL's EnvBase is an nn.Module, so its environments are too; they are
+    # environments, with nothing to export.
+    try:
+        from torchrl.envs import EnvBase
+
+        environments: tuple[type, ...] = (EnvBase,)
+    except ImportError:
+        environments = ()
+
     missing = []
     for name in simulusion.__all__:
         try:
@@ -444,6 +453,7 @@ def test_every_public_module_class_is_exportable():
             inspect.isclass(obj)
             and issubclass(obj, nn.Module)
             and not issubclass(obj, ExportableAgentMixin)
+            and not issubclass(obj, environments)
         ):
             missing.append(name)
     assert not missing, f"public nn.Module classes without .export(): {missing}"

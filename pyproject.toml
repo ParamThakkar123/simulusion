@@ -252,7 +252,7 @@ dev = [
     "ruff==0.16.8",
 ]
 all = [
-    "simulusion[gym,dmc,viz,worldmodels,ml,ml-agents,mujoco,robotics,brax,bsuite,crafter,craftax,memory-maze,atari100k,pusht,ogbench,lerobot,dev,docs]",
+    "simulusion[gym,dmc,viz,worldmodels,ml,ml-agents,mujoco,robotics,brax,bsuite,crafter,craftax,memory-maze,atari100k,pusht,ogbench,lerobot,torchrl,dev,docs]",
 ]
 docs = [
     "sphinx>=8.0.0,<9.0.0",
@@ -277,6 +277,12 @@ lerobot = [
     "pyarrow>=17.0.0",
     # Datasets by repo id: LeRobotEpisodes("lerobot/pusht").
     "huggingface-hub>=0.23.0",
+]
+# TorchRL interop (simulusion.interop.torchrl): episodes as TensorDicts and
+# replay buffers, environments and world models as TorchRL environments.
+torchrl = [
+    "torchrl>=0.6.0",
+    "tensordict>=0.6.0",
 ]
 # Retro console games (simulusion.data.record_retro / import_retro_movies).
 # Left out of `all`: stable-retro has no Windows wheel for current Pythons,

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- TorchRL interop, `simulusion.interop.torchrl` (the new `torchrl` extra):
+  `episode_to_tensordict` and `episodes_to_replay_buffer` turn episodes into
+  TorchRL transitions and a replay buffer that samples transitions or slices;
+  `tensordict_to_episodes` turns what a TorchRL collector gathered into
+  episodes; `to_torchrl_env` wraps an environment from `make_env`; and
+  `DreamTorchRLEnv` is a batched TorchRL environment inside any world model.
 - `LeRobotEpisodes("lerobot/pusht")` reads a LeRobot dataset straight from the
   Hugging Face Hub: the metadata first, then each episode's Parquet and video
   files as it is read (`download()` fetches them all at once). `simulusion

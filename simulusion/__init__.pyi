@@ -149,6 +149,13 @@ from simulusion.inference.steppers import DreamerStepModule as DreamerStepModule
 from simulusion.inference.steppers import DreamerStepper as DreamerStepper
 from simulusion.inference.steppers import IRISStepper as IRISStepper
 from simulusion.inference.steppers import make_stepper as make_stepper
+from simulusion.interop.torchrl import DreamTorchRLEnv as DreamTorchRLEnv
+from simulusion.interop.torchrl import TorchRLEnv as TorchRLEnv
+from simulusion.interop.torchrl import episode_to_tensordict as episode_to_tensordict
+from simulusion.interop.torchrl import episodes_to_replay_buffer as episodes_to_replay_buffer
+from simulusion.interop.torchrl import tensordict_to_episode as tensordict_to_episode
+from simulusion.interop.torchrl import tensordict_to_episodes as tensordict_to_episodes
+from simulusion.interop.torchrl import to_torchrl_env as to_torchrl_env
 from simulusion.layers.ada_ln_norm import AdaLNNormalization as AdaLNNormalization
 from simulusion.layers.rms_norm import RMSNorm as RMSNorm
 from simulusion.memory.dreamer_memory import ReplayBuffer as ReplayBuffer
@@ -300,6 +307,7 @@ __all__ = [
     "DiTConfig",
     "DiamondConfig",
     "DreamEnv",
+    "DreamTorchRLEnv",
     "DreamVectorEnv",
     "Dreamer",
     "DreamerAgent",
@@ -409,6 +417,7 @@ __all__ = [
     "TanhBijector",
     "ThroughputMeter",
     "TimeLimit",
+    "TorchRLEnv",
     "TrainResult",
     "Trainer",
     "TrainerConfig",
@@ -449,6 +458,8 @@ __all__ = [
     "deregister_world_model",
     "dit_preset_config",
     "enable_performance_defaults",
+    "episode_to_tensordict",
+    "episodes_to_replay_buffer",
     "epps_pulley",
     "export_any",
     "export_lerobot",
@@ -521,6 +532,9 @@ __all__ = [
     "sinusoidal_time_embedding",
     "temporal_straightness",
     "tensor_nbytes",
+    "tensordict_to_episode",
+    "tensordict_to_episodes",
     "to_channels_last",
+    "to_torchrl_env",
     "verify_export",
 ]
