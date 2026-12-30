@@ -354,7 +354,7 @@ def _pipeline_options(command: Any) -> Any:
 
 @datasets_app.command("import")
 @click.argument("source_format", type=click.Choice(["lerobot", "video", "retro-movie"]))
-@click.argument("source", type=click.Path(exists=True, path_type=Path))
+@click.argument("source", type=click.Path(path_type=Path))
 @click.argument("out_dir", type=click.Path(path_type=Path))
 @click.option(
     "--camera", default=None, help="LeRobot: view to keep as the main frames."
@@ -410,7 +410,8 @@ def datasets_import(
     SOURCE_FORMAT is one of:
 
     \b
-    lerobot       a local LeRobot dataset folder
+    lerobot       a LeRobot dataset: a local folder, or a dataset repo id on
+                  the Hugging Face Hub (downloaded as it is read)
     video         gameplay videos (a file or folder), with optional per-frame
                   input logs: games without an emulator, such as Terraria
     retro-movie   stable-retro / BizHawk .bk2 movies of human play, replayed
@@ -420,20 +421,23 @@ def datasets_import(
 
     \b
     Examples:
-        simulusion datasets import lerobot datasets/pusht data/pusht
+        simulusion datasets import lerobot lerobot/pusht data/pusht --episodes 0-49
         simulusion datasets import lerobot ./my_lerobot_dataset data/mine --all-cameras
         simulusion datasets import video captures/ data/terraria --game terraria --clip-length 500
         simulusion datasets import retro-movie movies/ data/sf2 --game street-fighter-2
     """
     try:
         pipeline = _pipeline_from_options(game, size, crop, grayscale, frame_skip)
+        if source_format != "lerobot" and not source.exists():
+            raise FileNotFoundError(f"{source} does not exist.")
         if source_format == "lerobot":
-            if not source.is_dir():
-                raise ValueError(f"{source} is not a LeRobot dataset folder.")
             from simulusion.data.lerobot import import_lerobot
 
+            if source.exists() and not source.is_dir():
+                raise ValueError(f"{source} is not a LeRobot dataset folder.")
             out = import_lerobot(
-                source,
+                # What does not exist here is a Hub repo id (owner/name).
+                source if source.exists() else source.as_posix(),
                 out_dir,
                 camera=camera,
                 extra_cameras="all" if all_cameras else (),
@@ -463,6 +467,56 @@ def datasets_import(
         _echo_error(_message(exc))
         raise click.exceptions.Exit(1)
     _echo_dataset_info(out)
+
+
+@datasets_app.command("export")
+@click.argument("target_format", type=click.Choice(["lerobot"]))
+@click.argument("path", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.argument("out_dir", type=click.Path(path_type=Path))
+@click.option(
+    "--camera", default="main", show_default=True, help="Name of the main view."
+)
+@click.option(
+    "--task", default=None, help="Task for episodes without a language instruction."
+)
+@click.option("--robot-type", default=None, help="robot_type in meta/info.json.")
+@click.option(
+    "--fps", type=float, default=None, help="Frames per second [default: the folder's]."
+)
+def datasets_export(
+    target_format: str,
+    path: Path,
+    out_dir: Path,
+    camera: str,
+    task: str | None,
+    robot_type: str | None,
+    fps: float | None,
+) -> None:
+    """Write an episode folder in another format.
+
+    TARGET_FORMAT is `lerobot`: a LeRobot v3.0 dataset (Parquet and MP4), for
+    LeRobot's policies and tools or the Hugging Face Hub.
+
+    \b
+    Example:
+        simulusion datasets export lerobot data/pusht datasets/pusht_lerobot
+    """
+    from simulusion.data import EpisodeFolder
+    from simulusion.data.lerobot import export_lerobot
+
+    try:
+        out = export_lerobot(
+            EpisodeFolder(path),
+            out_dir,
+            fps=fps,
+            camera=camera,
+            task=task,
+            robot_type=robot_type,
+        )
+    except (ImportError, FileNotFoundError, FileExistsError, ValueError) as exc:
+        _echo_error(_message(exc))
+        raise click.exceptions.Exit(1)
+    click.echo(f"wrote {out}")
 
 
 @datasets_app.command("record")

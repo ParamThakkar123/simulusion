@@ -61,6 +61,11 @@ from simulusion.data.folder import EpisodeWriter as EpisodeWriter
 from simulusion.data.gameplay import import_gameplay as import_gameplay
 from simulusion.data.games import GamePreset as GamePreset
 from simulusion.data.lerobot import LeRobotEpisodes as LeRobotEpisodes
+from simulusion.data.lerobot import export_lerobot as export_lerobot
+from simulusion.data.lerobot import import_lerobot as import_lerobot
+from simulusion.envs.lerobot_env import LeRobotEnv as LeRobotEnv
+from simulusion.envs.lerobot_env import list_lerobot_envs as list_lerobot_envs
+from simulusion.envs.lerobot_env import make_lerobot_env as make_lerobot_env
 from simulusion.data.preprocess import FramePipeline as FramePipeline
 from simulusion.data.retro import import_retro_movies as import_retro_movies
 from simulusion.data.retro import record_retro as record_retro
@@ -354,7 +359,12 @@ __all__ = [
     "LPIPSPerceptualLoss",
     "LatentActionModel",
     "LatentActionModelConfig",
+    "LeRobotEnv",
     "LeRobotEpisodes",
+    "export_lerobot",
+    "import_lerobot",
+    "list_lerobot_envs",
+    "make_lerobot_env",
     "LeWM",
     "LeWMConfig",
     "LeWMEncoder",

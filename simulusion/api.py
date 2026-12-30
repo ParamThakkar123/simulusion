@@ -171,6 +171,12 @@ ENV_BACKEND_SPECS: dict[str, EnvBackendSpec] = {
         description="Gymnasium Robotics environments.",
         aliases=("gymnasium_robotics",),
     ),
+    "lerobot": EnvBackendSpec(
+        name="lerobot",
+        factory_path="simulusion.envs:make_lerobot_env",
+        description="LeRobot's simulation environments: PushT, ALOHA and xArm.",
+        aliases=("le_robot",),
+    ),
     "procgen": EnvBackendSpec(
         name="procgen",
         factory_path="simulusion.envs:make_procgen_env",

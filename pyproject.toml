@@ -275,6 +275,8 @@ docs = [
 lerobot = [
     "av>=12.0.0",
     "pyarrow>=17.0.0",
+    # Datasets by repo id: LeRobotEpisodes("lerobot/pusht").
+    "huggingface-hub>=0.23.0",
 ]
 # Retro console games (simulusion.data.record_retro / import_retro_movies).
 # Left out of `all`: stable-retro has no Windows wheel for current Pythons,

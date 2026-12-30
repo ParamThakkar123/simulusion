@@ -34,6 +34,11 @@ def __getattr__(name: str) -> Any:
             return make_robotics_env
         return register_gymnasium_robotics_envs
 
+    if name in ("LeRobotEnv", "list_lerobot_envs", "make_lerobot_env"):
+        from . import lerobot_env
+
+        return getattr(lerobot_env, name)
+
     if name in (
         "MuJoCoImageEnv",
         "MujocoEnv",
@@ -280,6 +285,10 @@ def make_env(env_id: str, **kwargs: Any) -> Any:
         from .robotics_env import make_robotics_env
 
         return make_robotics_env(env_id, **kwargs)
+    if backend in {"lerobot", "le_robot", "le-robot"}:
+        from .lerobot_env import make_lerobot_env
+
+        return make_lerobot_env(env_id, **kwargs)
     if backend in {"world-model", "world_model", "model", "wm"}:
         from .world_model_env import make_world_model_env
 
@@ -403,6 +412,9 @@ __all__ = [
     "make_mujoco_env_from_config",
     "list_gymnasium_robotics_envs",
     "make_robotics_env",
+    "LeRobotEnv",
+    "list_lerobot_envs",
+    "make_lerobot_env",
     "register_gymnasium_robotics_envs",
     "GymImageEnv",
     "make_gym_env",

@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- `LeRobotEpisodes("lerobot/pusht")` reads a LeRobot dataset straight from the
+  Hugging Face Hub: the metadata first, then each episode's Parquet and video
+  files as it is read (`download()` fetches them all at once). `simulusion
+  datasets import lerobot <owner>/<name> <out>` takes a repo id too.
+- `export_lerobot(episodes, out_dir)` and `simulusion datasets export lerobot`
+  write episodes as a LeRobot v3.0 dataset.
+- `make_env("pusht", backend="lerobot")` runs LeRobot's simulation
+  environments (`gym-pusht`, `gym-aloha`, `gym-xarm`) as image environments,
+  with the robot's position as `state` and the task's `is_success` in `info`.
 - The docs' home page, the gallery and the README say where to record
   environments, replay them and train these models: the Simulusion Platform.
   The README's platform link pointed at a private repository; it now goes to
