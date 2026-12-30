@@ -90,13 +90,6 @@ from simulusion.envs.dmlab import make_dmlab_env as make_dmlab_env
 from simulusion.envs.dmlab import resolve_dmlab_level as resolve_dmlab_level
 from simulusion.envs.dream import DreamEnv as DreamEnv
 from simulusion.envs.dream import DreamVectorEnv as DreamVectorEnv
-from simulusion.interop.torchrl import DreamTorchRLEnv as DreamTorchRLEnv
-from simulusion.interop.torchrl import TorchRLEnv as TorchRLEnv
-from simulusion.interop.torchrl import episode_to_tensordict as episode_to_tensordict
-from simulusion.interop.torchrl import episodes_to_replay_buffer as episodes_to_replay_buffer
-from simulusion.interop.torchrl import tensordict_to_episode as tensordict_to_episode
-from simulusion.interop.torchrl import tensordict_to_episodes as tensordict_to_episodes
-from simulusion.interop.torchrl import to_torchrl_env as to_torchrl_env
 from simulusion.envs.goal import GoalEnv as GoalEnv
 from simulusion.envs.goal import make_goal_env as make_goal_env
 from simulusion.envs.godot_env import GodotRLEnv as GodotRLEnv
@@ -150,6 +143,13 @@ from simulusion.inference.steppers import DreamerStepModule as DreamerStepModule
 from simulusion.inference.steppers import DreamerStepper as DreamerStepper
 from simulusion.inference.steppers import IRISStepper as IRISStepper
 from simulusion.inference.steppers import make_stepper as make_stepper
+from simulusion.interop.torchrl import DreamTorchRLEnv as DreamTorchRLEnv
+from simulusion.interop.torchrl import TorchRLEnv as TorchRLEnv
+from simulusion.interop.torchrl import episode_to_tensordict as episode_to_tensordict
+from simulusion.interop.torchrl import episodes_to_replay_buffer as episodes_to_replay_buffer
+from simulusion.interop.torchrl import tensordict_to_episode as tensordict_to_episode
+from simulusion.interop.torchrl import tensordict_to_episodes as tensordict_to_episodes
+from simulusion.interop.torchrl import to_torchrl_env as to_torchrl_env
 from simulusion.layers.ada_ln_norm import AdaLNNormalization as AdaLNNormalization
 from simulusion.layers.rms_norm import RMSNorm as RMSNorm
 from simulusion.memory.dreamer_memory import ReplayBuffer as ReplayBuffer
@@ -301,14 +301,8 @@ __all__ = [
     "DiTConfig",
     "DiamondConfig",
     "DreamEnv",
-    "DreamVectorEnv",
     "DreamTorchRLEnv",
-    "TorchRLEnv",
-    "episode_to_tensordict",
-    "episodes_to_replay_buffer",
-    "tensordict_to_episode",
-    "tensordict_to_episodes",
-    "to_torchrl_env",
+    "DreamVectorEnv",
     "Dreamer",
     "DreamerAgent",
     "DreamerConfig",
@@ -416,6 +410,7 @@ __all__ = [
     "TanhBijector",
     "ThroughputMeter",
     "TimeLimit",
+    "TorchRLEnv",
     "TrainResult",
     "Trainer",
     "TrainerConfig",
@@ -456,6 +451,8 @@ __all__ = [
     "deregister_world_model",
     "dit_preset_config",
     "enable_performance_defaults",
+    "episode_to_tensordict",
+    "episodes_to_replay_buffer",
     "epps_pulley",
     "export_any",
     "export_model",
@@ -523,6 +520,9 @@ __all__ = [
     "sinusoidal_time_embedding",
     "temporal_straightness",
     "tensor_nbytes",
+    "tensordict_to_episode",
+    "tensordict_to_episodes",
     "to_channels_last",
+    "to_torchrl_env",
     "verify_export",
 ]
