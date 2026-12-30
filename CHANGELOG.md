@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- TorchRL interop, `simulusion.interop.torchrl` (the new `torchrl` extra):
+  `episode_to_tensordict` and `episodes_to_replay_buffer` turn episodes into
+  TorchRL transitions and a replay buffer that samples transitions or slices;
+  `tensordict_to_episodes` turns what a TorchRL collector gathered into
+  episodes; `to_torchrl_env` wraps an environment from `make_env`; and
+  `DreamTorchRLEnv` is a batched TorchRL environment inside any world model.
 - The docs' home page, the gallery and the README say where to record
   environments, replay them and train these models: the Simulusion Platform.
   The README's platform link pointed at a private repository; it now goes to
