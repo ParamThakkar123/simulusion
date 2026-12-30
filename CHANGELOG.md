@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- `LeRobotEpisodes("lerobot/pusht")` reads a LeRobot dataset straight from the
+  Hugging Face Hub: the metadata first, then each episode's Parquet and video
+  files as it is read (`download()` fetches them all at once). `simulusion
+  datasets import lerobot <owner>/<name> <out>` takes a repo id too.
+- `export_lerobot(episodes, out_dir)` and `simulusion datasets export lerobot`
+  write episodes as a LeRobot v3.0 dataset.
+- `make_env("pusht", backend="lerobot")` runs LeRobot's simulation
+  environments (`gym-pusht`, `gym-aloha`, `gym-xarm`) as image environments,
+  with the robot's position as `state` and the task's `is_success` in `info`.
 - `from_pretrained` for every registered model, from a local path or a
   Hugging Face Hub repo id: `Planet`, `LeWM` and `ModularRSSM` gain
   `from_pretrained` and `save_pretrained`, and `simulusion.from_pretrained(name,
