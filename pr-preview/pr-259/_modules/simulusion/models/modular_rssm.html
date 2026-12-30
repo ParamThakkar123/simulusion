@@ -697,6 +697,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributions</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">distributions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.export</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExportableAgentMixin</span>
 
@@ -1390,6 +1391,89 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">decoder</span> <span class="o">=</span> <span class="n">decoder</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">backbone</span> <span class="o">=</span> <span class="n">backbone</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reward_decoder</span> <span class="o">=</span> <span class="n">reward_decoder</span>
+        <span class="c1"># The create_modular_rssm arguments that built this model, when it was</span>
+        <span class="c1"># built that way: what save_pretrained needs to rebuild it.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">build_config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="ModularRSSM.from_pretrained">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.ModularRSSM.from_pretrained">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_pretrained</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">pretrained_model_name_or_path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">checkpoint_filename</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">repo_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">revision</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">map_location</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">overrides</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ModularRSSM"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load a ModularRSSM from a local path or a Hugging Face Hub repo.</span>
+
+<span class="sd">        Reads what :meth:`save_pretrained` writes: the</span>
+<span class="sd">        :func:`create_modular_rssm` arguments and the weights. ``overrides``</span>
+<span class="sd">        replace saved arguments (they must still fit the weights).</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.models.model_io</span><span class="w"> </span><span class="kn">import</span> <span class="n">require_pretrained_file</span>
+
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">checkpoint_filename</span><span class="p">,)</span>
+            <span class="k">if</span> <span class="n">checkpoint_filename</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="p">(</span><span class="s2">"model.pt"</span><span class="p">,</span> <span class="s2">"modular_rssm.pt"</span><span class="p">,</span> <span class="s2">"checkpoint.pt"</span><span class="p">,</span> <span class="s2">"pytorch_model.bin"</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">file</span> <span class="o">=</span> <span class="n">require_pretrained_file</span><span class="p">(</span>
+            <span class="n">pretrained_model_name_or_path</span><span class="p">,</span>
+            <span class="n">candidates</span><span class="p">,</span>
+            <span class="n">repo_type</span><span class="o">=</span><span class="n">repo_type</span><span class="p">,</span>
+            <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">checkpoint</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">map_location</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">weights_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"config"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">checkpoint</span> <span class="ow">or</span> <span class="s2">"model"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">checkpoint</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2"> was not written by ModularRSSM.save_pretrained: it "</span>
+                <span class="s2">"needs the create_modular_rssm arguments under 'config' and "</span>
+                <span class="s2">"the weights under 'model'."</span>
+            <span class="p">)</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"config"</span><span class="p">],</span> <span class="o">**</span><span class="n">overrides</span><span class="p">}</span>
+        <span class="k">if</span> <span class="s2">"obs_shape"</span> <span class="ow">in</span> <span class="n">config</span><span class="p">:</span>
+            <span class="n">config</span><span class="p">[</span><span class="s2">"obs_shape"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"obs_shape"</span><span class="p">])</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">create_modular_rssm</span><span class="p">(</span><span class="o">**</span><span class="n">config</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"model"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">map_location</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">map_location</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">model</span></div>
+
+
+<div class="viewcode-block" id="ModularRSSM.save_pretrained">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.ModularRSSM.save_pretrained">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_pretrained</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span> <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Write the weights and build arguments for :meth:`from_pretrained`.</span>
+
+<span class="sd">        ``path`` is a directory (``model.pt`` goes in it) or the checkpoint</span>
+<span class="sd">        file itself. A model assembled by hand, not by</span>
+<span class="sd">        :func:`create_modular_rssm`, has no build arguments: pass the</span>
+<span class="sd">        ``create_modular_rssm`` arguments that describe it as ``config``.</span>
+<span class="sd">        """</span>
+        <span class="n">build</span> <span class="o">=</span> <span class="n">config</span> <span class="k">if</span> <span class="n">config</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">build_config</span>
+        <span class="k">if</span> <span class="n">build</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"This ModularRSSM was assembled by hand, so its parts are not "</span>
+                <span class="s2">"recorded. Pass config=, the create_modular_rssm arguments "</span>
+                <span class="s2">"that rebuild it."</span>
+            <span class="p">)</span>
+        <span class="n">checkpoint_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">checkpoint_path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+            <span class="n">checkpoint_path</span> <span class="o">=</span> <span class="n">checkpoint_path</span> <span class="o">/</span> <span class="s2">"model.pt"</span>
+        <span class="n">checkpoint_path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">saved</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">key</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">build</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">save</span><span class="p">({</span><span class="s2">"config"</span><span class="p">:</span> <span class="n">saved</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_dict</span><span class="p">()},</span> <span class="n">checkpoint_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">checkpoint_path</span></div>
+
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">stoch_size</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -1640,7 +1724,21 @@ window.runMermaid = runMermaid;</script>
         <span class="n">stoch_size</span><span class="p">,</span> <span class="n">deter_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="n">activation</span><span class="p">,</span> <span class="n">dist</span><span class="o">=</span><span class="s2">"normal"</span>
     <span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">ModularRSSM</span><span class="p">(</span><span class="n">encoder</span><span class="p">,</span> <span class="n">decoder</span><span class="p">,</span> <span class="n">backbone</span><span class="p">,</span> <span class="n">reward_decoder</span><span class="p">)</span></div>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">ModularRSSM</span><span class="p">(</span><span class="n">encoder</span><span class="p">,</span> <span class="n">decoder</span><span class="p">,</span> <span class="n">backbone</span><span class="p">,</span> <span class="n">reward_decoder</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">build_config</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"encoder_type"</span><span class="p">:</span> <span class="n">encoder_type</span><span class="p">,</span>
+        <span class="s2">"decoder_type"</span><span class="p">:</span> <span class="n">decoder_type</span><span class="p">,</span>
+        <span class="s2">"backbone_type"</span><span class="p">:</span> <span class="n">backbone_type</span><span class="p">,</span>
+        <span class="s2">"obs_shape"</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">obs_shape</span><span class="p">),</span>
+        <span class="s2">"action_size"</span><span class="p">:</span> <span class="n">action_size</span><span class="p">,</span>
+        <span class="s2">"stoch_size"</span><span class="p">:</span> <span class="n">stoch_size</span><span class="p">,</span>
+        <span class="s2">"deter_size"</span><span class="p">:</span> <span class="n">deter_size</span><span class="p">,</span>
+        <span class="s2">"embed_size"</span><span class="p">:</span> <span class="n">embed_size</span><span class="p">,</span>
+        <span class="s2">"hidden_size"</span><span class="p">:</span> <span class="n">hidden_size</span><span class="p">,</span>
+        <span class="s2">"activation"</span><span class="p">:</span> <span class="n">activation</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">model</span></div>
 
 </pre></div>
 

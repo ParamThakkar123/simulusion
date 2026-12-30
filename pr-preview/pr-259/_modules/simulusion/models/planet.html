@@ -687,6 +687,7 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for simulusion.models.planet</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -782,6 +783,79 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">memory</span> <span class="o">=</span> <span class="n">Memory</span><span class="p">(</span><span class="n">memory_size</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">summary</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">results_dir</span> <span class="o">=</span> <span class="n">results_dir</span> <span class="ow">or</span> <span class="s2">"results/planet"</span>
+
+<div class="viewcode-block" id="Planet.from_pretrained">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.Planet.from_pretrained">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_pretrained</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">pretrained_model_name_or_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">env</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">checkpoint_filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">repo_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Planet"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build a Planet for ``env`` with weights from a local path or the HF Hub.</span>
+
+<span class="sd">        Reads what :meth:`save_pretrained` and ``PlanetWorldModel.save`` write,</span>
+<span class="sd">        and the bare RSSM state dict of a training checkpoint</span>
+<span class="sd">        (``ckpt_&lt;epoch&gt;.pth``). The RSSM's sizes come from the weights;</span>
+<span class="sd">        ``kwargs`` are the other constructor arguments (``bit_depth``,</span>
+<span class="sd">        ``device``, ``policy_cfg``, ...). To imagine without an environment,</span>
+<span class="sd">        use ``load_world_model(path, "planet")``.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.models.model_io</span><span class="w"> </span><span class="kn">import</span> <span class="n">require_pretrained_file</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.planet</span><span class="w"> </span><span class="kn">import</span> <span class="n">_rssm_sizes</span>
+
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">checkpoint_filename</span><span class="p">,)</span>
+            <span class="k">if</span> <span class="n">checkpoint_filename</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="p">(</span><span class="s2">"model.pt"</span><span class="p">,</span> <span class="s2">"planet.pt"</span><span class="p">,</span> <span class="s2">"checkpoint.pt"</span><span class="p">,</span> <span class="s2">"pytorch_model.bin"</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">file</span> <span class="o">=</span> <span class="n">require_pretrained_file</span><span class="p">(</span>
+            <span class="n">pretrained_model_name_or_path</span><span class="p">,</span>
+            <span class="n">candidates</span><span class="p">,</span>
+            <span class="n">repo_type</span><span class="o">=</span><span class="n">repo_type</span><span class="p">,</span>
+            <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">checkpoint</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">map_location</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">weights_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">checkpoint</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rssm"</span><span class="p">,</span> <span class="n">checkpoint</span><span class="p">)</span>
+        <span class="n">sizes</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">checkpoint</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sizes"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_rssm_sizes</span><span class="p">(</span><span class="n">weights</span><span class="p">))</span>
+        <span class="n">action_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sizes</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"action_size"</span><span class="p">))</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"state_size"</span><span class="p">,</span> <span class="n">sizes</span><span class="p">[</span><span class="s2">"state_size"</span><span class="p">])</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"latent_size"</span><span class="p">,</span> <span class="n">sizes</span><span class="p">[</span><span class="s2">"latent_size"</span><span class="p">])</span>
+        <span class="c1"># Planet passes its embedding_size on as the RSSM's hidden width.</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"embedding_size"</span><span class="p">,</span> <span class="n">sizes</span><span class="p">[</span><span class="s2">"hidden_size"</span><span class="p">])</span>
+        <span class="n">planet</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">planet</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">action_size</span> <span class="o">!=</span> <span class="n">action_size</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The checkpoint was trained with </span><span class="si">{</span><span class="n">action_size</span><span class="si">}</span><span class="s2"> action "</span>
+                <span class="sa">f</span><span class="s2">"dimensions; this environment has </span><span class="si">{</span><span class="n">planet</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">action_size</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="n">planet</span><span class="o">.</span><span class="n">rssm</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">planet</span></div>
+
+
+<div class="viewcode-block" id="Planet.save_pretrained">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.Planet.save_pretrained">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_pretrained</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Write the RSSM where :meth:`from_pretrained` reads it.</span>
+
+<span class="sd">        ``path`` is a directory (``model.pt`` goes in it) or the checkpoint</span>
+<span class="sd">        file itself. Returns the checkpoint's path.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.world_model.planet</span><span class="w"> </span><span class="kn">import</span> <span class="n">_rssm_sizes</span>
+
+        <span class="n">checkpoint_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">checkpoint_path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+            <span class="n">checkpoint_path</span> <span class="o">=</span> <span class="n">checkpoint_path</span> <span class="o">/</span> <span class="s2">"model.pt"</span>
+        <span class="n">checkpoint_path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rssm</span><span class="o">.</span><span class="n">state_dict</span><span class="p">()</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">save</span><span class="p">({</span><span class="s2">"sizes"</span><span class="p">:</span> <span class="n">_rssm_sizes</span><span class="p">(</span><span class="n">weights</span><span class="p">),</span> <span class="s2">"rssm"</span><span class="p">:</span> <span class="n">weights</span><span class="p">},</span> <span class="n">checkpoint_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">checkpoint_path</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_wrap_raw_env</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">env</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">bit_depth</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">action_repeats</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
         <span class="k">class</span><span class="w"> </span><span class="nc">SimpleEnvWrapper</span><span class="p">:</span>

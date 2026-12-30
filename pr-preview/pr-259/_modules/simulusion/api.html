@@ -1194,6 +1194,47 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1"># Registry names whose entry is a factory function: the class that holds</span>
+<span class="c1"># from_pretrained.</span>
+<span class="n">_PRETRAINED_CLASSES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"dit"</span><span class="p">:</span> <span class="s2">"simulusion.models.diffusion.DiT:DiT"</span><span class="p">,</span>
+    <span class="s2">"genie"</span><span class="p">:</span> <span class="s2">"simulusion.models.genie:Genie"</span><span class="p">,</span>
+    <span class="s2">"genie-small"</span><span class="p">:</span> <span class="s2">"simulusion.models.genie:Genie"</span><span class="p">,</span>
+    <span class="s2">"genie-large"</span><span class="p">:</span> <span class="s2">"simulusion.models.genie:Genie"</span><span class="p">,</span>
+    <span class="s2">"modular-rssm"</span><span class="p">:</span> <span class="s2">"simulusion.models.modular_rssm:ModularRSSM"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="from_pretrained">
+<a class="viewcode-back" href="../../api_reference.html#simulusion.from_pretrained">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_pretrained</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">pretrained_model_name_or_path</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Load trained weights for a model by its registry name.</span>
+
+<span class="sd">    ``pretrained_model_name_or_path`` is a checkpoint file, a directory, or a</span>
+<span class="sd">    Hugging Face Hub repo id (``owner/name``, needs ``huggingface_hub``).</span>
+<span class="sd">    ``kwargs`` go to the model's own ``from_pretrained``: ``revision``,</span>
+<span class="sd">    ``checkpoint_filename``, config overrides, and what the model needs</span>
+<span class="sd">    besides weights (``env`` for ``planet``).</span>
+
+<span class="sd">    Examples:</span>
+<span class="sd">        &gt;&gt;&gt; dit = from_pretrained("dit", "simillusion/dit-s4-cifar10")</span>
+<span class="sd">        &gt;&gt;&gt; jepa = from_pretrained("jepa", "simillusion/ijepa-vit-tiny-cifar10")</span>
+
+<span class="sd">    The agents (``dreamer``, ``iris``, ``diamond``) build their environment</span>
+<span class="sd">    too. For the world model alone, with no environment, use</span>
+<span class="sd">    :func:`simulusion.load_world_model`, which takes the same paths and ids.</span>
+<span class="sd">    """</span>
+    <span class="n">spec</span> <span class="o">=</span> <span class="n">get_model_spec</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">_load_object</span><span class="p">(</span><span class="n">_PRETRAINED_CLASSES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">import_path</span><span class="p">))</span>
+    <span class="n">loader</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">"from_pretrained"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">loader</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> has no from_pretrained."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">loader</span><span class="p">(</span><span class="n">pretrained_model_name_or_path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="make_env">
 <a class="viewcode-back" href="../../api_reference.html#simulusion.make_env">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">make_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>

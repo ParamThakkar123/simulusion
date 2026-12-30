@@ -587,6 +587,37 @@ directly to the underlying constructor/factory.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/api.html#from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Load trained weights for a model by its registry name.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pretrained_model_name_or_path</span></code> is a checkpoint file, a directory, or a
+Hugging Face Hub repo id (<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>, needs <code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code>).
+<code class="docutils literal notranslate"><span class="pre">kwargs</span></code> go to the model’s own <code class="docutils literal notranslate"><span class="pre">from_pretrained</span></code>: <code class="docutils literal notranslate"><span class="pre">revision</span></code>,
+<code class="docutils literal notranslate"><span class="pre">checkpoint_filename</span></code>, config overrides, and what the model needs
+besides weights (<code class="docutils literal notranslate"><span class="pre">env</span></code> for <code class="docutils literal notranslate"><span class="pre">planet</span></code>).</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dit</span> <span class="o">=</span> <span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"dit"</span><span class="p">,</span> <span class="s2">"simillusion/dit-s4-cifar10"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">jepa</span> <span class="o">=</span> <span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"jepa"</span><span class="p">,</span> <span class="s2">"simillusion/ijepa-vit-tiny-cifar10"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The agents (<code class="docutils literal notranslate"><span class="pre">dreamer</span></code>, <code class="docutils literal notranslate"><span class="pre">iris</span></code>, <code class="docutils literal notranslate"><span class="pre">diamond</span></code>) build their environment
+too. For the world model alone, with no environment, use
+<code class="xref py py-func docutils literal notranslate"><span class="pre">simulusion.load_world_model()</span></code>, which takes the same paths and ids.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>str</em>)</p></li>
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>Any</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">get_env_backend_spec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/api.html#get_env_backend_spec"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Return metadata for an environment backend name or alias.</p>
 <dl class="field-list simple">
@@ -1721,6 +1752,49 @@ p.train(epochs=50)</p>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Build a Planet for <code class="docutils literal notranslate"><span class="pre">env</span></code> with weights from a local path or the HF Hub.</p>
+<p>Reads what <code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code> and <code class="docutils literal notranslate"><span class="pre">PlanetWorldModel.save</span></code> write,
+and the bare RSSM state dict of a training checkpoint
+(<code class="docutils literal notranslate"><span class="pre">ckpt_&lt;epoch&gt;.pth</span></code>). The RSSM’s sizes come from the weights;
+<code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are the other constructor arguments (<code class="docutils literal notranslate"><span class="pre">bit_depth</span></code>,
+<code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">policy_cfg</span></code>, …). To imagine without an environment,
+use <code class="docutils literal notranslate"><span class="pre">load_world_model(path,</span> <span class="pre">&quot;planet&quot;)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>env</strong> (<em>Any</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.planet.Planet" title="simulusion.models.planet.Planet"><em>Planet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Write the RSSM where <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code> reads it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. Returns the checkpoint’s path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">warmup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.warmup"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Collect n_episodes of rollouts into memory (used as warmup).</p>
 <dl class="field-list simple">
@@ -1908,6 +1982,47 @@ dataset.</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">action_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Load LeWM from a local file or directory, or a Hugging Face Hub repo.</p>
+<p>Reads what <code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code>, the trainer and
+<code class="docutils literal notranslate"><span class="pre">WorldModel.save</span></code> write: <code class="docutils literal notranslate"><span class="pre">{&quot;config&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;model&quot;:</span> <span class="pre">state_dict}</span></code>.
+<code class="docutils literal notranslate"><span class="pre">config</span></code> replaces the saved one; <code class="docutils literal notranslate"><span class="pre">overrides</span></code> set single fields.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>config</strong> (<em>Any</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>LeWM</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Write the weights and config where <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code> reads them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> and <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> go in it) or
+the checkpoint file itself. Returns the checkpoint’s path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py">
@@ -3527,6 +3642,51 @@ Every returned tensor has the final norm applied.</p>
 </ul>
 </dd>
 </dl>
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Load a ModularRSSM from a local path or a Hugging Face Hub repo.</p>
+<p>Reads what <code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code> writes: the
+<code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code> arguments and the weights. <code class="docutils literal notranslate"><span class="pre">overrides</span></code>
+replace saved arguments (they must still fit the weights).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM" title="simulusion.models.modular_rssm.ModularRSSM"><em>ModularRSSM</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Write the weights and build arguments for <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. A model assembled by hand, not by
+<code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code>, has no build arguments: pass the
+<code class="docutils literal notranslate"><span class="pre">create_modular_rssm</span></code> arguments that describe it as <code class="docutils literal notranslate"><span class="pre">config</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>config</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stoch_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span></dt>
@@ -16512,19 +16672,25 @@ constructor, e.g. <code class="docutils literal notranslate"><span class="pre">t
 
 <dl class="py function">
 <dt class="sig sig-object py">
-<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Load a world model saved by <code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.save()</span></code>, or a training checkpoint.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a local file or directory, or a Hugging Face Hub repo id
+(<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>), which is downloaded first (<code class="docutils literal notranslate"><span class="pre">revision</span></code> picks a branch,
+tag or commit; needs <code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wm</span> <span class="o">=</span> <span class="n">load_world_model</span><span class="p">(</span><span class="s2">"simillusion/planet-dmc-cartpole-swingup"</span><span class="p">,</span> <span class="s2">"planet"</span><span class="p">)</span>
+</pre></div>
+</div>
 <p>A directory written by <code class="docutils literal notranslate"><span class="pre">save</span></code> names its family in <code class="docutils literal notranslate"><span class="pre">world_model.json</span></code>.
-Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint (a file, a run
-directory, or for most families a Hugging Face Hub repo id), so
-<code class="docutils literal notranslate"><span class="pre">family</span></code> is required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor
-options, e.g. <code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
+Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint, so <code class="docutils literal notranslate"><span class="pre">family</span></code> is
+required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor options, e.g.
+<code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
 <li><p><strong>family</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>device</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>options</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
@@ -20332,19 +20498,25 @@ constructor, e.g. <code class="docutils literal notranslate"><span class="pre">t
 
 <dl class="py function">
 <dt class="sig sig-object py" id="simulusion.world_model.load_world_model">
-<span class="sig-prename descclassname"><span class="pre">simulusion.world_model.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.load_world_model" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">simulusion.world_model.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.load_world_model" title="Link to this definition">#</a></dt>
 <dd><p>Load a world model saved by <a class="reference internal" href="#simulusion.world_model.WorldModel.save" title="simulusion.world_model.WorldModel.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.save()</span></code></a>, or a training checkpoint.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a local file or directory, or a Hugging Face Hub repo id
+(<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>), which is downloaded first (<code class="docutils literal notranslate"><span class="pre">revision</span></code> picks a branch,
+tag or commit; needs <code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wm</span> <span class="o">=</span> <span class="n">load_world_model</span><span class="p">(</span><span class="s2">"simillusion/planet-dmc-cartpole-swingup"</span><span class="p">,</span> <span class="s2">"planet"</span><span class="p">)</span>
+</pre></div>
+</div>
 <p>A directory written by <code class="docutils literal notranslate"><span class="pre">save</span></code> names its family in <code class="docutils literal notranslate"><span class="pre">world_model.json</span></code>.
-Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint (a file, a run
-directory, or for most families a Hugging Face Hub repo id), so
-<code class="docutils literal notranslate"><span class="pre">family</span></code> is required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor
-options, e.g. <code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
+Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint, so <code class="docutils literal notranslate"><span class="pre">family</span></code> is
+required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor options, e.g.
+<code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
 <li><p><strong>family</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>device</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>options</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
@@ -24755,6 +24927,49 @@ p.train(epochs=50)</p>
 </dd>
 </dl>
 <dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.planet.Planet.from_pretrained">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.planet.Planet.from_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Build a Planet for <code class="docutils literal notranslate"><span class="pre">env</span></code> with weights from a local path or the HF Hub.</p>
+<p>Reads what <a class="reference internal" href="#simulusion.models.planet.Planet.save_pretrained" title="simulusion.models.planet.Planet.save_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code></a> and <code class="docutils literal notranslate"><span class="pre">PlanetWorldModel.save</span></code> write,
+and the bare RSSM state dict of a training checkpoint
+(<code class="docutils literal notranslate"><span class="pre">ckpt_&lt;epoch&gt;.pth</span></code>). The RSSM’s sizes come from the weights;
+<code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are the other constructor arguments (<code class="docutils literal notranslate"><span class="pre">bit_depth</span></code>,
+<code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">policy_cfg</span></code>, …). To imagine without an environment,
+use <code class="docutils literal notranslate"><span class="pre">load_world_model(path,</span> <span class="pre">&quot;planet&quot;)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>env</strong> (<em>Any</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.planet.Planet" title="simulusion.models.planet.Planet"><em>Planet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.planet.Planet.save_pretrained">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.planet.Planet.save_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Write the RSSM where <a class="reference internal" href="#simulusion.models.planet.Planet.from_pretrained" title="simulusion.models.planet.Planet.from_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code></a> reads it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. Returns the checkpoint’s path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="simulusion.models.planet.Planet.warmup">
 <span class="sig-name descname"><span class="pre">warmup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.warmup"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.planet.Planet.warmup" title="Link to this definition">#</a></dt>
 <dd><p>Collect n_episodes of rollouts into memory (used as warmup).</p>
@@ -25562,6 +25777,56 @@ implementations for ablations and experimentation.</p>
 </ul>
 </dd>
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.build_config">
+<span class="sig-name descname"><span class="pre">build_config</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.build_config" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.from_pretrained">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.from_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Load a ModularRSSM from a local path or a Hugging Face Hub repo.</p>
+<p>Reads what <a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM.save_pretrained" title="simulusion.models.modular_rssm.ModularRSSM.save_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code></a> writes: the
+<a class="reference internal" href="#simulusion.models.modular_rssm.create_modular_rssm" title="simulusion.models.modular_rssm.create_modular_rssm"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code></a> arguments and the weights. <code class="docutils literal notranslate"><span class="pre">overrides</span></code>
+replace saved arguments (they must still fit the weights).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM" title="simulusion.models.modular_rssm.ModularRSSM"><em>ModularRSSM</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.save_pretrained">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.save_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Write the weights and build arguments for <a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM.from_pretrained" title="simulusion.models.modular_rssm.ModularRSSM.from_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. A model assembled by hand, not by
+<a class="reference internal" href="#simulusion.models.modular_rssm.create_modular_rssm" title="simulusion.models.modular_rssm.create_modular_rssm"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code></a>, has no build arguments: pass the
+<code class="docutils literal notranslate"><span class="pre">create_modular_rssm</span></code> arguments that describe it as <code class="docutils literal notranslate"><span class="pre">config</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>config</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.stoch_size">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stoch_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.stoch_size" title="Link to this definition">#</a></dt>
@@ -47452,6 +47717,8 @@ along the batch dimension.</p>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet"><code class="docutils literal notranslate"><span class="pre">Planet</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.from_pretrained"><code class="docutils literal notranslate"><span class="pre">Planet.from_pretrained()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.save_pretrained"><code class="docutils literal notranslate"><span class="pre">Planet.save_pretrained()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.warmup"><code class="docutils literal notranslate"><span class="pre">Planet.warmup()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.train"><code class="docutils literal notranslate"><span class="pre">Planet.train()</span></code></a></li>
 </ul>
@@ -47531,6 +47798,9 @@ along the batch dimension.</p>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM"><code class="docutils literal notranslate"><span class="pre">ModularRSSM</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.build_config"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.build_config</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.from_pretrained"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.from_pretrained()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.save_pretrained"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.save_pretrained()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.stoch_size"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.stoch_size</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.deter_size"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.deter_size</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.embed_size"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.embed_size</span></code></a></li>

@@ -845,16 +845,25 @@ window.runMermaid = runMermaid;</script>
     <span class="n">family</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">revision</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">WorldModel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Load a world model saved by :meth:`WorldModel.save`, or a training checkpoint.</span>
 
+<span class="sd">    ``path`` is a local file or directory, or a Hugging Face Hub repo id</span>
+<span class="sd">    (``owner/name``), which is downloaded first (``revision`` picks a branch,</span>
+<span class="sd">    tag or commit; needs ``huggingface_hub``)::</span>
+
+<span class="sd">        wm = load_world_model("simillusion/planet-dmc-cartpole-swingup", "planet")</span>
+
 <span class="sd">    A directory written by ``save`` names its family in ``world_model.json``.</span>
-<span class="sd">    Anything else is read as ``family``'s own checkpoint (a file, a run</span>
-<span class="sd">    directory, or for most families a Hugging Face Hub repo id), so</span>
-<span class="sd">    ``family`` is required then. ``options`` override the saved constructor</span>
-<span class="sd">    options, e.g. ``temperature=0.5``.</span>
+<span class="sd">    Anything else is read as ``family``'s own checkpoint, so ``family`` is</span>
+<span class="sd">    required then. ``options`` override the saved constructor options, e.g.</span>
+<span class="sd">    ``temperature=0.5``.</span>
 <span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.models.model_io</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_pretrained_dir</span>
+
+    <span class="n">path</span> <span class="o">=</span> <span class="n">resolve_pretrained_dir</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">)</span>
     <span class="n">manifest</span> <span class="o">=</span> <span class="n">read_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">manifest</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">saved</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">manifest</span><span class="p">[</span><span class="s2">"family"</span><span class="p">])</span>
