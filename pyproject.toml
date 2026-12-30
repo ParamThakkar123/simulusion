@@ -275,6 +275,8 @@ docs = [
 lerobot = [
     "av>=12.0.0",
     "pyarrow>=17.0.0",
+    # Datasets by repo id: LeRobotEpisodes("lerobot/pusht").
+    "huggingface-hub>=0.23.0",
 ]
 # TorchRL interop (simulusion.interop.torchrl): episodes as TensorDicts and
 # replay buffers, environments and world models as TorchRL environments.

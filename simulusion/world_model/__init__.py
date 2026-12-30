@@ -147,16 +147,25 @@ def load_world_model(
     family: Optional[str] = None,
     *,
     device: str | torch.device | None = None,
+    revision: Optional[str] = None,
     **options: Any,
 ) -> WorldModel:
     """Load a world model saved by :meth:`WorldModel.save`, or a training checkpoint.
 
+    ``path`` is a local file or directory, or a Hugging Face Hub repo id
+    (``owner/name``), which is downloaded first (``revision`` picks a branch,
+    tag or commit; needs ``huggingface_hub``)::
+
+        wm = load_world_model("simillusion/planet-dmc-cartpole-swingup", "planet")
+
     A directory written by ``save`` names its family in ``world_model.json``.
-    Anything else is read as ``family``'s own checkpoint (a file, a run
-    directory, or for most families a Hugging Face Hub repo id), so
-    ``family`` is required then. ``options`` override the saved constructor
-    options, e.g. ``temperature=0.5``.
+    Anything else is read as ``family``'s own checkpoint, so ``family`` is
+    required then. ``options`` override the saved constructor options, e.g.
+    ``temperature=0.5``.
     """
+    from simulusion.models.model_io import resolve_pretrained_dir
+
+    path = resolve_pretrained_dir(path, revision=revision)
     manifest = read_manifest(path)
     if manifest is not None:
         saved = str(manifest["family"])
