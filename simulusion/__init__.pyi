@@ -21,6 +21,7 @@ from simulusion.api import MODEL_SPECS as MODEL_SPECS
 from simulusion.api import ModelSpec as ModelSpec
 from simulusion.api import create_config as create_config
 from simulusion.api import create_model as create_model
+from simulusion.api import from_pretrained as from_pretrained
 from simulusion.api import get_env_backend_spec as get_env_backend_spec
 from simulusion.api import get_model_spec as get_model_spec
 from simulusion.api import list_env_backends as list_env_backends
@@ -452,6 +453,7 @@ __all__ = [
     "export_any",
     "export_lerobot",
     "export_model",
+    "from_pretrained",
     "get_dit_config",
     "get_env_backend_spec",
     "get_model_spec",

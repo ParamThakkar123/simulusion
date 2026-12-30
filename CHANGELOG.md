@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `make_env("pusht", backend="lerobot")` runs LeRobot's simulation
   environments (`gym-pusht`, `gym-aloha`, `gym-xarm`) as image environments,
   with the robot's position as `state` and the task's `is_success` in `info`.
+- `from_pretrained` for every registered model, from a local path or a
+  Hugging Face Hub repo id: `Planet`, `LeWM` and `ModularRSSM` gain
+  `from_pretrained` and `save_pretrained`, and `simulusion.from_pretrained(name,
+  path_or_repo)` loads any model by its registry name.
+- `load_world_model("owner/name", family)` downloads a Hub repo itself
+  (`revision=` picks a branch, tag or commit), so the demo models load without
+  `snapshot_download`.
 - The docs' home page, the gallery and the README say where to record
   environments, replay them and train these models: the Simulusion Platform.
   The README's platform link pointed at a private repository; it now goes to
