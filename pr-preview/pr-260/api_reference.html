@@ -587,6 +587,37 @@ directly to the underlying constructor/factory.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/api.html#from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Load trained weights for a model by its registry name.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pretrained_model_name_or_path</span></code> is a checkpoint file, a directory, or a
+Hugging Face Hub repo id (<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>, needs <code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code>).
+<code class="docutils literal notranslate"><span class="pre">kwargs</span></code> go to the model’s own <code class="docutils literal notranslate"><span class="pre">from_pretrained</span></code>: <code class="docutils literal notranslate"><span class="pre">revision</span></code>,
+<code class="docutils literal notranslate"><span class="pre">checkpoint_filename</span></code>, config overrides, and what the model needs
+besides weights (<code class="docutils literal notranslate"><span class="pre">env</span></code> for <code class="docutils literal notranslate"><span class="pre">planet</span></code>).</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dit</span> <span class="o">=</span> <span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"dit"</span><span class="p">,</span> <span class="s2">"simillusion/dit-s4-cifar10"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">jepa</span> <span class="o">=</span> <span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"jepa"</span><span class="p">,</span> <span class="s2">"simillusion/ijepa-vit-tiny-cifar10"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The agents (<code class="docutils literal notranslate"><span class="pre">dreamer</span></code>, <code class="docutils literal notranslate"><span class="pre">iris</span></code>, <code class="docutils literal notranslate"><span class="pre">diamond</span></code>) build their environment
+too. For the world model alone, with no environment, use
+<code class="xref py py-func docutils literal notranslate"><span class="pre">simulusion.load_world_model()</span></code>, which takes the same paths and ids.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>str</em>)</p></li>
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>Any</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">get_env_backend_spec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/api.html#get_env_backend_spec"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Return metadata for an environment backend name or alias.</p>
 <dl class="field-list simple">
@@ -1721,6 +1752,49 @@ p.train(epochs=50)</p>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Build a Planet for <code class="docutils literal notranslate"><span class="pre">env</span></code> with weights from a local path or the HF Hub.</p>
+<p>Reads what <code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code> and <code class="docutils literal notranslate"><span class="pre">PlanetWorldModel.save</span></code> write,
+and the bare RSSM state dict of a training checkpoint
+(<code class="docutils literal notranslate"><span class="pre">ckpt_&lt;epoch&gt;.pth</span></code>). The RSSM’s sizes come from the weights;
+<code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are the other constructor arguments (<code class="docutils literal notranslate"><span class="pre">bit_depth</span></code>,
+<code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">policy_cfg</span></code>, …). To imagine without an environment,
+use <code class="docutils literal notranslate"><span class="pre">load_world_model(path,</span> <span class="pre">&quot;planet&quot;)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>env</strong> (<em>Any</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.planet.Planet" title="simulusion.models.planet.Planet"><em>Planet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Write the RSSM where <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code> reads it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. Returns the checkpoint’s path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">warmup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.warmup"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Collect n_episodes of rollouts into memory (used as warmup).</p>
 <dl class="field-list simple">
@@ -1908,6 +1982,47 @@ dataset.</p>
 <dt class="sig sig-object py">
 <span class="sig-name descname"><span class="pre">action_std</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Tensor</span></span></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Load LeWM from a local file or directory, or a Hugging Face Hub repo.</p>
+<p>Reads what <code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code>, the trainer and
+<code class="docutils literal notranslate"><span class="pre">WorldModel.save</span></code> write: <code class="docutils literal notranslate"><span class="pre">{&quot;config&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;model&quot;:</span> <span class="pre">state_dict}</span></code>.
+<code class="docutils literal notranslate"><span class="pre">config</span></code> replaces the saved one; <code class="docutils literal notranslate"><span class="pre">overrides</span></code> set single fields.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>config</strong> (<em>Any</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>LeWM</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/lewm.html#LeWM.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Write the weights and config where <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code> reads them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> and <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> go in it) or
+the checkpoint file itself. Returns the checkpoint’s path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py">
@@ -3527,6 +3642,51 @@ Every returned tensor has the final norm applied.</p>
 </ul>
 </dd>
 </dl>
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Load a ModularRSSM from a local path or a Hugging Face Hub repo.</p>
+<p>Reads what <code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code> writes: the
+<code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code> arguments and the weights. <code class="docutils literal notranslate"><span class="pre">overrides</span></code>
+replace saved arguments (they must still fit the weights).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM" title="simulusion.models.modular_rssm.ModularRSSM"><em>ModularRSSM</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Write the weights and build arguments for <code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. A model assembled by hand, not by
+<code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code>, has no build arguments: pass the
+<code class="docutils literal notranslate"><span class="pre">create_modular_rssm</span></code> arguments that describe it as <code class="docutils literal notranslate"><span class="pre">config</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>config</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stoch_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span></dt>
@@ -8182,7 +8342,7 @@ from the previous implementation.</p>
 <dd class="field-odd"><p>Feature vectors with shape (B, output_size).</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>features</p>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.data.lerobot.LeRobotEpisodes.features" title="simulusion.data.lerobot.LeRobotEpisodes.features">features</a></p>
 </dd>
 </dl>
 <dl class="py method">
@@ -8197,7 +8357,7 @@ from the previous implementation.</p>
 <dd class="field-even"><p>Feature vectors (B, output_size)</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>features</p>
+<dd class="field-odd"><p><a class="reference internal" href="#simulusion.data.lerobot.LeRobotEpisodes.features" title="simulusion.data.lerobot.LeRobotEpisodes.features">features</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -13587,6 +13747,73 @@ automatically.</p>
 </dl>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">LeRobotEnv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(64,</span> <span class="pre">64)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/lerobot_env.html#LeRobotEnv"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#simulusion.envs.gym_env.GymImageEnv" title="simulusion.envs.gym_env.GymImageEnv"><code class="xref py py-class docutils literal notranslate"><span class="pre">GymImageEnv</span></code></a></p>
+<p>A LeRobot Gymnasium environment as an image environment.</p>
+<p>See <code class="xref py py-func docutils literal notranslate"><span class="pre">make_lerobot_env()</span></code> for the arguments. <code class="docutils literal notranslate"><span class="pre">camera</span></code> names the view
+used as <code class="docutils literal notranslate"><span class="pre">image</span></code> when <code class="docutils literal notranslate"><span class="pre">pixels</span></code> holds several; the first in name order
+otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>env</strong> (<em>Any</em>)</p></li>
+<li><p><strong>seed</strong> (<em>int</em>)</p></li>
+<li><p><strong>size</strong> (<em>tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>]</em>)</p></li>
+<li><p><strong>camera</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>include_state</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cameras</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></dt>
+<dd><p>The names of the environment’s views, when <code class="docutils literal notranslate"><span class="pre">pixels</span></code> holds several.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">list_lerobot_envs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/lerobot_env.html#list_lerobot_envs"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>The short names <code class="xref py py-func docutils literal notranslate"><span class="pre">make_lerobot_env()</span></code> accepts.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">make_lerobot_env</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(64,</span> <span class="pre">64)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pixels_agent_pos'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'rgb_array'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gym_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/lerobot_env.html#make_lerobot_env"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Create one of LeRobot’s simulation environments.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>env</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;pusht&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;aloha&quot;</span></code> (insertion), <code class="docutils literal notranslate"><span class="pre">&quot;aloha-transfer-cube&quot;</span></code>
+or <code class="docutils literal notranslate"><span class="pre">&quot;xarm&quot;</span></code> (see <code class="xref py py-func docutils literal notranslate"><span class="pre">list_lerobot_envs()</span></code>), or a full Gymnasium
+id such as <code class="docutils literal notranslate"><span class="pre">&quot;gym_pusht/PushT-v0&quot;</span></code>.</p></li>
+<li><p><strong>seed</strong> (<em>int</em>) – Seed of the first reset.</p></li>
+<li><p><strong>size</strong> (<em>tuple</em><em>[</em><em>int</em><em>, </em><em>int</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(height,</span> <span class="pre">width)</span></code> of the <code class="docutils literal notranslate"><span class="pre">image</span></code> observation.</p></li>
+<li><p><strong>camera</strong> (<em>str</em><em> | </em><em>None</em>) – The view to use where the environment has several.</p></li>
+<li><p><strong>obs_type</strong> (<em>str</em>) – The package’s observation type. The default,
+<code class="docutils literal notranslate"><span class="pre">&quot;pixels_agent_pos&quot;</span></code>, gives the camera and the robot’s position;
+<code class="docutils literal notranslate"><span class="pre">&quot;pixels&quot;</span></code> gives the camera alone.</p></li>
+<li><p><strong>include_state</strong> (<em>bool</em>) – Add <code class="docutils literal notranslate"><span class="pre">agent_pos</span></code> to observations as <code class="docutils literal notranslate"><span class="pre">state</span></code>.</p></li>
+<li><p><strong>render_mode</strong> (<em>str</em>) – Passed to <code class="docutils literal notranslate"><span class="pre">gymnasium.make</span></code>.</p></li>
+<li><p><strong>gym_kwargs</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>) – Further <code class="docutils literal notranslate"><span class="pre">gymnasium.make</span></code> arguments (<code class="docutils literal notranslate"><span class="pre">max_episode_steps</span></code>,
+<code class="docutils literal notranslate"><span class="pre">task</span></code> …); <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are added to them.</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>LeRobotEnv</em></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">register_gymnasium_robotics_envs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/envs/robotics_env.html#register_gymnasium_robotics_envs"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
@@ -16445,19 +16672,25 @@ constructor, e.g. <code class="docutils literal notranslate"><span class="pre">t
 
 <dl class="py function">
 <dt class="sig sig-object py">
-<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Load a world model saved by <code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.save()</span></code>, or a training checkpoint.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a local file or directory, or a Hugging Face Hub repo id
+(<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>), which is downloaded first (<code class="docutils literal notranslate"><span class="pre">revision</span></code> picks a branch,
+tag or commit; needs <code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wm</span> <span class="o">=</span> <span class="n">load_world_model</span><span class="p">(</span><span class="s2">"simillusion/planet-dmc-cartpole-swingup"</span><span class="p">,</span> <span class="s2">"planet"</span><span class="p">)</span>
+</pre></div>
+</div>
 <p>A directory written by <code class="docutils literal notranslate"><span class="pre">save</span></code> names its family in <code class="docutils literal notranslate"><span class="pre">world_model.json</span></code>.
-Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint (a file, a run
-directory, or for most families a Hugging Face Hub repo id), so
-<code class="docutils literal notranslate"><span class="pre">family</span></code> is required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor
-options, e.g. <code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
+Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint, so <code class="docutils literal notranslate"><span class="pre">family</span></code> is
+required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor options, e.g.
+<code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
 <li><p><strong>family</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>device</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>options</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
@@ -17384,22 +17617,30 @@ train/validation splits.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">LeRobotEpisodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_cameras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#LeRobotEpisodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">LeRobotEpisodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_cameras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#LeRobotEpisodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="#simulusion.data.episode.Episode" title="simulusion.data.episode.Episode"><code class="xref py py-class docutils literal notranslate"><span class="pre">Episode</span></code></a>]</p>
 <p>The episodes of a LeRobot dataset; <code class="docutils literal notranslate"><span class="pre">dataset[i]</span></code> decodes episode <code class="docutils literal notranslate"><span class="pre">i</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em>) – A local dataset folder, the one holding <code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>.</p></li>
+<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em>) – A local dataset folder, the one holding <code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>,
+or a dataset repo id on the Hugging Face Hub (<code class="docutils literal notranslate"><span class="pre">&quot;lerobot/pusht&quot;</span></code>).</p></li>
 <li><p><strong>camera</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – Feature key of the view to use as <code class="docutils literal notranslate"><span class="pre">frames</span></code>
 (<code class="docutils literal notranslate"><span class="pre">&quot;observation.images.top&quot;</span></code>, or just <code class="docutils literal notranslate"><span class="pre">&quot;top&quot;</span></code>). Defaults to the
 first camera in name order.</p></li>
 <li><p><strong>extra_cameras</strong> (<em>str</em><em> | </em><em>Sequence</em><em>[</em><em>str</em><em>]</em>) – Further views to keep as <code class="docutils literal notranslate"><span class="pre">cameras</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>, or a
 list of keys. <code class="docutils literal notranslate"><span class="pre">()</span></code> keeps none (less decoding).</p></li>
 <li><p><strong>episodes</strong> (<em>Optional</em><em>[</em><em>Iterable</em><em>[</em><em>int</em><em>]</em><em>]</em>) – Episode indices to read; all when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>revision</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – For a Hub dataset, the branch, tag or commit to read.</p></li>
 </ul>
 </dd>
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">repo_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></dt>
+<dd><p>The Hub dataset this reads, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a local folder.</p>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lengths</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></dt>
@@ -17411,6 +17652,75 @@ list of keys. <code class="docutils literal notranslate"><span class="pre">()</s
 <dd><p>The episode-folder metadata this dataset converts to.</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">download</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#LeRobotEpisodes.download"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Fetch every file of the selected episodes now; returns the folder.</p>
+<p>Only for a Hub dataset (a local one is already there). Without it,
+files are fetched as episodes are read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">export_lerobot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">episodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'main'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">robot_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frames_per_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#export_lerobot"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Write episodes as a LeRobot v3.0 dataset; returns <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<p>The inverse of <code class="xref py py-class docutils literal notranslate"><span class="pre">LeRobotEpisodes</span></code>: <code class="docutils literal notranslate"><span class="pre">frames</span></code> become the video
+<code class="docutils literal notranslate"><span class="pre">observation.images.&lt;camera&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">cameras</span></code> further views;
+<code class="docutils literal notranslate"><span class="pre">observations[&quot;state&quot;]</span></code> becomes <code class="docutils literal notranslate"><span class="pre">observation.state</span></code>; <code class="docutils literal notranslate"><span class="pre">actions</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rewards</span></code> and <code class="docutils literal notranslate"><span class="pre">terminated</span> <span class="pre">|</span> <span class="pre">truncated</span></code> become <code class="docutils literal notranslate"><span class="pre">action</span></code>,
+<code class="docutils literal notranslate"><span class="pre">next.reward</span></code> and <code class="docutils literal notranslate"><span class="pre">next.done</span></code>. LeRobot stores one row per frame, so
+the last row repeats the final action, with reward 0. <code class="docutils literal notranslate"><span class="pre">language</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">task</span></code>, when an episode has none) is the episode’s task.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>episodes</strong> (<em>Iterable</em><em>[</em><a class="reference internal" href="#simulusion.data.episode.Episode" title="simulusion.data.episode.Episode"><em>Episode</em></a><em>]</em>) – Episodes of one environment: an
+<a class="reference internal" href="#simulusion.data.folder.EpisodeFolder" title="simulusion.data.folder.EpisodeFolder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EpisodeFolder</span></code></a>, a list, any iterable.</p></li>
+<li><p><strong>out_dir</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder to write; it must be new or empty.</p></li>
+<li><p><strong>fps</strong> (<em>float</em><em> | </em><em>None</em>) – Frames per second; defaults to the episodes’ own
+(<code class="docutils literal notranslate"><span class="pre">episodes.meta.fps</span></code>), else 30.</p></li>
+<li><p><strong>camera</strong> (<em>str</em>) – Name of the main view.</p></li>
+<li><p><strong>task</strong> (<em>str</em><em> | </em><em>None</em>) – Task for episodes without <code class="docutils literal notranslate"><span class="pre">language</span></code>.</p></li>
+<li><p><strong>robot_type</strong> (<em>str</em><em> | </em><em>None</em>) – <code class="docutils literal notranslate"><span class="pre">robot_type</span></code> in <code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>.</p></li>
+<li><p><strong>frames_per_file</strong> (<em>int</em>) – Start a new Parquet and video file once the current
+one holds this many frames (v3.0 keeps many episodes per file).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+<p>Upload the folder with <code class="docutils literal notranslate"><span class="pre">huggingface-cli</span> <span class="pre">upload</span> <span class="pre">&lt;user&gt;/&lt;name&gt;</span> <span class="pre">&lt;out_dir&gt;</span>
+<span class="pre">--repo-type</span> <span class="pre">dataset</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">simulusion.</span></span><span class="sig-name descname"><span class="pre">import_lerobot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_cameras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#import_lerobot"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Convert a LeRobot dataset into an episode folder; returns <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">source</span></code> is a local dataset folder or a Hub dataset repo id.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>out_dir</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>camera</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>extra_cameras</strong> (<em>str</em><em> | </em><em>Sequence</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>episodes</strong> (<em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py class">
@@ -20188,19 +20498,25 @@ constructor, e.g. <code class="docutils literal notranslate"><span class="pre">t
 
 <dl class="py function">
 <dt class="sig sig-object py" id="simulusion.world_model.load_world_model">
-<span class="sig-prename descclassname"><span class="pre">simulusion.world_model.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.load_world_model" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">simulusion.world_model.</span></span><span class="sig-name descname"><span class="pre">load_world_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">family</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/world_model.html#load_world_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.world_model.load_world_model" title="Link to this definition">#</a></dt>
 <dd><p>Load a world model saved by <a class="reference internal" href="#simulusion.world_model.WorldModel.save" title="simulusion.world_model.WorldModel.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">WorldModel.save()</span></code></a>, or a training checkpoint.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a local file or directory, or a Hugging Face Hub repo id
+(<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>), which is downloaded first (<code class="docutils literal notranslate"><span class="pre">revision</span></code> picks a branch,
+tag or commit; needs <code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wm</span> <span class="o">=</span> <span class="n">load_world_model</span><span class="p">(</span><span class="s2">"simillusion/planet-dmc-cartpole-swingup"</span><span class="p">,</span> <span class="s2">"planet"</span><span class="p">)</span>
+</pre></div>
+</div>
 <p>A directory written by <code class="docutils literal notranslate"><span class="pre">save</span></code> names its family in <code class="docutils literal notranslate"><span class="pre">world_model.json</span></code>.
-Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint (a file, a run
-directory, or for most families a Hugging Face Hub repo id), so
-<code class="docutils literal notranslate"><span class="pre">family</span></code> is required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor
-options, e.g. <code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
+Anything else is read as <code class="docutils literal notranslate"><span class="pre">family</span></code>’s own checkpoint, so <code class="docutils literal notranslate"><span class="pre">family</span></code> is
+required then. <code class="docutils literal notranslate"><span class="pre">options</span></code> override the saved constructor options, e.g.
+<code class="docutils literal notranslate"><span class="pre">temperature=0.5</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
 <li><p><strong>family</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>device</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>options</strong> (<em>Any</em>)</p></li>
 </ul>
 </dd>
@@ -22912,10 +23228,10 @@ returning windows without them.</p></li>
 
 <p id="module-simulusion.data.lerobot">Read LeRobot datasets as Simulusion episodes.</p>
 <p><a class="reference external" href="https://github.com/huggingface/lerobot">LeRobot</a> is the Hugging Face format most open robot datasets now ship in.
-<a class="reference internal" href="#simulusion.data.lerobot.LeRobotEpisodes" title="simulusion.data.lerobot.LeRobotEpisodes"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeRobotEpisodes</span></code></a> reads one from a local folder, without the
-<code class="docutils literal notranslate"><span class="pre">lerobot</span></code> package: the format is Parquet for the low-dimensional signals
-plus MP4 per camera, described by <code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>. Both layouts are
-supported:</p>
+<a class="reference internal" href="#simulusion.data.lerobot.LeRobotEpisodes" title="simulusion.data.lerobot.LeRobotEpisodes"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeRobotEpisodes</span></code></a> reads one from a local folder or straight from the
+Hugging Face Hub, without the <code class="docutils literal notranslate"><span class="pre">lerobot</span></code> package: the format is Parquet for
+the low-dimensional signals plus MP4 per camera, described by
+<code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>. Both layouts are supported:</p>
 <ul class="simple">
 <li><p><strong>v2.x</strong>: one Parquet file and one MP4 per camera per episode, listed in
 <code class="docutils literal notranslate"><span class="pre">meta/episodes.jsonl</span></code>.</p></li>
@@ -22925,14 +23241,19 @@ supported:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">simulusion.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">LeRobotEpisodes</span><span class="p">,</span> <span class="n">SequenceDataset</span>
 
 <span class="n">episodes</span> <span class="o">=</span> <span class="n">LeRobotEpisodes</span><span class="p">(</span><span class="s2">"datasets/pusht"</span><span class="p">)</span>         <span class="c1"># a local dataset folder</span>
+<span class="n">episodes</span> <span class="o">=</span> <span class="n">LeRobotEpisodes</span><span class="p">(</span><span class="s2">"lerobot/pusht"</span><span class="p">)</span>          <span class="c1"># or a dataset on the Hub</span>
 <span class="n">episodes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">frames</span><span class="o">.</span><span class="n">shape</span>                               <span class="c1"># (T, 96, 96, 3)</span>
 <span class="n">episodes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">shape</span>                              <span class="c1"># (T - 1, 2)</span>
 <span class="n">windows</span> <span class="o">=</span> <span class="n">SequenceDataset</span><span class="p">(</span><span class="n">episodes</span><span class="p">,</span> <span class="n">sequence_length</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>or convert once to an episode folder: <code class="docutils literal notranslate"><span class="pre">simulusion</span> <span class="pre">datasets</span> <span class="pre">import</span> <span class="pre">lerobot</span>
-<span class="pre">datasets/pusht</span> <span class="pre">data/pusht</span></code>. Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">simulusion[lerobot]</span></code>
-(PyArrow and PyAV).</p>
+<span class="pre">lerobot/pusht</span> <span class="pre">data/pusht</span></code>. Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">simulusion[lerobot]</span></code>
+(PyArrow, PyAV and huggingface_hub). From the Hub, only the metadata is
+downloaded at first; an episode’s Parquet and video files are fetched when it
+is read, into the <code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code> cache.</p>
+<p><a class="reference internal" href="#simulusion.data.lerobot.export_lerobot" title="simulusion.data.lerobot.export_lerobot"><code class="xref py py-func docutils literal notranslate"><span class="pre">export_lerobot()</span></code></a> goes the other way: it writes episodes as a LeRobot
+v3.0 dataset, for LeRobot’s policies and tools or for the Hub.</p>
 <p>How LeRobot maps onto <a class="reference internal" href="#simulusion.data.episode.Episode" title="simulusion.data.episode.Episode"><code class="xref py py-class docutils literal notranslate"><span class="pre">Episode</span></code></a>: the chosen
 camera becomes <code class="docutils literal notranslate"><span class="pre">frames</span></code> and the others <code class="docutils literal notranslate"><span class="pre">cameras</span></code>; <code class="docutils literal notranslate"><span class="pre">action</span></code> becomes
 <code class="docutils literal notranslate"><span class="pre">actions</span></code> minus its last row (it leads past the final frame);
@@ -22943,22 +23264,40 @@ other numeric <code class="docutils literal notranslate"><span class="pre">obser
 becomes <code class="docutils literal notranslate"><span class="pre">language</span></code>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="simulusion.data.lerobot.LeRobotEpisodes">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.data.lerobot.</span></span><span class="sig-name descname"><span class="pre">LeRobotEpisodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_cameras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#LeRobotEpisodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.data.lerobot.LeRobotEpisodes" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">simulusion.data.lerobot.</span></span><span class="sig-name descname"><span class="pre">LeRobotEpisodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_cameras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#LeRobotEpisodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.data.lerobot.LeRobotEpisodes" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="#simulusion.data.episode.Episode" title="simulusion.data.episode.Episode"><code class="xref py py-class docutils literal notranslate"><span class="pre">Episode</span></code></a>]</p>
 <p>The episodes of a LeRobot dataset; <code class="docutils literal notranslate"><span class="pre">dataset[i]</span></code> decodes episode <code class="docutils literal notranslate"><span class="pre">i</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em>) – A local dataset folder, the one holding <code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>.</p></li>
+<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em>) – A local dataset folder, the one holding <code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>,
+or a dataset repo id on the Hugging Face Hub (<code class="docutils literal notranslate"><span class="pre">&quot;lerobot/pusht&quot;</span></code>).</p></li>
 <li><p><strong>camera</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – Feature key of the view to use as <code class="docutils literal notranslate"><span class="pre">frames</span></code>
 (<code class="docutils literal notranslate"><span class="pre">&quot;observation.images.top&quot;</span></code>, or just <code class="docutils literal notranslate"><span class="pre">&quot;top&quot;</span></code>). Defaults to the
 first camera in name order.</p></li>
 <li><p><strong>extra_cameras</strong> (<em>str</em><em> | </em><em>Sequence</em><em>[</em><em>str</em><em>]</em>) – Further views to keep as <code class="docutils literal notranslate"><span class="pre">cameras</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>, or a
 list of keys. <code class="docutils literal notranslate"><span class="pre">()</span></code> keeps none (less decoding).</p></li>
 <li><p><strong>episodes</strong> (<em>Optional</em><em>[</em><em>Iterable</em><em>[</em><em>int</em><em>]</em><em>]</em>) – Episode indices to read; all when <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>revision</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – For a Hub dataset, the branch, tag or commit to read.</p></li>
 </ul>
 </dd>
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.data.lerobot.LeRobotEpisodes.repo_id">
+<span class="sig-name descname"><span class="pre">repo_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#simulusion.data.lerobot.LeRobotEpisodes.repo_id" title="Link to this definition">#</a></dt>
+<dd><p>The Hub dataset this reads, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a local folder.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.data.lerobot.LeRobotEpisodes.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.data.lerobot.LeRobotEpisodes.info" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.data.lerobot.LeRobotEpisodes.features">
+<span class="sig-name descname"><span class="pre">features</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.data.lerobot.LeRobotEpisodes.features" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="simulusion.data.lerobot.LeRobotEpisodes.lengths">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lengths</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#simulusion.data.lerobot.LeRobotEpisodes.lengths" title="Link to this definition">#</a></dt>
@@ -22970,12 +23309,60 @@ list of keys. <code class="docutils literal notranslate"><span class="pre">()</s
 <dd><p>The episode-folder metadata this dataset converts to.</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.data.lerobot.LeRobotEpisodes.download">
+<span class="sig-name descname"><span class="pre">download</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#LeRobotEpisodes.download"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.data.lerobot.LeRobotEpisodes.download" title="Link to this definition">#</a></dt>
+<dd><p>Fetch every file of the selected episodes now; returns the folder.</p>
+<p>Only for a Hub dataset (a local one is already there). Without it,
+files are fetched as episodes are read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="simulusion.data.lerobot.export_lerobot">
+<span class="sig-prename descclassname"><span class="pre">simulusion.data.lerobot.</span></span><span class="sig-name descname"><span class="pre">export_lerobot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">episodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'main'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">robot_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frames_per_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#export_lerobot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.data.lerobot.export_lerobot" title="Link to this definition">#</a></dt>
+<dd><p>Write episodes as a LeRobot v3.0 dataset; returns <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<p>The inverse of <a class="reference internal" href="#simulusion.data.lerobot.LeRobotEpisodes" title="simulusion.data.lerobot.LeRobotEpisodes"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeRobotEpisodes</span></code></a>: <code class="docutils literal notranslate"><span class="pre">frames</span></code> become the video
+<code class="docutils literal notranslate"><span class="pre">observation.images.&lt;camera&gt;</span></code> and <code class="docutils literal notranslate"><span class="pre">cameras</span></code> further views;
+<code class="docutils literal notranslate"><span class="pre">observations[&quot;state&quot;]</span></code> becomes <code class="docutils literal notranslate"><span class="pre">observation.state</span></code>; <code class="docutils literal notranslate"><span class="pre">actions</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rewards</span></code> and <code class="docutils literal notranslate"><span class="pre">terminated</span> <span class="pre">|</span> <span class="pre">truncated</span></code> become <code class="docutils literal notranslate"><span class="pre">action</span></code>,
+<code class="docutils literal notranslate"><span class="pre">next.reward</span></code> and <code class="docutils literal notranslate"><span class="pre">next.done</span></code>. LeRobot stores one row per frame, so
+the last row repeats the final action, with reward 0. <code class="docutils literal notranslate"><span class="pre">language</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">task</span></code>, when an episode has none) is the episode’s task.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>episodes</strong> (<em>Iterable</em><em>[</em><a class="reference internal" href="#simulusion.data.episode.Episode" title="simulusion.data.episode.Episode"><em>Episode</em></a><em>]</em>) – Episodes of one environment: an
+<a class="reference internal" href="#simulusion.data.folder.EpisodeFolder" title="simulusion.data.folder.EpisodeFolder"><code class="xref py py-class docutils literal notranslate"><span class="pre">EpisodeFolder</span></code></a>, a list, any iterable.</p></li>
+<li><p><strong>out_dir</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder to write; it must be new or empty.</p></li>
+<li><p><strong>fps</strong> (<em>float</em><em> | </em><em>None</em>) – Frames per second; defaults to the episodes’ own
+(<code class="docutils literal notranslate"><span class="pre">episodes.meta.fps</span></code>), else 30.</p></li>
+<li><p><strong>camera</strong> (<em>str</em>) – Name of the main view.</p></li>
+<li><p><strong>task</strong> (<em>str</em><em> | </em><em>None</em>) – Task for episodes without <code class="docutils literal notranslate"><span class="pre">language</span></code>.</p></li>
+<li><p><strong>robot_type</strong> (<em>str</em><em> | </em><em>None</em>) – <code class="docutils literal notranslate"><span class="pre">robot_type</span></code> in <code class="docutils literal notranslate"><span class="pre">meta/info.json</span></code>.</p></li>
+<li><p><strong>frames_per_file</strong> (<em>int</em>) – Start a new Parquet and video file once the current
+one holds this many frames (v3.0 keeps many episodes per file).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+<p>Upload the folder with <code class="docutils literal notranslate"><span class="pre">huggingface-cli</span> <span class="pre">upload</span> <span class="pre">&lt;user&gt;/&lt;name&gt;</span> <span class="pre">&lt;out_dir&gt;</span>
+<span class="pre">--repo-type</span> <span class="pre">dataset</span></code>.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="simulusion.data.lerobot.import_lerobot">
-<span class="sig-prename descclassname"><span class="pre">simulusion.data.lerobot.</span></span><span class="sig-name descname"><span class="pre">import_lerobot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_cameras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#import_lerobot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.data.lerobot.import_lerobot" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">simulusion.data.lerobot.</span></span><span class="sig-name descname"><span class="pre">import_lerobot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">camera</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_cameras</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/data/lerobot.html#import_lerobot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.data.lerobot.import_lerobot" title="Link to this definition">#</a></dt>
 <dd><p>Convert a LeRobot dataset into an episode folder; returns <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">source</span></code> is a local dataset folder or a Hub dataset repo id.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -22984,6 +23371,7 @@ list of keys. <code class="docutils literal notranslate"><span class="pre">()</s
 <li><p><strong>camera</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>extra_cameras</strong> (<em>str</em><em> | </em><em>Sequence</em><em>[</em><em>str</em><em>]</em>)</p></li>
 <li><p><strong>episodes</strong> (<em>Iterable</em><em>[</em><em>int</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -24539,6 +24927,49 @@ p.train(epochs=50)</p>
 </dd>
 </dl>
 <dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.planet.Planet.from_pretrained">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.planet.Planet.from_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Build a Planet for <code class="docutils literal notranslate"><span class="pre">env</span></code> with weights from a local path or the HF Hub.</p>
+<p>Reads what <a class="reference internal" href="#simulusion.models.planet.Planet.save_pretrained" title="simulusion.models.planet.Planet.save_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code></a> and <code class="docutils literal notranslate"><span class="pre">PlanetWorldModel.save</span></code> write,
+and the bare RSSM state dict of a training checkpoint
+(<code class="docutils literal notranslate"><span class="pre">ckpt_&lt;epoch&gt;.pth</span></code>). The RSSM’s sizes come from the weights;
+<code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are the other constructor arguments (<code class="docutils literal notranslate"><span class="pre">bit_depth</span></code>,
+<code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">policy_cfg</span></code>, …). To imagine without an environment,
+use <code class="docutils literal notranslate"><span class="pre">load_world_model(path,</span> <span class="pre">&quot;planet&quot;)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>env</strong> (<em>Any</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.planet.Planet" title="simulusion.models.planet.Planet"><em>Planet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.planet.Planet.save_pretrained">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.planet.Planet.save_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Write the RSSM where <a class="reference internal" href="#simulusion.models.planet.Planet.from_pretrained" title="simulusion.models.planet.Planet.from_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code></a> reads it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. Returns the checkpoint’s path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="simulusion.models.planet.Planet.warmup">
 <span class="sig-name descname"><span class="pre">warmup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_episodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/planet.html#Planet.warmup"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.planet.Planet.warmup" title="Link to this definition">#</a></dt>
 <dd><p>Collect n_episodes of rollouts into memory (used as warmup).</p>
@@ -25346,6 +25777,56 @@ implementations for ablations and experimentation.</p>
 </ul>
 </dd>
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.build_config">
+<span class="sig-name descname"><span class="pre">build_config</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.build_config" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.from_pretrained">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained_model_name_or_path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.from_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.from_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Load a ModularRSSM from a local path or a Hugging Face Hub repo.</p>
+<p>Reads what <a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM.save_pretrained" title="simulusion.models.modular_rssm.ModularRSSM.save_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_pretrained()</span></code></a> writes: the
+<a class="reference internal" href="#simulusion.models.modular_rssm.create_modular_rssm" title="simulusion.models.modular_rssm.create_modular_rssm"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code></a> arguments and the weights. <code class="docutils literal notranslate"><span class="pre">overrides</span></code>
+replace saved arguments (they must still fit the weights).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained_model_name_or_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>checkpoint_filename</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>repo_type</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>revision</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> | </em><em>device</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM" title="simulusion.models.modular_rssm.ModularRSSM"><em>ModularRSSM</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.save_pretrained">
+<span class="sig-name descname"><span class="pre">save_pretrained</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/simulusion/models/modular_rssm.html#ModularRSSM.save_pretrained"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.save_pretrained" title="Link to this definition">#</a></dt>
+<dd><p>Write the weights and build arguments for <a class="reference internal" href="#simulusion.models.modular_rssm.ModularRSSM.from_pretrained" title="simulusion.models.modular_rssm.ModularRSSM.from_pretrained"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pretrained()</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a directory (<code class="docutils literal notranslate"><span class="pre">model.pt</span></code> goes in it) or the checkpoint
+file itself. A model assembled by hand, not by
+<a class="reference internal" href="#simulusion.models.modular_rssm.create_modular_rssm" title="simulusion.models.modular_rssm.create_modular_rssm"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_modular_rssm()</span></code></a>, has no build arguments: pass the
+<code class="docutils literal notranslate"><span class="pre">create_modular_rssm</span></code> arguments that describe it as <code class="docutils literal notranslate"><span class="pre">config</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
+<li><p><strong>config</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="simulusion.models.modular_rssm.ModularRSSM.stoch_size">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stoch_size</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#simulusion.models.modular_rssm.ModularRSSM.stoch_size" title="Link to this definition">#</a></dt>
@@ -40326,7 +40807,7 @@ from the previous implementation.</p>
 <dd class="field-odd"><p>Feature vectors with shape (B, output_size).</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>features</p>
+<dd class="field-even"><p><a class="reference internal" href="#simulusion.data.lerobot.LeRobotEpisodes.features" title="simulusion.data.lerobot.LeRobotEpisodes.features">features</a></p>
 </dd>
 </dl>
 <dl class="py method">
@@ -40341,7 +40822,7 @@ from the previous implementation.</p>
 <dd class="field-even"><p>Feature vectors (B, output_size)</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>features</p>
+<dd class="field-odd"><p><a class="reference internal" href="#simulusion.data.lerobot.LeRobotEpisodes.features" title="simulusion.data.lerobot.LeRobotEpisodes.features">features</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -47111,10 +47592,15 @@ along the batch dimension.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.sequence.frames_to_float"><code class="docutils literal notranslate"><span class="pre">frames_to_float()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.sequence.one_hot_actions"><code class="docutils literal notranslate"><span class="pre">one_hot_actions()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.LeRobotEpisodes"><code class="docutils literal notranslate"><span class="pre">LeRobotEpisodes</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.LeRobotEpisodes.repo_id"><code class="docutils literal notranslate"><span class="pre">LeRobotEpisodes.repo_id</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.LeRobotEpisodes.info"><code class="docutils literal notranslate"><span class="pre">LeRobotEpisodes.info</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.LeRobotEpisodes.features"><code class="docutils literal notranslate"><span class="pre">LeRobotEpisodes.features</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.LeRobotEpisodes.lengths"><code class="docutils literal notranslate"><span class="pre">LeRobotEpisodes.lengths</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.LeRobotEpisodes.meta"><code class="docutils literal notranslate"><span class="pre">LeRobotEpisodes.meta</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.LeRobotEpisodes.download"><code class="docutils literal notranslate"><span class="pre">LeRobotEpisodes.download()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.export_lerobot"><code class="docutils literal notranslate"><span class="pre">export_lerobot()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.lerobot.import_lerobot"><code class="docutils literal notranslate"><span class="pre">import_lerobot()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.rlds.RLDSKeys"><code class="docutils literal notranslate"><span class="pre">RLDSKeys</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.data.rlds.RLDSKeys.image"><code class="docutils literal notranslate"><span class="pre">RLDSKeys.image</span></code></a></li>
@@ -47231,6 +47717,8 @@ along the batch dimension.</p>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet"><code class="docutils literal notranslate"><span class="pre">Planet</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.from_pretrained"><code class="docutils literal notranslate"><span class="pre">Planet.from_pretrained()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.save_pretrained"><code class="docutils literal notranslate"><span class="pre">Planet.save_pretrained()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.warmup"><code class="docutils literal notranslate"><span class="pre">Planet.warmup()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.planet.Planet.train"><code class="docutils literal notranslate"><span class="pre">Planet.train()</span></code></a></li>
 </ul>
@@ -47310,6 +47798,9 @@ along the batch dimension.</p>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM"><code class="docutils literal notranslate"><span class="pre">ModularRSSM</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.build_config"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.build_config</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.from_pretrained"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.from_pretrained()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.save_pretrained"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.save_pretrained()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.stoch_size"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.stoch_size</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.deter_size"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.deter_size</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#simulusion.models.modular_rssm.ModularRSSM.embed_size"><code class="docutils literal notranslate"><span class="pre">ModularRSSM.embed_size</span></code></a></li>

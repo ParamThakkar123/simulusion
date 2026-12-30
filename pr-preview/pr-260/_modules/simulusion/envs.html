@@ -721,6 +721,11 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="n">make_robotics_env</span>
         <span class="k">return</span> <span class="n">register_gymnasium_robotics_envs</span>
 
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"LeRobotEnv"</span><span class="p">,</span> <span class="s2">"list_lerobot_envs"</span><span class="p">,</span> <span class="s2">"make_lerobot_env"</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">lerobot_env</span>
+
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">lerobot_env</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+
     <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
         <span class="s2">"MuJoCoImageEnv"</span><span class="p">,</span>
         <span class="s2">"MujocoEnv"</span><span class="p">,</span>
@@ -969,6 +974,10 @@ window.runMermaid = runMermaid;</script>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.robotics_env</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_robotics_env</span>
 
         <span class="k">return</span> <span class="n">make_robotics_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">backend</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"lerobot"</span><span class="p">,</span> <span class="s2">"le_robot"</span><span class="p">,</span> <span class="s2">"le-robot"</span><span class="p">}:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.lerobot_env</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_lerobot_env</span>
+
+        <span class="k">return</span> <span class="n">make_lerobot_env</span><span class="p">(</span><span class="n">env_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">backend</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"world-model"</span><span class="p">,</span> <span class="s2">"world_model"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"wm"</span><span class="p">}:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.world_model_env</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_world_model_env</span>
 
@@ -1093,6 +1102,9 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"make_mujoco_env_from_config"</span><span class="p">,</span>
     <span class="s2">"list_gymnasium_robotics_envs"</span><span class="p">,</span>
     <span class="s2">"make_robotics_env"</span><span class="p">,</span>
+    <span class="s2">"LeRobotEnv"</span><span class="p">,</span>
+    <span class="s2">"list_lerobot_envs"</span><span class="p">,</span>
+    <span class="s2">"make_lerobot_env"</span><span class="p">,</span>
     <span class="s2">"register_gymnasium_robotics_envs"</span><span class="p">,</span>
     <span class="s2">"GymImageEnv"</span><span class="p">,</span>
     <span class="s2">"make_gym_env"</span><span class="p">,</span>

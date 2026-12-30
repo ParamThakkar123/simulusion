@@ -688,10 +688,10 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="sd">"""Read LeRobot datasets as Simulusion episodes.</span>
 
 <span class="sd">`LeRobot`_ is the Hugging Face format most open robot datasets now ship in.</span>
-<span class="sd">:class:`LeRobotEpisodes` reads one from a local folder, without the</span>
-<span class="sd">``lerobot`` package: the format is Parquet for the low-dimensional signals</span>
-<span class="sd">plus MP4 per camera, described by ``meta/info.json``. Both layouts are</span>
-<span class="sd">supported:</span>
+<span class="sd">:class:`LeRobotEpisodes` reads one from a local folder or straight from the</span>
+<span class="sd">Hugging Face Hub, without the ``lerobot`` package: the format is Parquet for</span>
+<span class="sd">the low-dimensional signals plus MP4 per camera, described by</span>
+<span class="sd">``meta/info.json``. Both layouts are supported:</span>
 
 <span class="sd">* **v2.x**: one Parquet file and one MP4 per camera per episode, listed in</span>
 <span class="sd">  ``meta/episodes.jsonl``.</span>
@@ -703,13 +703,19 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    from simulusion.data import LeRobotEpisodes, SequenceDataset</span>
 
 <span class="sd">    episodes = LeRobotEpisodes("datasets/pusht")         # a local dataset folder</span>
+<span class="sd">    episodes = LeRobotEpisodes("lerobot/pusht")          # or a dataset on the Hub</span>
 <span class="sd">    episodes[0].frames.shape                               # (T, 96, 96, 3)</span>
 <span class="sd">    episodes[0].actions.shape                              # (T - 1, 2)</span>
 <span class="sd">    windows = SequenceDataset(episodes, sequence_length=16)</span>
 
 <span class="sd">or convert once to an episode folder: ``simulusion datasets import lerobot</span>
-<span class="sd">datasets/pusht data/pusht``. Needs ``pip install simulusion[lerobot]``</span>
-<span class="sd">(PyArrow and PyAV).</span>
+<span class="sd">lerobot/pusht data/pusht``. Needs ``pip install simulusion[lerobot]``</span>
+<span class="sd">(PyArrow, PyAV and huggingface_hub). From the Hub, only the metadata is</span>
+<span class="sd">downloaded at first; an episode's Parquet and video files are fetched when it</span>
+<span class="sd">is read, into the ``huggingface_hub`` cache.</span>
+
+<span class="sd">:func:`export_lerobot` goes the other way: it writes episodes as a LeRobot</span>
+<span class="sd">v3.0 dataset, for LeRobot's policies and tools or for the Hub.</span>
 
 <span class="sd">How LeRobot maps onto :class:`~simulusion.data.episode.Episode`: the chosen</span>
 <span class="sd">camera becomes ``frames`` and the others ``cameras``; ``action`` becomes</span>
@@ -727,6 +733,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
 
@@ -739,6 +746,7 @@ window.runMermaid = runMermaid;</script>
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="n">IMAGE_PREFIX</span> <span class="o">=</span> <span class="s2">"observation.images."</span>
+<span class="n">_REPO_ID</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^[A-Za-z0-9][\w.-]*/[\w.-]+$"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="LeRobotEpisodes">
@@ -747,13 +755,15 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""The episodes of a LeRobot dataset; ``dataset[i]`` decodes episode ``i``.</span>
 
 <span class="sd">    Args:</span>
-<span class="sd">        source: A local dataset folder, the one holding ``meta/info.json``.</span>
+<span class="sd">        source: A local dataset folder, the one holding ``meta/info.json``,</span>
+<span class="sd">            or a dataset repo id on the Hugging Face Hub (``"lerobot/pusht"``).</span>
 <span class="sd">        camera: Feature key of the view to use as ``frames``</span>
 <span class="sd">            (``"observation.images.top"``, or just ``"top"``). Defaults to the</span>
 <span class="sd">            first camera in name order.</span>
 <span class="sd">        extra_cameras: Further views to keep as ``cameras``: ``"all"``, or a</span>
 <span class="sd">            list of keys. ``()`` keeps none (less decoding).</span>
 <span class="sd">        episodes: Episode indices to read; all when ``None``.</span>
+<span class="sd">        revision: For a Hub dataset, the branch, tag or commit to read.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -763,10 +773,24 @@ window.runMermaid = runMermaid;</script>
         <span class="n">camera</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">extra_cameras</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
         <span class="n">episodes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">revision</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">_require_pyarrow</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+        <span class="c1">#: The Hub dataset this reads, or ``None`` for a local folder.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">repo_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">revision</span> <span class="o">=</span> <span class="n">revision</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
+            <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">_REPO_ID</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">repo_id</span> <span class="o">=</span> <span class="n">source</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="n">_download_meta</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">revision</span><span class="p">)</span>
+            <span class="c1"># The files of one commit, however the branch moves meanwhile.</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"snapshots"</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">revision</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">name</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"meta"</span> <span class="o">/</span> <span class="s2">"info.json"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2"> is not a LeRobot dataset folder (no meta/info.json)."</span>
@@ -840,13 +864,44 @@ window.runMermaid = runMermaid;</script>
             <span class="p">},</span>
         <span class="p">)</span>
 
+<div class="viewcode-block" id="LeRobotEpisodes.download">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.LeRobotEpisodes.download">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Fetch every file of the selected episodes now; returns the folder.</span>
+
+<span class="sd">        Only for a Hub dataset (a local one is already there). Without it,</span>
+<span class="sd">        files are fetched as episodes are read.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_episodes</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data_path</span><span class="p">(</span><span class="n">record</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_cameras</span><span class="p">]:</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">features</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dtype"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"video"</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_path</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">record</span><span class="p">))</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span></div>
+
+
     <span class="c1"># ------------------------------------------------------------- reading</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""``path`` under :attr:`root`, downloaded first if the Hub holds it."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo_id</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="k">return</span> <span class="n">path</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">hf_hub_download</span>
+
+        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span>
+            <span class="n">hf_hub_download</span><span class="p">(</span>
+                <span class="n">repo_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_id</span><span class="p">,</span>
+                <span class="n">filename</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">(),</span>
+                <span class="n">repo_type</span><span class="o">=</span><span class="s2">"dataset"</span><span class="p">,</span>
+                <span class="n">revision</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">revision</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_read_episode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Episode</span><span class="p">:</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow.compute</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pc</span>
 
         <span class="n">index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"episode_index"</span><span class="p">])</span>
-        <span class="n">table</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_table</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data_path</span><span class="p">(</span><span class="n">record</span><span class="p">))</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_table</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data_path</span><span class="p">(</span><span class="n">record</span><span class="p">)))</span>
         <span class="n">table</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pc</span><span class="o">.</span><span class="n">equal</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"episode_index"</span><span class="p">],</span> <span class="n">index</span><span class="p">))</span>
         <span class="k">if</span> <span class="s2">"frame_index"</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">column_names</span><span class="p">:</span>
             <span class="n">table</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="s2">"frame_index"</span><span class="p">)</span>
@@ -913,14 +968,14 @@ window.runMermaid = runMermaid;</script>
             <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">column</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">to_pylist</span><span class="p">():</span>
                 <span class="n">data</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bytes"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="n">cell</span>
                 <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">cell</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"path"</span><span class="p">):</span>
-                    <span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">cell</span><span class="p">[</span><span class="s2">"path"</span><span class="p">])</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+                    <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">cell</span><span class="p">[</span><span class="s2">"path"</span><span class="p">])</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
                 <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"An image in '</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">' has neither bytes nor a path."</span>
                     <span class="p">)</span>
                 <span class="n">images</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">data</span><span class="p">))</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)))</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">images</span><span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_path</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">record</span><span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fetch</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_path</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">record</span><span class="p">))</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v3</span><span class="p">:</span>
             <span class="n">start</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"videos/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">/from_timestamp"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
             <span class="n">end</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"videos/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">/to_timestamp"</span><span class="p">)</span>
@@ -1033,19 +1088,412 @@ window.runMermaid = runMermaid;</script>
     <span class="n">camera</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">extra_cameras</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">episodes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">revision</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert a LeRobot dataset into an episode folder; returns ``out_dir``."""</span>
+<span class="w">    </span><span class="sd">"""Convert a LeRobot dataset into an episode folder; returns ``out_dir``.</span>
+
+<span class="sd">    ``source`` is a local dataset folder or a Hub dataset repo id.</span>
+<span class="sd">    """</span>
     <span class="n">dataset</span> <span class="o">=</span> <span class="n">LeRobotEpisodes</span><span class="p">(</span>
         <span class="n">source</span><span class="p">,</span>
         <span class="n">camera</span><span class="o">=</span><span class="n">camera</span><span class="p">,</span>
         <span class="n">extra_cameras</span><span class="o">=</span><span class="n">extra_cameras</span><span class="p">,</span>
         <span class="n">episodes</span><span class="o">=</span><span class="n">episodes</span><span class="p">,</span>
+        <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">with</span> <span class="n">EpisodeWriter</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="n">dataset</span><span class="o">.</span><span class="n">meta</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dataset</span><span class="p">)):</span>
             <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span></div>
 
+
+
+<div class="viewcode-block" id="export_lerobot">
+<a class="viewcode-back" href="../../../api_reference.html#simulusion.export_lerobot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">export_lerobot</span><span class="p">(</span>
+    <span class="n">episodes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Episode</span><span class="p">],</span>
+    <span class="n">out_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">fps</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">camera</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"main"</span><span class="p">,</span>
+    <span class="n">task</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">robot_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">frames_per_file</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20_000</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write episodes as a LeRobot v3.0 dataset; returns ``out_dir``.</span>
+
+<span class="sd">    The inverse of :class:`LeRobotEpisodes`: ``frames`` become the video</span>
+<span class="sd">    ``observation.images.&lt;camera&gt;`` and ``cameras`` further views;</span>
+<span class="sd">    ``observations["state"]`` becomes ``observation.state``; ``actions``,</span>
+<span class="sd">    ``rewards`` and ``terminated | truncated`` become ``action``,</span>
+<span class="sd">    ``next.reward`` and ``next.done``. LeRobot stores one row per frame, so</span>
+<span class="sd">    the last row repeats the final action, with reward 0. ``language`` (or</span>
+<span class="sd">    ``task``, when an episode has none) is the episode's task.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        episodes: Episodes of one environment: an</span>
+<span class="sd">            :class:`~simulusion.data.folder.EpisodeFolder`, a list, any iterable.</span>
+<span class="sd">        out_dir: Folder to write; it must be new or empty.</span>
+<span class="sd">        fps: Frames per second; defaults to the episodes' own</span>
+<span class="sd">            (``episodes.meta.fps``), else 30.</span>
+<span class="sd">        camera: Name of the main view.</span>
+<span class="sd">        task: Task for episodes without ``language``.</span>
+<span class="sd">        robot_type: ``robot_type`` in ``meta/info.json``.</span>
+<span class="sd">        frames_per_file: Start a new Parquet and video file once the current</span>
+<span class="sd">            one holds this many frames (v3.0 keeps many episodes per file).</span>
+
+<span class="sd">    Upload the folder with ``huggingface-cli upload &lt;user&gt;/&lt;name&gt; &lt;out_dir&gt;</span>
+<span class="sd">    --repo-type dataset``.</span>
+<span class="sd">    """</span>
+    <span class="n">_require_pyarrow</span><span class="p">()</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pa</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow.parquet</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pq</span>
+
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">root</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">FileExistsError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> is not empty."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">fps</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">fps</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">episodes</span><span class="p">,</span> <span class="s2">"meta"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"fps"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">30.0</span>
+    <span class="n">fps</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">fps</span><span class="p">)</span>
+    <span class="n">chunk_size</span> <span class="o">=</span> <span class="mi">1000</span>
+    <span class="n">data_path</span> <span class="o">=</span> <span class="s2">"data/chunk-</span><span class="si">{chunk_index:03d}</span><span class="s2">/file-</span><span class="si">{file_index:03d}</span><span class="s2">.parquet"</span>
+    <span class="n">video_path</span> <span class="o">=</span> <span class="s2">"videos/</span><span class="si">{video_key}</span><span class="s2">/chunk-</span><span class="si">{chunk_index:03d}</span><span class="s2">/file-</span><span class="si">{file_index:03d}</span><span class="s2">.mp4"</span>
+    <span class="n">features</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">tasks</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">records</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">all_stats</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">buffered</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">writers</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">_VideoWriter</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">file_number</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">frames_in_file</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">total_frames</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">feature</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">features</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="o">!=</span> <span class="n">value</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">' differs between episodes (</span><span class="si">{</span><span class="n">features</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">}</span><span class="s2"> then "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">): a LeRobot dataset has one shape per feature."</span>
+            <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">place</span><span class="p">(</span><span class="n">number</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"chunk_index"</span><span class="p">:</span> <span class="n">number</span> <span class="o">//</span> <span class="n">chunk_size</span><span class="p">,</span> <span class="s2">"file_index"</span><span class="p">:</span> <span class="n">number</span> <span class="o">%</span> <span class="n">chunk_size</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">flush</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Close the current Parquet and video files."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">buffered</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">arrays</span><span class="p">,</span> <span class="n">schema</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">parts</span> <span class="ow">in</span> <span class="n">buffered</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+            <span class="n">dtype</span> <span class="o">=</span> <span class="n">features</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"dtype"</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">features</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"scalar"</span><span class="p">]:</span>
+                <span class="n">arrays</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">pa</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+                <span class="n">schema</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"dtype"</span><span class="p">:</span> <span class="n">dtype</span><span class="p">,</span> <span class="s2">"_type"</span><span class="p">:</span> <span class="s2">"Value"</span><span class="p">}</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">width</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">arrays</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">pa</span><span class="o">.</span><span class="n">FixedSizeListArray</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span>
+                    <span class="n">pa</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)),</span> <span class="n">width</span>
+                <span class="p">)</span>
+                <span class="n">schema</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="s2">"feature"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"dtype"</span><span class="p">:</span> <span class="n">dtype</span><span class="p">,</span> <span class="s2">"_type"</span><span class="p">:</span> <span class="s2">"Value"</span><span class="p">},</span>
+                    <span class="s2">"length"</span><span class="p">:</span> <span class="n">width</span><span class="p">,</span>
+                    <span class="s2">"_type"</span><span class="p">:</span> <span class="s2">"Sequence"</span><span class="p">,</span>
+                <span class="p">}</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="n">pa</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="n">arrays</span><span class="p">)</span><span class="o">.</span><span class="n">replace_schema_metadata</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">"huggingface"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"info"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"features"</span><span class="p">:</span> <span class="n">schema</span><span class="p">}})}</span>
+        <span class="p">)</span>
+        <span class="n">file</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">data_path</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="n">place</span><span class="p">(</span><span class="n">file_number</span><span class="p">))</span>
+        <span class="n">file</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">pq</span><span class="o">.</span><span class="n">write_table</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+        <span class="n">buffered</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">writer</span> <span class="ow">in</span> <span class="n">writers</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">writer</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="n">writers</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">episode</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">episodes</span><span class="p">):</span>
+        <span class="n">T</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">episode</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">frames_in_file</span> <span class="ow">and</span> <span class="n">frames_in_file</span> <span class="o">+</span> <span class="n">T</span> <span class="o">&gt;</span> <span class="n">frames_per_file</span><span class="p">:</span>
+            <span class="n">flush</span><span class="p">()</span>
+            <span class="n">file_number</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">frames_in_file</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">stats</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scalar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">flat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">flat</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">bool</span><span class="p">:</span>
+                <span class="n">dtype</span> <span class="o">=</span> <span class="s2">"bool"</span>
+            <span class="k">elif</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
+                <span class="n">flat</span><span class="p">,</span> <span class="n">dtype</span> <span class="o">=</span> <span class="n">flat</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="s2">"int64"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">flat</span><span class="p">,</span> <span class="n">dtype</span> <span class="o">=</span> <span class="n">flat</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="s2">"float32"</span>
+            <span class="n">feature</span><span class="p">(</span>
+                <span class="n">key</span><span class="p">,</span>
+                <span class="p">{</span>
+                    <span class="s2">"dtype"</span><span class="p">:</span> <span class="n">dtype</span><span class="p">,</span>
+                    <span class="s2">"shape"</span><span class="p">:</span> <span class="p">[</span><span class="n">flat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
+                    <span class="s2">"names"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="s2">"fps"</span><span class="p">:</span> <span class="n">fps</span><span class="p">,</span>
+                    <span class="s2">"scalar"</span><span class="p">:</span> <span class="n">scalar</span><span class="p">,</span>
+                <span class="p">},</span>
+            <span class="p">)</span>
+            <span class="n">buffered</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span>
+            <span class="n">stats</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_stats</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">episode</span><span class="o">.</span><span class="n">observations</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+            <span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">"observation.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">episode</span><span class="o">.</span><span class="n">actions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">actions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">episode</span><span class="o">.</span><span class="n">actions</span><span class="p">)</span>
+            <span class="n">add</span><span class="p">(</span><span class="s2">"action"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">actions</span><span class="p">,</span> <span class="n">actions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:]])</span> <span class="k">if</span> <span class="n">T</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">actions</span><span class="p">)</span>
+        <span class="n">language</span> <span class="o">=</span> <span class="n">episode</span><span class="o">.</span><span class="n">language</span> <span class="ow">or</span> <span class="n">task</span> <span class="ow">or</span> <span class="s2">"No task given."</span>
+        <span class="n">task_index</span> <span class="o">=</span> <span class="n">tasks</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">language</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tasks</span><span class="p">))</span>
+        <span class="n">add</span><span class="p">(</span><span class="s2">"episode_index"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">index</span><span class="p">),</span> <span class="n">scalar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">add</span><span class="p">(</span><span class="s2">"frame_index"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">T</span><span class="p">),</span> <span class="n">scalar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">add</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="n">fps</span><span class="p">,</span> <span class="n">scalar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">episode</span><span class="o">.</span><span class="n">rewards</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">add</span><span class="p">(</span><span class="s2">"next.reward"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">episode</span><span class="o">.</span><span class="n">rewards</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">scalar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="n">episode</span><span class="o">.</span><span class="n">terminated</span><span class="p">,</span> <span class="n">episode</span><span class="o">.</span><span class="n">truncated</span><span class="p">)</span> <span class="k">if</span> <span class="n">e</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">ends</span><span class="p">:</span>
+            <span class="n">done</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logical_or</span><span class="o">.</span><span class="n">reduce</span><span class="p">(</span><span class="n">ends</span><span class="p">)</span>
+            <span class="n">add</span><span class="p">(</span><span class="s2">"next.done"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">done</span><span class="p">,</span> <span class="n">done</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:]),</span> <span class="n">scalar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">add</span><span class="p">(</span><span class="s2">"index"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">total_frames</span><span class="p">,</span> <span class="n">total_frames</span> <span class="o">+</span> <span class="n">T</span><span class="p">),</span> <span class="n">scalar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">add</span><span class="p">(</span><span class="s2">"task_index"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">task_index</span><span class="p">),</span> <span class="n">scalar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="n">record</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"episode_index"</span><span class="p">:</span> <span class="n">index</span><span class="p">,</span>
+            <span class="s2">"data/chunk_index"</span><span class="p">:</span> <span class="n">place</span><span class="p">(</span><span class="n">file_number</span><span class="p">)[</span><span class="s2">"chunk_index"</span><span class="p">],</span>
+            <span class="s2">"data/file_index"</span><span class="p">:</span> <span class="n">place</span><span class="p">(</span><span class="n">file_number</span><span class="p">)[</span><span class="s2">"file_index"</span><span class="p">],</span>
+            <span class="s2">"dataset_from_index"</span><span class="p">:</span> <span class="n">total_frames</span><span class="p">,</span>
+            <span class="s2">"dataset_to_index"</span><span class="p">:</span> <span class="n">total_frames</span> <span class="o">+</span> <span class="n">T</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">frames</span> <span class="ow">in</span> <span class="p">{</span><span class="n">camera</span><span class="p">:</span> <span class="n">episode</span><span class="o">.</span><span class="n">frames</span><span class="p">,</span> <span class="o">**</span><span class="n">episode</span><span class="o">.</span><span class="n">cameras</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="n">IMAGE_PREFIX</span> <span class="o">+</span> <span class="n">name</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">writers</span><span class="p">:</span>
+                <span class="n">writers</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_VideoWriter</span><span class="p">(</span>
+                    <span class="n">root</span> <span class="o">/</span> <span class="n">video_path</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">video_key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="o">**</span><span class="n">place</span><span class="p">(</span><span class="n">file_number</span><span class="p">)),</span> <span class="n">fps</span>
+                <span class="p">)</span>
+            <span class="n">writer</span> <span class="o">=</span> <span class="n">writers</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+            <span class="n">feature</span><span class="p">(</span>
+                <span class="n">key</span><span class="p">,</span>
+                <span class="p">{</span>
+                    <span class="s2">"dtype"</span><span class="p">:</span> <span class="s2">"video"</span><span class="p">,</span>
+                    <span class="s2">"shape"</span><span class="p">:</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">frames</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">frames</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span> <span class="mi">3</span><span class="p">],</span>
+                    <span class="s2">"names"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"height"</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">,</span> <span class="s2">"channel"</span><span class="p">],</span>
+                    <span class="s2">"info"</span><span class="p">:</span> <span class="p">{</span>
+                        <span class="s2">"video.fps"</span><span class="p">:</span> <span class="n">fps</span><span class="p">,</span>
+                        <span class="s2">"video.height"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">frames</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+                        <span class="s2">"video.width"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">frames</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span>
+                        <span class="s2">"video.channels"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+                        <span class="s2">"video.codec"</span><span class="p">:</span> <span class="n">writer</span><span class="o">.</span><span class="n">codec</span><span class="p">,</span>
+                        <span class="s2">"video.pix_fmt"</span><span class="p">:</span> <span class="s2">"yuv420p"</span><span class="p">,</span>
+                        <span class="s2">"video.is_depth_map"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                        <span class="s2">"has_audio"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                    <span class="p">},</span>
+                <span class="p">},</span>
+            <span class="p">)</span>
+            <span class="n">record</span><span class="p">[</span><span class="sa">f</span><span class="s2">"videos/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">/chunk_index"</span><span class="p">]</span> <span class="o">=</span> <span class="n">place</span><span class="p">(</span><span class="n">file_number</span><span class="p">)[</span><span class="s2">"chunk_index"</span><span class="p">]</span>
+            <span class="n">record</span><span class="p">[</span><span class="sa">f</span><span class="s2">"videos/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">/file_index"</span><span class="p">]</span> <span class="o">=</span> <span class="n">place</span><span class="p">(</span><span class="n">file_number</span><span class="p">)[</span><span class="s2">"file_index"</span><span class="p">]</span>
+            <span class="n">record</span><span class="p">[</span><span class="sa">f</span><span class="s2">"videos/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">/from_timestamp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">writer</span><span class="o">.</span><span class="n">frames</span> <span class="o">/</span> <span class="n">fps</span>
+            <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+            <span class="n">record</span><span class="p">[</span><span class="sa">f</span><span class="s2">"videos/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">/to_timestamp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">writer</span><span class="o">.</span><span class="n">frames</span> <span class="o">/</span> <span class="n">fps</span>
+            <span class="n">stats</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_image_stats</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+        <span class="n">record</span><span class="p">[</span><span class="s2">"tasks"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">language</span><span class="p">]</span>
+        <span class="n">record</span><span class="p">[</span><span class="s2">"length"</span><span class="p">]</span> <span class="o">=</span> <span class="n">T</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">stats</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">record</span><span class="p">[</span><span class="sa">f</span><span class="s2">"stats/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="n">record</span><span class="p">[</span><span class="s2">"meta/episodes/chunk_index"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">record</span><span class="p">[</span><span class="s2">"meta/episodes/file_index"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+        <span class="n">all_stats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stats</span><span class="p">)</span>
+        <span class="n">total_frames</span> <span class="o">+=</span> <span class="n">T</span>
+        <span class="n">frames_in_file</span> <span class="o">+=</span> <span class="n">T</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">records</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"There are no episodes to export."</span><span class="p">)</span>
+    <span class="n">flush</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">features</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="n">value</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"scalar"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"codebase_version"</span><span class="p">:</span> <span class="s2">"v3.0"</span><span class="p">,</span>
+        <span class="s2">"robot_type"</span><span class="p">:</span> <span class="n">robot_type</span> <span class="ow">or</span> <span class="s2">"unknown"</span><span class="p">,</span>
+        <span class="s2">"total_episodes"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">),</span>
+        <span class="s2">"total_frames"</span><span class="p">:</span> <span class="n">total_frames</span><span class="p">,</span>
+        <span class="s2">"total_tasks"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">tasks</span><span class="p">),</span>
+        <span class="s2">"chunks_size"</span><span class="p">:</span> <span class="n">chunk_size</span><span class="p">,</span>
+        <span class="s2">"fps"</span><span class="p">:</span> <span class="n">fps</span><span class="p">,</span>
+        <span class="s2">"splits"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"train"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"0:</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">},</span>
+        <span class="s2">"data_path"</span><span class="p">:</span> <span class="n">data_path</span><span class="p">,</span>
+        <span class="s2">"video_path"</span><span class="p">:</span> <span class="n">video_path</span><span class="p">,</span>
+        <span class="s2">"features"</span><span class="p">:</span> <span class="n">features</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">meta</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"meta"</span>
+    <span class="p">(</span><span class="n">meta</span> <span class="o">/</span> <span class="s2">"episodes"</span> <span class="o">/</span> <span class="s2">"chunk-000"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">meta</span> <span class="o">/</span> <span class="s2">"info.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">meta</span> <span class="o">/</span> <span class="s2">"stats.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">_merge_stats</span><span class="p">(</span><span class="n">all_stats</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"utf-8"</span>
+    <span class="p">)</span>
+    <span class="n">pq</span><span class="o">.</span><span class="n">write_table</span><span class="p">(</span>
+        <span class="n">pa</span><span class="o">.</span><span class="n">Table</span><span class="o">.</span><span class="n">from_pylist</span><span class="p">(</span><span class="n">records</span><span class="p">),</span>
+        <span class="n">meta</span> <span class="o">/</span> <span class="s2">"episodes"</span> <span class="o">/</span> <span class="s2">"chunk-000"</span> <span class="o">/</span> <span class="s2">"file-000.parquet"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># LeRobot keeps tasks as a pandas frame indexed by the task's text.</span>
+    <span class="n">pandas_meta</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"index_columns"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"__index_level_0__"</span><span class="p">],</span>
+        <span class="s2">"column_indexes"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"field_name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"pandas_type"</span><span class="p">:</span> <span class="s2">"unicode"</span><span class="p">,</span>
+                <span class="s2">"numpy_type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+                <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"encoding"</span><span class="p">:</span> <span class="s2">"UTF-8"</span><span class="p">},</span>
+            <span class="p">}</span>
+        <span class="p">],</span>
+        <span class="s2">"columns"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"task_index"</span><span class="p">,</span>
+                <span class="s2">"field_name"</span><span class="p">:</span> <span class="s2">"task_index"</span><span class="p">,</span>
+                <span class="s2">"pandas_type"</span><span class="p">:</span> <span class="s2">"int64"</span><span class="p">,</span>
+                <span class="s2">"numpy_type"</span><span class="p">:</span> <span class="s2">"int64"</span><span class="p">,</span>
+                <span class="s2">"metadata"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">},</span>
+            <span class="p">{</span>
+                <span class="s2">"name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"field_name"</span><span class="p">:</span> <span class="s2">"__index_level_0__"</span><span class="p">,</span>
+                <span class="s2">"pandas_type"</span><span class="p">:</span> <span class="s2">"unicode"</span><span class="p">,</span>
+                <span class="s2">"numpy_type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+                <span class="s2">"metadata"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">],</span>
+        <span class="s2">"creator"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"library"</span><span class="p">:</span> <span class="s2">"pyarrow"</span><span class="p">,</span> <span class="s2">"version"</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">__version__</span><span class="p">},</span>
+        <span class="s2">"pandas_version"</span><span class="p">:</span> <span class="s2">"2.2.3"</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">pq</span><span class="o">.</span><span class="n">write_table</span><span class="p">(</span>
+        <span class="n">pa</span><span class="o">.</span><span class="n">table</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"task_index"</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">tasks</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="nb">type</span><span class="o">=</span><span class="n">pa</span><span class="o">.</span><span class="n">int64</span><span class="p">()),</span>
+                <span class="s2">"__index_level_0__"</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">tasks</span><span class="p">),</span> <span class="nb">type</span><span class="o">=</span><span class="n">pa</span><span class="o">.</span><span class="n">string</span><span class="p">()),</span>
+            <span class="p">}</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">replace_schema_metadata</span><span class="p">({</span><span class="s2">"pandas"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">pandas_meta</span><span class="p">)}),</span>
+        <span class="n">meta</span> <span class="o">/</span> <span class="s2">"tasks.parquet"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">root</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_VideoWriter</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""An MP4 that episodes are appended to, one after the other."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">fps</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">av</span>
+
+        <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_av</span> <span class="o">=</span> <span class="n">av</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_container</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">av</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_library</span> <span class="o">=</span> <span class="s2">"libx264"</span> <span class="k">if</span> <span class="s2">"libx264"</span> <span class="ow">in</span> <span class="n">av</span><span class="o">.</span><span class="n">codecs_available</span> <span class="k">else</span> <span class="s2">"mpeg4"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">codec</span> <span class="o">=</span> <span class="s2">"h264"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_library</span> <span class="o">==</span> <span class="s2">"libx264"</span> <span class="k">else</span> <span class="s2">"mpeg4"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_fps</span> <span class="o">=</span> <span class="n">fps</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">frames</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+        <span class="n">frames</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_container</span><span class="o">.</span><span class="n">add_stream</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_library</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="n">Fraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_fps</span><span class="p">)</span><span class="o">.</span><span class="n">limit_denominator</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="o">.</span><span class="n">width</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">frames</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="o">.</span><span class="n">height</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">frames</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="o">.</span><span class="n">pix_fmt</span> <span class="o">=</span> <span class="s2">"yuv420p"</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_library</span> <span class="o">==</span> <span class="s2">"libx264"</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="o">.</span><span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"crf"</span><span class="p">:</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"preset"</span><span class="p">:</span> <span class="s2">"ultrafast"</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_av</span><span class="o">.</span><span class="n">VideoFrame</span><span class="o">.</span><span class="n">from_ndarray</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"rgb24"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">packet</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_container</span><span class="o">.</span><span class="n">mux</span><span class="p">(</span><span class="n">packet</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">frames</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">packet</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stream</span><span class="o">.</span><span class="n">encode</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_container</span><span class="o">.</span><span class="n">mux</span><span class="p">(</span><span class="n">packet</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_container</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_stats</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""LeRobot's per-episode statistics of a ``(T, D)`` feature."""</span>
+    <span class="n">numbers</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"min"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+        <span class="s2">"max"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+        <span class="s2">"mean"</span><span class="p">:</span> <span class="n">numbers</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+        <span class="s2">"std"</span><span class="p">:</span> <span class="n">numbers</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+        <span class="s2">"count"</span><span class="p">:</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])],</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_image_stats</span><span class="p">(</span><span class="n">frames</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Per-channel statistics of a view in ``[0, 1]``, shaped ``(3, 1, 1)``."""</span>
+    <span class="n">picks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">))))</span>
+    <span class="n">pixels</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="n">picks</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">frames</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mf">255.0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">channels</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]]:</span>
+        <span class="k">return</span> <span class="p">[[[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)]]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"min"</span><span class="p">:</span> <span class="n">channels</span><span class="p">(</span><span class="n">pixels</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)),</span>
+        <span class="s2">"max"</span><span class="p">:</span> <span class="n">channels</span><span class="p">(</span><span class="n">pixels</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)),</span>
+        <span class="s2">"mean"</span><span class="p">:</span> <span class="n">channels</span><span class="p">(</span><span class="n">pixels</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)),</span>
+        <span class="s2">"std"</span><span class="p">:</span> <span class="n">channels</span><span class="p">(</span><span class="n">pixels</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)),</span>
+        <span class="s2">"count"</span><span class="p">:</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">picks</span><span class="p">))],</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_merge_stats</span><span class="p">(</span><span class="n">episodes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The dataset's statistics (``meta/stats.json``) from each episode's."""</span>
+    <span class="n">merged</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">episodes</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">episodes</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">e</span><span class="p">]</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s2">"count"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">means</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">stds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s2">"std"</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="p">(</span><span class="n">counts</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="o">*</span> <span class="p">(</span><span class="n">means</span><span class="o">.</span><span class="n">ndim</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">means</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">variance</span> <span class="o">=</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="p">(</span><span class="n">stds</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">means</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">merged</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"min"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s2">"min"</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="s2">"max"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s2">"max"</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="s2">"mean"</span><span class="p">:</span> <span class="n">mean</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="s2">"std"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="s2">"count"</span><span class="p">:</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">())],</span>
+        <span class="p">}</span>
+    <span class="k">return</span> <span class="n">merged</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_download_meta</span><span class="p">(</span><span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The Hub dataset's snapshot folder, holding (so far) only ``meta/``."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">snapshot_download</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo_id</span><span class="si">!r}</span><span class="s2"> is not a local folder. To read it from the Hugging "</span>
+            <span class="s2">"Face Hub: pip install simulusion[lerobot]"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span>
+            <span class="n">snapshot_download</span><span class="p">(</span>
+                <span class="n">repo_id</span><span class="o">=</span><span class="n">repo_id</span><span class="p">,</span>
+                <span class="n">repo_type</span><span class="o">=</span><span class="s2">"dataset"</span><span class="p">,</span>
+                <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">,</span>
+                <span class="n">allow_patterns</span><span class="o">=</span><span class="p">[</span><span class="s2">"meta/*"</span><span class="p">],</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo_id</span><span class="si">!r}</span><span class="s2"> is not a local folder, and it could not be downloaded "</span>
+            <span class="sa">f</span><span class="s2">"as a dataset from the Hugging Face Hub: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_column_array</span><span class="p">(</span><span class="n">table</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -1079,7 +1527,7 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"LeRobotEpisodes"</span><span class="p">,</span> <span class="s2">"import_lerobot"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"LeRobotEpisodes"</span><span class="p">,</span> <span class="s2">"export_lerobot"</span><span class="p">,</span> <span class="s2">"import_lerobot"</span><span class="p">]</span>
 </pre></div>
 
                 </article>
