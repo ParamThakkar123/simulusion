@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
@@ -94,6 +95,80 @@ def resolve_pretrained_file(
             continue
         return Path(downloaded)
     return None
+
+
+_REPO_ID = re.compile(r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")
+
+
+def is_hub_repo_id(name: str | Path) -> bool:
+    """Whether ``name`` reads as a Hugging Face Hub repo id (``owner/name``)."""
+    return isinstance(name, str) and bool(_REPO_ID.match(name))
+
+
+def resolve_pretrained_dir(
+    pretrained_model_name_or_path: str | Path,
+    *,
+    repo_type: str | None = None,
+    revision: str | None = None,
+) -> Path:
+    """A local path as it is, or a Hugging Face Hub repo downloaded whole.
+
+    For loaders that read more than one file (a world model's
+    ``world_model.json`` and weights, a run directory): what exists locally is
+    returned unchanged, and ``owner/name`` is fetched with
+    ``snapshot_download`` (cached by ``huggingface_hub``).
+    """
+    local = Path(pretrained_model_name_or_path)
+    if local.exists():
+        return local
+    if not is_hub_repo_id(pretrained_model_name_or_path):
+        raise FileNotFoundError(
+            f"{pretrained_model_name_or_path!r} is not a local path, and not a "
+            "Hugging Face Hub repo id (owner/name)."
+        )
+    if importlib.util.find_spec("huggingface_hub") is None:
+        raise ImportError(
+            f"{pretrained_model_name_or_path!r} is not a local path. To load it "
+            "from the Hugging Face Hub: pip install huggingface_hub"
+        )
+    from huggingface_hub import snapshot_download
+
+    try:
+        return Path(
+            snapshot_download(
+                repo_id=str(pretrained_model_name_or_path),
+                repo_type=repo_type,
+                revision=revision,
+            )
+        )
+    except Exception as error:
+        raise FileNotFoundError(
+            f"{pretrained_model_name_or_path!r} is not a local path, and it "
+            f"could not be downloaded from the Hugging Face Hub: {error}"
+        ) from error
+
+
+def require_pretrained_file(
+    pretrained_model_name_or_path: str | Path,
+    candidates: tuple[str, ...],
+    *,
+    repo_type: str | None = None,
+    revision: str | None = None,
+) -> Path:
+    """:func:`resolve_pretrained_file`, raising when nothing is found."""
+    file = resolve_pretrained_file(
+        pretrained_model_name_or_path,
+        candidates,
+        repo_type=repo_type,
+        revision=revision,
+    )
+    if file is None:
+        raise FileNotFoundError(
+            f"No checkpoint found at {pretrained_model_name_or_path!r} (a local "
+            f"file or directory, or a Hugging Face Hub repo id); looked for "
+            f"{', '.join(candidates)}."
+        )
+    return file
 
 
 def parameter_count(module: torch.nn.Module, trainable_only: bool = False) -> int:
