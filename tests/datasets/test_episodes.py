@@ -78,6 +78,67 @@ def test_writer_numbers_episodes_and_infers_meta(tmp_path: Path) -> None:
     assert set(train.files).isdisjoint(val.files)
 
 
+def test_interleaved_writers_preserve_each_episode(tmp_path: Path) -> None:
+    large_action = _episode(offset=20)
+    large_action.actions[0] = 5
+    with EpisodeWriter(tmp_path) as first:
+        first.write(_episode(offset=10))
+        with EpisodeWriter(tmp_path) as second:
+            second.write(large_action)
+        first.write(_episode(offset=30))
+    folder = EpisodeFolder(tmp_path)
+    assert [ep.frames[0, 0, 0, 0] for ep in folder] == [10, 20, 30]
+    assert folder.meta.action_dim == 6
+
+
+def test_writer_skips_an_episode_still_being_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    episode = _episode(offset=10)
+    to_arrays = episode.to_arrays
+
+    def save_another_episode() -> dict:
+        assert not list(tmp_path.glob("*.npz"))
+        with EpisodeWriter(tmp_path) as other:
+            other.write(_episode(offset=20))
+        return to_arrays()
+
+    monkeypatch.setattr(episode, "to_arrays", save_another_episode)
+    with EpisodeWriter(tmp_path) as writer:
+        writer.write(episode)
+    assert [ep.frames[0, 0, 0, 0] for ep in EpisodeFolder(tmp_path)] == [10, 20]
+
+
+def test_writer_appends_after_seven_digit_indices(tmp_path: Path) -> None:
+    _episode().save(tmp_path / "episode_999999.npz")
+    previous = _episode(offset=10).save(tmp_path / "episode_1000002.npz")
+    with EpisodeWriter(tmp_path) as writer:
+        path = writer.write(_episode(offset=20))
+    assert path.name == "episode_1000003.npz"
+    assert Episode.load(previous).frames[0, 0, 0, 0] == 10
+    # Read back in the order written, not in text order.
+    assert [ep.frames[0, 0, 0, 0] for ep in EpisodeFolder(tmp_path)] == [0, 10, 20]
+
+
+def test_writer_retries_a_claim_windows_briefly_denies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    touch = Path.touch
+    denied: list[Path] = []
+
+    def deny_once(self: Path, mode: int = 0o666, exist_ok: bool = True) -> None:
+        if self.suffix == ".lock" and not denied:
+            denied.append(self)
+            raise PermissionError(self)
+        touch(self, mode, exist_ok)
+
+    monkeypatch.setattr(Path, "touch", deny_once)
+    with EpisodeWriter(tmp_path) as writer:
+        path = writer.write(_episode())
+    assert path.name == "episode_000000.npz" and len(denied) == 1
+    assert not list(tmp_path.glob("*.lock"))
+
+
 def test_folder_reads_loose_npy_frames(tmp_path: Path) -> None:
     np.save(tmp_path / "clip.npy", np.zeros((5, 8, 8, 3), np.uint8))
     folder = EpisodeFolder(tmp_path)

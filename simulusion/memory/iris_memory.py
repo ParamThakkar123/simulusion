@@ -259,8 +259,8 @@ class IRISReplayBuffer:
         return (
             self.observations[idx],
             self.actions[idx],
-            self.rewards[idx],
-            self.terminals[idx],
+            float(self.rewards[idx]),
+            float(self.terminals[idx]),
         )
 
     def __len__(self) -> int:

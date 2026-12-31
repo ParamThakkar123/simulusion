@@ -273,7 +273,10 @@ class BSuiteImageEnv:
 
         minimum = np.asarray(getattr(action_spec, "minimum", -1.0), dtype=np.float32)
         maximum = np.asarray(getattr(action_spec, "maximum", 1.0), dtype=np.float32)
-        shape = tuple(getattr(action_spec, "shape", minimum.shape or maximum.shape))
+        spec_shape = getattr(action_spec, "shape", None)
+        shape = tuple(
+            (minimum.shape or maximum.shape) if spec_shape is None else spec_shape
+        )
         if shape == ():
             shape = (1,)
         self._discrete_n = None

@@ -13,6 +13,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   open the Simulusion Platform's new-training form with that model picked.
   Each link carries `utm_source=library` and where it was clicked
   (`utm_medium=readme`, `notebook` or `example`).
+- TorchRL interop, `simulusion.interop.torchrl` (the new `torchrl` extra):
+  `episode_to_tensordict` and `episodes_to_replay_buffer` turn episodes into
+  TorchRL transitions and a replay buffer that samples transitions or slices;
+  `tensordict_to_episodes` turns what a TorchRL collector gathered into
+  episodes; `to_torchrl_env` wraps an environment from `make_env`; and
+  `DreamTorchRLEnv` is a batched TorchRL environment inside any world model.
+- `LeRobotEpisodes("lerobot/pusht")` reads a LeRobot dataset straight from the
+  Hugging Face Hub: the metadata first, then each episode's Parquet and video
+  files as it is read (`download()` fetches them all at once). `simulusion
+  datasets import lerobot <owner>/<name> <out>` takes a repo id too.
+- `export_lerobot(episodes, out_dir)` and `simulusion datasets export lerobot`
+  write episodes as a LeRobot v3.0 dataset.
+- `make_env("pusht", backend="lerobot")` runs LeRobot's simulation
+  environments (`gym-pusht`, `gym-aloha`, `gym-xarm`) as image environments,
+  with the robot's position as `state` and the task's `is_success` in `info`.
+- `from_pretrained` for every registered model, from a local path or a
+  Hugging Face Hub repo id: `Planet`, `LeWM` and `ModularRSSM` gain
+  `from_pretrained` and `save_pretrained`, and `simulusion.from_pretrained(name,
+  path_or_repo)` loads any model by its registry name.
+- `load_world_model("owner/name", family)` downloads a Hub repo itself
+  (`revision=` picks a branch, tag or commit), so the demo models load without
+  `snapshot_download`.
 - The docs' home page, the gallery and the README say where to record
   environments, replay them and train these models: the Simulusion Platform.
   The README's platform link pointed at a private repository; it now goes to
@@ -78,6 +100,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   in step.
 
 ### Fixed
+- Episode writers sharing a folder now claim distinct filenames. Appending
+  also keeps existing episodes when the sequence reaches seven digits, and
+  `EpisodeFolder` reads them back in number order.
 - `create_model("genie-small")` built a 249M-parameter Genie, larger than
   `create_model("genie")` (147M), and `create_genie_small()` built a third,
   different model (147M). `GenieSmallConfig` is now narrower and shallower than

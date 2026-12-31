@@ -5605,6 +5605,7 @@ source = { editable = "." }
 dependencies = [
     { name = "click" },
     { name = "einops" },
+    { name = "filelock" },
     { name = "gymnasium" },
     { name = "pyyaml" },
     { name = "torch" },
@@ -5822,6 +5823,7 @@ requires-dist = [
     { name = "dm-control", marker = "python_full_version < '3.13' and extra == 'dmc'", specifier = ">=1.0.0" },
     { name = "dm-control", marker = "extra == 'dmc-uv'", specifier = ">=1.0.0" },
     { name = "einops", specifier = ">=0.8.2" },
+    { name = "filelock", specifier = ">=3.12.0" },
     { name = "gitpython", marker = "extra == 'dev'", specifier = ">=3.2.1" },
     { name = "gymnasium", specifier = ">=1.2.2" },
     { name = "gymnasium", marker = "extra == 'atari100k'", specifier = ">=1.2.2" },

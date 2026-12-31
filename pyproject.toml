@@ -37,6 +37,8 @@ dependencies = [
     "torchvision>=0.16.0",
     "click>=8.0.0",
     "einops>=0.8.2",
+    # Already installed with PyTorch; only ``FileLock`` is used.
+    "filelock>=3.12.0",
     "tqdm>=4.67.1",
     "pyyaml>=6.0.3",
     # Plain Gymnasium (pure Python) so DreamEnv / WorldModelEnv work after
@@ -252,7 +254,7 @@ dev = [
     "ruff==0.16.8",
 ]
 all = [
-    "simulusion[gym,dmc,viz,worldmodels,ml,ml-agents,mujoco,robotics,brax,bsuite,crafter,craftax,memory-maze,atari100k,pusht,ogbench,lerobot,dev,docs]",
+    "simulusion[gym,dmc,viz,worldmodels,ml,ml-agents,mujoco,robotics,brax,bsuite,crafter,craftax,memory-maze,atari100k,pusht,ogbench,lerobot,torchrl,dev,docs]",
 ]
 docs = [
     "sphinx>=8.0.0,<9.0.0",
@@ -275,6 +277,14 @@ docs = [
 lerobot = [
     "av>=12.0.0",
     "pyarrow>=17.0.0",
+    # Datasets by repo id: LeRobotEpisodes("lerobot/pusht").
+    "huggingface-hub>=0.23.0",
+]
+# TorchRL interop (simulusion.interop.torchrl): episodes as TensorDicts and
+# replay buffers, environments and world models as TorchRL environments.
+torchrl = [
+    "torchrl>=0.6.0",
+    "tensordict>=0.6.0",
 ]
 # Retro console games (simulusion.data.record_retro / import_retro_movies).
 # Left out of `all`: stable-retro has no Windows wheel for current Pythons,
@@ -374,4 +384,3 @@ markers = [
     "gpu: tests that require a CUDA-capable GPU",
     "integration: tests that exercise external services, optional backends, or cross-package workflows",
 ]
-

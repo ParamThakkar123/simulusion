@@ -21,6 +21,7 @@ from simulusion.api import MODEL_SPECS as MODEL_SPECS
 from simulusion.api import ModelSpec as ModelSpec
 from simulusion.api import create_config as create_config
 from simulusion.api import create_model as create_model
+from simulusion.api import from_pretrained as from_pretrained
 from simulusion.api import get_env_backend_spec as get_env_backend_spec
 from simulusion.api import get_model_spec as get_model_spec
 from simulusion.api import list_env_backends as list_env_backends
@@ -61,6 +62,8 @@ from simulusion.data.folder import EpisodeWriter as EpisodeWriter
 from simulusion.data.gameplay import import_gameplay as import_gameplay
 from simulusion.data.games import GamePreset as GamePreset
 from simulusion.data.lerobot import LeRobotEpisodes as LeRobotEpisodes
+from simulusion.data.lerobot import export_lerobot as export_lerobot
+from simulusion.data.lerobot import import_lerobot as import_lerobot
 from simulusion.data.preprocess import FramePipeline as FramePipeline
 from simulusion.data.retro import import_retro_movies as import_retro_movies
 from simulusion.data.retro import record_retro as record_retro
@@ -96,6 +99,9 @@ from simulusion.envs.godot_env import GodotRLEnv as GodotRLEnv
 from simulusion.envs.godot_env import make_godot_env as make_godot_env
 from simulusion.envs.gym_env import GymImageEnv as GymImageEnv
 from simulusion.envs.gym_env import make_gym_env as make_gym_env
+from simulusion.envs.lerobot_env import LeRobotEnv as LeRobotEnv
+from simulusion.envs.lerobot_env import list_lerobot_envs as list_lerobot_envs
+from simulusion.envs.lerobot_env import make_lerobot_env as make_lerobot_env
 from simulusion.envs.memory_maze_env import MemoryMazeEnv as MemoryMazeEnv
 from simulusion.envs.memory_maze_env import make_memory_maze_env as make_memory_maze_env
 from simulusion.envs.minecraft_diamond import MinecraftDiamondEnv as MinecraftDiamondEnv
@@ -143,6 +149,13 @@ from simulusion.inference.steppers import DreamerStepModule as DreamerStepModule
 from simulusion.inference.steppers import DreamerStepper as DreamerStepper
 from simulusion.inference.steppers import IRISStepper as IRISStepper
 from simulusion.inference.steppers import make_stepper as make_stepper
+from simulusion.interop.torchrl import DreamTorchRLEnv as DreamTorchRLEnv
+from simulusion.interop.torchrl import TorchRLEnv as TorchRLEnv
+from simulusion.interop.torchrl import episode_to_tensordict as episode_to_tensordict
+from simulusion.interop.torchrl import episodes_to_replay_buffer as episodes_to_replay_buffer
+from simulusion.interop.torchrl import tensordict_to_episode as tensordict_to_episode
+from simulusion.interop.torchrl import tensordict_to_episodes as tensordict_to_episodes
+from simulusion.interop.torchrl import to_torchrl_env as to_torchrl_env
 from simulusion.layers.ada_ln_norm import AdaLNNormalization as AdaLNNormalization
 from simulusion.layers.rms_norm import RMSNorm as RMSNorm
 from simulusion.memory.dreamer_memory import ReplayBuffer as ReplayBuffer
@@ -294,6 +307,7 @@ __all__ = [
     "DiTConfig",
     "DiamondConfig",
     "DreamEnv",
+    "DreamTorchRLEnv",
     "DreamVectorEnv",
     "Dreamer",
     "DreamerAgent",
@@ -354,6 +368,7 @@ __all__ = [
     "LPIPSPerceptualLoss",
     "LatentActionModel",
     "LatentActionModelConfig",
+    "LeRobotEnv",
     "LeRobotEpisodes",
     "LeWM",
     "LeWMConfig",
@@ -402,6 +417,7 @@ __all__ = [
     "TanhBijector",
     "ThroughputMeter",
     "TimeLimit",
+    "TorchRLEnv",
     "TrainResult",
     "Trainer",
     "TrainerConfig",
@@ -442,14 +458,19 @@ __all__ = [
     "deregister_world_model",
     "dit_preset_config",
     "enable_performance_defaults",
+    "episode_to_tensordict",
+    "episodes_to_replay_buffer",
     "epps_pulley",
     "export_any",
+    "export_lerobot",
     "export_model",
+    "from_pretrained",
     "get_dit_config",
     "get_env_backend_spec",
     "get_model_spec",
     "get_registered_model_spec",
     "import_gameplay",
+    "import_lerobot",
     "import_retro_movies",
     "inference_context",
     "jepa_linear_probe",
@@ -460,6 +481,7 @@ __all__ = [
     "list_env_backends",
     "list_envs",
     "list_gymnasium_robotics_envs",
+    "list_lerobot_envs",
     "list_models",
     "list_registered_env_backends",
     "list_registered_models",
@@ -482,6 +504,7 @@ __all__ = [
     "make_goal_env",
     "make_godot_env",
     "make_gym_env",
+    "make_lerobot_env",
     "make_memory_maze_env",
     "make_minecraft_diamond_env",
     "make_minedojo_env",
@@ -509,6 +532,9 @@ __all__ = [
     "sinusoidal_time_embedding",
     "temporal_straightness",
     "tensor_nbytes",
+    "tensordict_to_episode",
+    "tensordict_to_episodes",
     "to_channels_last",
+    "to_torchrl_env",
     "verify_export",
 ]

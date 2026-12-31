@@ -1,5 +1,6 @@
 from functools import partial
 import os
+from pathlib import Path
 import torch
 import numpy as np
 
@@ -93,6 +94,73 @@ class Planet(ExportableAgentMixin):
         self.memory = Memory(memory_size)
         self.summary: Any = None
         self.results_dir = results_dir or "results/planet"
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path: str | Path,
+        env: Any,
+        *,
+        checkpoint_filename: str | None = None,
+        repo_type: str | None = None,
+        revision: str | None = None,
+        **kwargs: Any,
+    ) -> "Planet":
+        """Build a Planet for ``env`` with weights from a local path or the HF Hub.
+
+        Reads what :meth:`save_pretrained` and ``PlanetWorldModel.save`` write,
+        and the bare RSSM state dict of a training checkpoint
+        (``ckpt_<epoch>.pth``). The RSSM's sizes come from the weights;
+        ``kwargs`` are the other constructor arguments (``bit_depth``,
+        ``device``, ``policy_cfg``, ...). To imagine without an environment,
+        use ``load_world_model(path, "planet")``.
+        """
+        from simulusion.models.model_io import require_pretrained_file
+        from simulusion.world_model.planet import _rssm_sizes
+
+        candidates = (
+            (checkpoint_filename,)
+            if checkpoint_filename is not None
+            else ("model.pt", "planet.pt", "checkpoint.pt", "pytorch_model.bin")
+        )
+        file = require_pretrained_file(
+            pretrained_model_name_or_path,
+            candidates,
+            repo_type=repo_type,
+            revision=revision,
+        )
+        checkpoint = torch.load(file, map_location="cpu", weights_only=True)
+        weights = checkpoint.get("rssm", checkpoint)
+        sizes = dict(checkpoint.get("sizes") or _rssm_sizes(weights))
+        action_size = int(sizes.pop("action_size"))
+        kwargs.setdefault("state_size", sizes["state_size"])
+        kwargs.setdefault("latent_size", sizes["latent_size"])
+        # Planet passes its embedding_size on as the RSSM's hidden width.
+        kwargs.setdefault("embedding_size", sizes["hidden_size"])
+        planet = cls(env, **kwargs)
+        if planet.env.action_size != action_size:
+            raise ValueError(
+                f"The checkpoint was trained with {action_size} action "
+                f"dimensions; this environment has {planet.env.action_size}."
+            )
+        planet.rssm.load_state_dict(weights)
+        return planet
+
+    def save_pretrained(self, path: str | Path) -> Path:
+        """Write the RSSM where :meth:`from_pretrained` reads it.
+
+        ``path`` is a directory (``model.pt`` goes in it) or the checkpoint
+        file itself. Returns the checkpoint's path.
+        """
+        from simulusion.world_model.planet import _rssm_sizes
+
+        checkpoint_path = Path(path)
+        if checkpoint_path.suffix == "":
+            checkpoint_path = checkpoint_path / "model.pt"
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        weights = self.rssm.state_dict()
+        torch.save({"sizes": _rssm_sizes(weights), "rssm": weights}, checkpoint_path)
+        return checkpoint_path
 
     def _wrap_raw_env(self, env: Any, bit_depth: int, action_repeats: int) -> Any:
         class SimpleEnvWrapper:

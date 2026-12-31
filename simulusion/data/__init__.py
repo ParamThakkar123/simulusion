@@ -42,6 +42,7 @@ from simulusion.data.sequence import (
 _LAZY = {
     "LeRobotEpisodes": "simulusion.data.lerobot",
     "import_lerobot": "simulusion.data.lerobot",
+    "export_lerobot": "simulusion.data.lerobot",
     "RLDSKeys": "simulusion.data.rlds",
     "episode_from_rlds": "simulusion.data.rlds",
     "read_video": "simulusion.data.video_io",
@@ -75,6 +76,7 @@ __all__ = [
     "collate_sequences",
     "episode_from_movie",
     "episode_from_rlds",
+    "export_lerobot",
     "frames_to_float",
     "get_game",
     "import_gameplay",

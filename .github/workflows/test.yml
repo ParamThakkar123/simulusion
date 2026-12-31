@@ -39,7 +39,7 @@ jobs:
         # Install the extras the unit tests import. A base-only install made 14
         # test files (Dreamer, env adapters, datasets, controller) skip at
         # import, so CI never ran them.
-        pip install -e '.[gym,viz,worldmodels,genie,dev]'
+        pip install -e '.[gym,viz,worldmodels,genie,torchrl,dev]'
         pip install pytest pytest-randomly pytest-mock pytest-timeout
 
     - name: Run tests
