@@ -16,11 +16,14 @@ clips is already a dataset. Sub-folders are searched recursively.
 from __future__ import annotations
 
 import json
+import time
+import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Iterator, List, Optional, Sequence
 
 import numpy as np
+from filelock import FileLock
 
 from simulusion.data.episode import Episode, npz_length
 from simulusion.data.video_io import VIDEO_SUFFIXES, read_video
@@ -174,8 +177,12 @@ class EpisodeWriter:
         self.root.mkdir(parents=True, exist_ok=True)
         self.meta = meta if meta is not None else read_meta(self.root)
         self.compress = compress
-        existing = sorted(self.root.glob("episode_*.npz"))
-        self._next = (int(existing[-1].stem.split("_")[-1]) + 1) if existing else 0
+        indices = (
+            int(index)
+            for path in self.root.glob("episode_*.npz")
+            if (index := path.stem.removeprefix("episode_")).isdecimal()
+        )
+        self._next = max(indices, default=-1) + 1
         self.written = 0
 
     def write(self, episode: Episode) -> Path:
@@ -195,16 +202,44 @@ class EpisodeWriter:
             self.meta.action_dim = max(
                 self.meta.action_dim or 0, int(episode.actions.max()) + 1
             )
-        path = episode.save(
-            self.root / f"episode_{self._next:06d}.npz", compress=self.compress
-        )
-        self._next += 1
-        self.written += 1
-        return path
+        while True:
+            path = self.root / f"episode_{self._next:06d}.npz"
+            self._next += 1
+            if path.exists():
+                continue
+            # Reserve the index without exposing an empty episode to readers.
+            claim = path.with_suffix(".lock")
+            try:
+                claim.touch(exist_ok=False)
+            except FileExistsError:
+                continue
+            except PermissionError:
+                # Windows can deny access while a previous claim is being deleted.
+                if path.exists():
+                    continue
+                raise
+            try:
+                if path.exists():  # Another writer finished before we claimed it.
+                    continue
+                episode.save(path, compress=self.compress)
+            finally:
+                claim.unlink()
+            self.written += 1
+            return path
 
     def close(self) -> None:
         if self.meta is not None:
-            write_meta(self.root, self.meta)
+            with FileLock(self.root / ".meta.json.lck"):
+                previous = read_meta(self.root)
+                if (
+                    previous is not None
+                    and previous.action_kind == self.meta.action_kind == "discrete"
+                    and previous.action_dim is not None
+                ):
+                    self.meta.action_dim = max(
+                        self.meta.action_dim or 0, previous.action_dim
+                    )
+                write_meta(self.root, self.meta)
 
     def __enter__(self) -> "EpisodeWriter":
         return self
@@ -225,8 +260,19 @@ def read_meta(root: str | Path) -> Optional[DatasetMeta]:
 
 def write_meta(root: str | Path, meta: DatasetMeta) -> Path:
     path = Path(root) / META_NAME
-    path.write_text(json.dumps(meta.to_json(), indent=2) + "\n", encoding="utf-8")
-    return path
+    # Collectors may close together. Publish one complete metadata file.
+    tmp = path.with_name(f".{META_NAME}.{uuid.uuid4().hex}.tmp")
+    try:
+        tmp.write_text(json.dumps(meta.to_json(), indent=2) + "\n", encoding="utf-8")
+        # Windows can briefly deny a rename while another collector closes.
+        for _ in range(10):
+            try:
+                return tmp.replace(path)
+            except PermissionError:
+                time.sleep(0.01)
+        return tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def load_episode(path: str | Path) -> Episode:

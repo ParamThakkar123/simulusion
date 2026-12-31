@@ -95,6 +95,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   in step.
 
 ### Fixed
+- Episode writers sharing a folder now claim distinct filenames. Appending
+  also keeps existing episodes when the sequence reaches seven digits.
 - `create_model("genie-small")` built a 249M-parameter Genie, larger than
   `create_model("genie")` (147M), and `create_genie_small()` built a third,
   different model (147M). `GenieSmallConfig` is now narrower and shallower than
