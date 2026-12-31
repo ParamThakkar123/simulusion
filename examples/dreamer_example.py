@@ -10,6 +10,9 @@ task instead::
 
     python examples/dreamer_example.py --env cartpole-balance
     python examples/dreamer_example.py --env Pendulum-v1 --env-backend gym
+
+Train this in the Simulusion Platform, on recordings of your own environment
+and on your own GPUs: https://platform.simulusion.co/training/new/?family=dreamer-wm&utm_source=library&utm_medium=example
 """
 
 import argparse

@@ -256,6 +256,13 @@ the algorithm from scratch on a free Colab GPU in about half an hour and shows w
 learned. Rows that share a notebook (`dreamer` and `dreamer-v1`; the three Genie sizes)
 are the same model.
 
+**Train this in the platform**, on recordings of your own environment and on your
+own GPUs: [Dreamer](https://platform.simulusion.co/training/new/?family=dreamer-wm&utm_source=library&utm_medium=readme) ·
+[IRIS](https://platform.simulusion.co/training/new/?family=iris-wm&utm_source=library&utm_medium=readme) ·
+[DIAMOND](https://platform.simulusion.co/training/new/?family=diamond-wm&utm_source=library&utm_medium=readme) ·
+[Genie](https://platform.simulusion.co/training/new/?family=genie&utm_source=library&utm_medium=readme) ·
+[World Models VAE](https://platform.simulusion.co/training/new/?family=vae&utm_source=library&utm_medium=readme)
+
 | Name | Algorithm | Description | Key Features | Try it |
 |------|-----------|-------------|--------------|--------|
 | `dreamer` | **Dreamer** | Model-based RL with latent dynamics (alias for `dreamer-v1`) | Imagination, actor-critic | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ParamThakkar123/simulusion/blob/main/notebooks/dreamer.ipynb) |

@@ -17,6 +17,12 @@ from pathlib import Path
 REPO = "ParamThakkar123/simulusion"
 GALLERY = "https://paramthakkar123.github.io/simulusion/gallery.html"
 DOCS = "https://paramthakkar123.github.io/simulusion"
+# The Simulusion Platform's new-training form; ?family=<run config> picks the
+# model. Only the run configs the platform offers: dreamer-wm, iris-wm,
+# diamond-wm, genie, vae (tests/test_platform_links.py checks every link).
+PLATFORM_TRAIN = "https://platform.simulusion.co/training/new/?family="
+# Says where the click came from (the README and examples use their own medium).
+PLATFORM_TAG = "&utm_source=library&utm_medium=notebook"
 
 
 def md(text: str) -> dict:
@@ -137,6 +143,12 @@ def _next(spec: dict, gallery: str) -> str:
         text += (
             f"- **Guide:** [{spec['name']} documentation]({DOCS}/{spec['guide']}).\n"
         )
+    if spec.get("platform"):
+        text += (
+            f"- **Your own environment:** [train {spec['name']} in the Simulusion "
+            f"Platform]({PLATFORM_TRAIN}{spec['platform']}{PLATFORM_TAG}), on recordings of it "
+            "and on your own GPUs.\n"
+        )
     return text
 
 
@@ -203,6 +215,7 @@ def dreamer_spec(
         intro=intro,
         gallery="gallery-dreamer",
         guide="dreamer.html",
+        platform="dreamer-wm",
         pretrained=True,
         extras=["gym", "dmc", "viz"],
         mujoco=True,
@@ -401,6 +414,7 @@ SPECS = [
         ),
         gallery="gallery-iris",
         guide="iris.html",
+        platform="iris-wm",
         pretrained=True,
         extras=["gym", "viz"],
         minutes="about 30 minutes",
@@ -532,6 +546,7 @@ SPECS = [
         ),
         gallery="gallery-diamond",
         guide="diamond.html",
+        platform="diamond-wm",
         pretrained=False,
         extras=["gym", "viz"],
         minutes="about 30 minutes",
@@ -638,6 +653,7 @@ SPECS = [
         ),
         gallery="gallery-genie",
         guide="genie.html",
+        platform="genie",
         pretrained=False,
         extras=["genie", "viz"],
         minutes="about 25 minutes",

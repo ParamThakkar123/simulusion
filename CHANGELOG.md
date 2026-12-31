@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- "Train this in the platform" links: the README's algorithm table, the
+  Dreamer, IRIS, DIAMOND and Genie notebooks, and the Dreamer and IRIS examples
+  open the Simulusion Platform's new-training form with that model picked.
+  Each link carries `utm_source=library` and where it was clicked
+  (`utm_medium=readme`, `notebook` or `example`).
 - TorchRL interop, `simulusion.interop.torchrl` (the new `torchrl` extra):
   `episode_to_tensordict` and `episodes_to_replay_buffer` turn episodes into
   TorchRL transitions and a replay buffer that samples transitions or slices;
