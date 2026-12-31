@@ -116,6 +116,27 @@ def test_writer_appends_after_seven_digit_indices(tmp_path: Path) -> None:
         path = writer.write(_episode(offset=20))
     assert path.name == "episode_1000003.npz"
     assert Episode.load(previous).frames[0, 0, 0, 0] == 10
+    # Read back in the order written, not in text order.
+    assert [ep.frames[0, 0, 0, 0] for ep in EpisodeFolder(tmp_path)] == [0, 10, 20]
+
+
+def test_writer_retries_a_claim_windows_briefly_denies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    touch = Path.touch
+    denied: list[Path] = []
+
+    def deny_once(self: Path, mode: int = 0o666, exist_ok: bool = True) -> None:
+        if self.suffix == ".lock" and not denied:
+            denied.append(self)
+            raise PermissionError(self)
+        touch(self, mode, exist_ok)
+
+    monkeypatch.setattr(Path, "touch", deny_once)
+    with EpisodeWriter(tmp_path) as writer:
+        path = writer.write(_episode())
+    assert path.name == "episode_000000.npz" and len(denied) == 1
+    assert not list(tmp_path.glob("*.lock"))
 
 
 def test_folder_reads_loose_npy_frames(tmp_path: Path) -> None:

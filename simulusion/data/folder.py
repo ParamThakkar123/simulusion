@@ -16,6 +16,7 @@ clips is already a dataset. Sub-folders are searched recursively.
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -103,9 +104,12 @@ class EpisodeFolder(Sequence[Episode]):
         if not self.root.exists():
             raise FileNotFoundError(f"Dataset folder not found: {self.root}")
         files = sorted(
-            p
-            for p in (self.root.rglob("*") if self.root.is_dir() else [self.root])
-            if p.is_file() and _is_episode_file(p)
+            (
+                p
+                for p in (self.root.rglob("*") if self.root.is_dir() else [self.root])
+                if p.is_file() and _is_episode_file(p)
+            ),
+            key=_file_order,
         )
         if episodes is not None:
             files = [files[i] for i in episodes]
@@ -159,6 +163,11 @@ class EpisodeFolder(Sequence[Episode]):
 class EpisodeWriter:
     """Append episodes to a folder, numbering after any already there.
 
+    Several writers, in one process or many, can append to the same folder:
+    each claims its index with an ``episode_N.lock`` file while it saves, so no
+    two write the same episode. A writer killed mid-save leaves its claim
+    behind; later writers skip that index, and the file can be deleted.
+
     .. code-block:: python
 
         with EpisodeWriter("data/pusht", meta=DatasetMeta(fps=10)) as writer:
@@ -209,15 +218,8 @@ class EpisodeWriter:
                 continue
             # Reserve the index without exposing an empty episode to readers.
             claim = path.with_suffix(".lock")
-            try:
-                claim.touch(exist_ok=False)
-            except FileExistsError:
+            if not _claim(claim, path):
                 continue
-            except PermissionError:
-                # Windows can deny access while a previous claim is being deleted.
-                if path.exists():
-                    continue
-                raise
             try:
                 if path.exists():  # Another writer finished before we claimed it.
                     continue
@@ -286,6 +288,36 @@ def load_episode(path: str | Path) -> Episode:
     if suffix in VIDEO_SUFFIXES:
         return Episode(frames=read_video(path))
     raise ValueError(f"Not an episode file: {path}")
+
+
+def _claim(claim: Path, path: Path) -> bool:
+    """Create ``claim``; False when another writer holds it or wrote ``path``."""
+    for attempt in range(10):
+        try:
+            claim.touch(exist_ok=False)
+            return True
+        except FileExistsError:
+            return False
+        except PermissionError:
+            # Windows denies access while another writer deletes its claim:
+            # that writer either saved the episode or gave the index up.
+            if path.exists():
+                return False
+            if attempt == 9:
+                raise
+            time.sleep(0.01)
+    return False
+
+
+_NUMBERED = re.compile(r"episode_(\d+)")
+
+
+def _file_order(path: Path) -> tuple[Path, Path, int, Path]:
+    """Sort by path, with ``episode_N`` files in number order past six digits."""
+    match = _NUMBERED.fullmatch(path.stem)
+    if match is None:
+        return path.parent, path, 0, path
+    return path.parent, path.with_name("episode_"), len(match.group(1)), path
 
 
 def _is_episode_file(path: Path) -> bool:
