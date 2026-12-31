@@ -408,7 +408,7 @@ class DreamerV3ReplayBuffer:
             valid[row] = 1.0
         return deter, stoch, valid
 
-    def sample(self) -> dict[str, np.ndarray]:
+    def sample(self) -> dict[str, Any]:
         """Draw a batch of sequences.
 
         Returns:

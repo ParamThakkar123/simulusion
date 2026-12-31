@@ -343,7 +343,7 @@ class DMLabEnv:
                 if not np.issubdtype(np_dtype, np.number):
                     continue  # text observations have no Box space
                 if np.issubdtype(np_dtype, np.integer):
-                    info = np.iinfo(np_dtype)  # type: ignore[type-var]
+                    info = np.iinfo(np_dtype)  # type: ignore[type-var,unused-ignore]
                     low: float = int(info.min)
                     high: float = int(info.max)
                 else:

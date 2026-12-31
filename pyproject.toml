@@ -37,6 +37,8 @@ dependencies = [
     "torchvision>=0.16.0",
     "click>=8.0.0",
     "einops>=0.8.2",
+    # Already installed with PyTorch; only ``FileLock`` is used.
+    "filelock>=3.12.0",
     "tqdm>=4.67.1",
     "pyyaml>=6.0.3",
     # Plain Gymnasium (pure Python) so DreamEnv / WorldModelEnv work after
@@ -382,4 +384,3 @@ markers = [
     "gpu: tests that require a CUDA-capable GPU",
     "integration: tests that exercise external services, optional backends, or cross-package workflows",
 ]
-
